@@ -28,7 +28,8 @@ The suite covers two kinds of behavior:
   schema, both as the New Project wizard sets a project up and with the merge
   of shadow and mix-in extensions left unchecked.
 - **Specific behaviors that users depend on**: copyright notices in generated
-  SQL and HTML, the indentation of source listings in AsciiDoc documentation,
+  SQL and HTML, the RDF output of the Java builders written as CIMTool writes
+  it, the indentation of source listings in AsciiDoc documentation,
   stereotype labels in the documentation builders, the `cimtool-cli` option
   rules, `cimtool-cli` run end to end on a project, stylesheet references that
   resolve without network access, and the release version declarations that
@@ -53,6 +54,7 @@ CIMUtilTest/
 │       │   ├── NoNetworkExtension.java      ← JUnit 5 extension behind @NoNetwork
 │       │   └── TestProjects.java            ← The minimal and sample projects the tests run against
 │       ├── profiles/
+│       │   ├── CopyrightTemplatesTest.java
 │       │   ├── ProfileClassPropertyInfoTest.java
 │       │   ├── ProfileSerializerFactoryTest.java
 │       │   ├── ProfilesAsciiDoctorConfigTemplateTest.java
@@ -65,6 +67,7 @@ CIMUtilTest/
 │       │       ├── CLIOptionsTest.java
 │       │       ├── CopyrightBuildersTest.java
 │       │       ├── CustomStylesheetReferencesTest.java
+│       │       ├── JavaRdfBuildersTest.java
 │       │       ├── StereotypeLabelTest.java
 │       │       └── TtlBuilderTest.java
 │       ├── release/
@@ -118,8 +121,10 @@ The sample projects also read the CGMES CIM17 schema from
 | `CLIOptionsTest` | Each rule that `CLIOptions` enforces, with the exact error message for each rejected command line. |
 | `CopyrightBuildersTest` | The copyright notices that `sql.xsl`, `sql-rdfs-ansi92.xsl` and `html.xsl` write, and their absence when the copyright templates are empty. |
 | `CustomStylesheetReferencesTest` | Relative references in a custom `--xslt` stylesheet resolve against the stylesheet's own folder. |
+| `JavaRdfBuildersTest` | The six simple OWL and legacy RDFS builders as `cimtool-cli` writes them: each declares an `xml:base`, so its statements do not depend on where the file is read from, and declares the `eu` and `nc` prefixes of the sample project's `.namespace-prefixes` file without binding the empty prefix; the output starts with an XML declaration and carries the copyright with its year filled in; `simple-owl` writes each package once as a top-level element; a prefix is added only when neither it nor its namespace is already bound; and the prefixes change no statement. |
 | `StereotypeLabelTest` | The documentation builders label a property row with user stereotypes such as «European», and with none of the structural stereotypes such as «attribute» or «byreference». |
 | `TtlBuilderTest` | The `ttl` builder binds the empty prefix to the profile's namespace, so that profile classes and properties are written as `:Name`, writes a profile with no ontology header without it, and removes the binding after the write, so that later builders see the profile model unchanged. |
+| `CopyrightTemplatesTest` | `CopyrightTemplates.fillYear()` replaces every `${year}` and `${YEAR}` with the current year, leaves text with no variable unchanged, gives the same text when applied twice, and returns null for null. |
 | `ProfileClassPropertyInfoTest` | `ProfileClass.getPropertyInfo` reports no range, rather than failing, for a property the profile class does not restrict, such as the inverse of an association whose inverse end is not profiled. |
 | `ProfileSerializerFactoryTest` | `ProfileSerializer` uses Saxon whatever the context class loader of the thread that creates it. |
 | `ProfilesAsciiDoctorConfigTemplateTest` | The template CIMTool copies to a project's `Profiles/.asciidoctorconfig.adoc`. |
