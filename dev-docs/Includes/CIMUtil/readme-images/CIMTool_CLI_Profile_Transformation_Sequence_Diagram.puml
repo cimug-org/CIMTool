@@ -115,6 +115,11 @@ loop for each schemaFile
     CLI -> CLI : Composition.merge(mergedSchema, schema)
 end
 
+CLI -> PARSE : getNamespacePrefixes()
+activate PARSE
+PARSE --> CLI : namespacePrefixes
+deactivate PARSE
+
 == Profile Transformation ==
 
 alt Project Mode (no ~--profile)
@@ -123,7 +128,12 @@ alt Project Mode (no ~--profile)
         CLI -> TRANS : new CLIProfileTransformer(builderPrefs)
         activate TRANS
         
+        CLI -> TRANS : setNamespacePrefixes(namespacePrefixes)
         CLI -> TRANS : setProfile(profileFile)
+        note right of TRANS
+            Prefixes added to the profile
+            model with NamespacePrefixes.addToModel()
+        end note
         CLI -> TRANS : addSchema(mergedSchema)
         CLI -> TRANS : setOutputDirectory(outputDir)
         CLI -> CLI : configureCopyright(transformer, options)
@@ -157,6 +167,7 @@ else Single File Mode (~--profile)
     CLI -> TRANS : new CLIProfileTransformer(builderPrefs)
     activate TRANS
     
+    CLI -> TRANS : setNamespacePrefixes(namespacePrefixes)
     CLI -> TRANS : setProfile(profileFile)
     CLI -> TRANS : addSchema(mergedSchema)
     CLI -> TRANS : setOutputDirectory(outputDir)

@@ -128,7 +128,9 @@ CIMToolTest/
         │   │   ├── ProfilesAsciiDoctorConfigTests.java ← Tests for the Profiles folder
         │   │   │                                   .asciidoctorconfig.adoc file
         │   │   ├── UpgradeRegenerationTests.java ← Tests for regeneration after an upgrade
-        │   │   └── UpgradeRegenerationVersionTests.java ← Tests for the version comparison
+        │   │   ├── UpgradeRegenerationVersionTests.java ← Tests for the version comparison
+        │   │   └── NamespacePrefixesTests.java ← Tests for the namespace prefixes added to
+        │   │                                   profiles
         │   └── ui/                          ← UI test classes (require Eclipse workbench)
         │       ├── ModelWizards.java        ← Tests for the Import Model wizard
         │       ├── ProfileWizards.java      ← Tests for the Import Profile and New Profile wizards
@@ -178,6 +180,7 @@ These tests run without a display and exercise the core CIMTool logic:
 | `ProfilesAsciiDoctorConfigTests` | Creating and updating the `:profilesdir:` definition in the Profiles folder `.asciidoctorconfig.adoc` file |
 | `UpgradeRegenerationTests` | The per-project version stamp, the rule that decides when a project needs regeneration, stamping by the builder, and regeneration of profile artifacts |
 | `UpgradeRegenerationVersionTests` | The version comparison that decides whether regeneration is needed; needs no workspace |
+| `NamespacePrefixesTests` | The prefixes of a namespace prefixes file added to a profile model when the profile is created, loaded and saved, with a prefix the profile already binds kept; loads the prefixes directly, so needs no schema |
 
 ### UI Tests
 

@@ -22,6 +22,7 @@ import au.com.langdale.profiles.cl.builders.BuilderConfig;
 import au.com.langdale.profiles.cl.builders.BuilderRegistry;
 import au.com.langdale.profiles.cl.builders.BuilderType;
 import au.com.langdale.profiles.cl.builders.JavaGeneratorType;
+import au.com.langdale.xmi.NamespacePrefixes;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -32,6 +33,7 @@ import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
@@ -93,6 +95,7 @@ public class CLIProfileTransformer {
 	private BuilderRegistry builderRegistry;
 	private BuilderType builderType;
 	private CLIBuilderPreferences builderPreferences;
+	private Map<String, String> namespacePrefixes = Collections.emptyMap();
 
 	/**
 	 * Create a new CLIProfileTransformer using the default BuilderRegistry.
@@ -128,6 +131,24 @@ public class CLIProfileTransformer {
 	public void setProfile(File profileFile) throws IOException {
 		this.profileFile = profileFile;
 		this.profileModel = loadOntModel(profileFile);
+		NamespacePrefixes.addToModel(profileModel, namespacePrefixes);
+	}
+
+	/**
+	 * Set the namespace prefixes to apply to the profile, as loaded from the
+	 * namespace prefixes file of the project's EA project schema (see
+	 * {@link CLISchemaParser#getNamespacePrefixes()}). The prefixes are added to
+	 * the profile model as CIMTool adds them, through
+	 * {@link NamespacePrefixes#addToModel(OntModel, Map)}, and so reach the
+	 * builders. They may be set before or after {@link #setProfile(File)}.
+	 * 
+	 * @param namespacePrefixes the prefixes, keyed by prefix
+	 */
+	public void setNamespacePrefixes(Map<String, String> namespacePrefixes) {
+		this.namespacePrefixes = namespacePrefixes;
+		if (profileModel != null) {
+			NamespacePrefixes.addToModel(profileModel, namespacePrefixes);
+		}
 	}
 
 	/**
