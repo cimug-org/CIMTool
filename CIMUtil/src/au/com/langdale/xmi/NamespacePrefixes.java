@@ -13,6 +13,8 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
+import au.com.langdale.kena.OntModel;
+
 /**
  * Simple support for mapping namespace prefixes to namespaces.
  */
@@ -97,6 +99,27 @@ public class NamespacePrefixes {
 		return (projectName != null && projectPrefix2NSMappings.containsKey(projectName)
 				? projectPrefix2NSMappings.get(projectName).size() > 0
 				: false);
+	}
+
+	/**
+	 * Adds namespace prefixes to a profile model, so that the builders receive
+	 * them through the model's prefix map. A prefix is added only when neither
+	 * the prefix nor its namespace is already bound in the model; bindings the
+	 * model already holds are left unchanged. Both CIMTool and cimtool-cli apply
+	 * the prefixes of a schema's namespace prefixes file to each profile through
+	 * this method, so that they produce the same output from the same inputs.
+	 * 
+	 * @param model             The profile model to add the prefixes to.
+	 * @param prefixToNamespace The prefixes to add, keyed by prefix. May be empty.
+	 */
+	public static void addToModel(OntModel model, Map<String, String> prefixToNamespace) {
+		for (String prefix : prefixToNamespace.keySet()) {
+			String namespace = prefixToNamespace.get(prefix);
+			if (model.getNsPrefixMap().getNsURIPrefix(namespace) == null
+					&& model.getNsPrefixMap().getNsPrefixURI(prefix) == null) {
+				model.setNsPrefix(prefix, namespace);
+			}
+		}
 	}
 
 }
