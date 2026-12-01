@@ -73,7 +73,8 @@ CIMUtilTest/
 │       │       ├── CLIOptionsTest.java
 │       │       ├── CopyrightBuildersTest.java
 │       │       ├── CustomStylesheetReferencesTest.java
-│       │       └── StereotypeLabelTest.java
+│       │       ├── StereotypeLabelTest.java
+│       │       └── TtlBuilderTest.java
 │       └── release/
 │           └── ReleaseVersionConsistencyTest.java
 └── test-resources/                          ← On the bundle class path
@@ -148,6 +149,9 @@ The sample projects also read the CGMES CIM17 schema from
 
 | `StereotypeLabelTest`
 | The documentation builders label a property row with user stereotypes such as «European», and with none of the structural stereotypes such as «attribute» or «byreference».
+
+| `TtlBuilderTest`
+| The `ttl` builder binds the empty prefix to the profile's namespace, so that profile classes and properties are written as `:Name`, writes a profile with no ontology header without it, and removes the binding after the write, so that later builders see the profile model unchanged.
 
 | `ProfileClassPropertyInfoTest`
 | `ProfileClass.getPropertyInfo` reports no range, rather than failing, for a property the profile class does not restrict, such as the inverse of an association whose inverse end is not profiled (https://github.com/cimug-org/CIMTool/issues/342[Issue #342]).
