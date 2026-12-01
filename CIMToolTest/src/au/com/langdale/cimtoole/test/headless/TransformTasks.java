@@ -4,6 +4,8 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.Year;
 import java.util.regex.Pattern;
 
@@ -23,6 +25,7 @@ import au.com.langdale.cimtoole.project.Task;
 import au.com.langdale.cimtoole.test.ProjectTest;
 import au.com.langdale.kena.Format;
 import au.com.langdale.kena.OntModel;
+import au.com.langdale.xmi.NamespacePrefixes;
 
 public class TransformTasks extends ProjectTest {
 
@@ -131,6 +134,48 @@ public class TransformTasks extends ProjectTest {
 			assertTrue(ext + " declares an xml:base",
 					Pattern.compile("xml:base=\"http://[^\"]+\"").matcher(text).find());
 			assertTrue(ext + " carries the project copyright", text.contains(expected));
+		}
+	}
+
+	/**
+	 * The simple OWL and legacy RDFS outputs declare the prefixes of the schema's
+	 * namespace prefixes file, without replacing a standard binding (issue #424).
+	 * The prefixes are loaded with {@link NamespacePrefixes#init}, as parsing an
+	 * EA project file with such a file beside it loads them, and are cleared
+	 * again afterwards.
+	 */
+	public final void testRdfOutputsDeclareTheSchemaPrefixes() throws CoreException, IOException {
+		String ext = "http://example.com/CIMToolTest/ext#";
+		String other = "http://example.com/CIMToolTest/other#";
+		loadPrefixes("ext=" + ext + "\numl=" + other + "\n");
+		try {
+			OntModel model = Task.getProfileModel(profile);
+			simpleOwlBuildlet.setFlagged(model, true);
+			legacyRdfsBuildlet.setFlagged(model, true);
+			workspace.run(Task.saveProfile(profile, model), monitor);
+			workspace.build(IncrementalProjectBuilder.INCREMENTAL_BUILD, monitor);
+
+			for (String output : new String[] { "simple-owl", "legacy-rdfs" }) {
+				String text = read(getRelated(output));
+				assertTrue(output + " declares ext", text.contains("xmlns:ext=\"" + ext + "\""));
+				assertTrue(output + " keeps the standard uml binding",
+						text.contains("xmlns:uml=\"http://langdale.com.au/2005/UML#\""));
+				assertFalse(output + " does not declare the other namespace", text.contains(other));
+				assertFalse(output + " does not bind the empty prefix", text.contains("xmlns=\""));
+			}
+		} finally {
+			loadPrefixes("");
+		}
+	}
+
+	/** Loads the prefixes held for the test project, as parsing its EA project file would. */
+	private void loadPrefixes(String lines) throws IOException {
+		Path file = Files.createTempFile("TransformTasks", ".namespace-prefixes");
+		try {
+			Files.writeString(file, lines, StandardCharsets.UTF_8);
+			NamespacePrefixes.init(project.getName(), file.toFile());
+		} finally {
+			Files.delete(file);
 		}
 	}
 

@@ -601,6 +601,7 @@ public class CLIProfileTransformer {
 					config.isWithInverses());
 			owlGenerator.run();
 			OntModel generatedModel = owlGenerator.getResult();
+			NamespacePrefixes.addToModel(generatedModel, namespacePrefixes);
 			try (java.io.OutputStream out = new FileOutputStream(outputFile)) {
 				ModelWriter.write(generatedModel, owlGenerator.getOntURI(), true, format, out,
 						CopyrightTemplates.fillYear(copyrightMultiLine));
@@ -613,6 +614,7 @@ public class CLIProfileTransformer {
 					config.isWithInverses());
 			rdfsGenerator.run();
 			OntModel generatedModel = rdfsGenerator.getResult();
+			NamespacePrefixes.addToModel(generatedModel, namespacePrefixes);
 			try (java.io.OutputStream out = new FileOutputStream(outputFile)) {
 				ModelWriter.write(generatedModel, rdfsGenerator.getOntURI(), true, format, out,
 						CopyrightTemplates.fillYear(copyrightMultiLine));

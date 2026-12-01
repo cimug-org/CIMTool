@@ -13,6 +13,9 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Year;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.regex.Matcher;
@@ -39,13 +42,18 @@ import au.com.langdale.xmi.UML;
  * (issue #423): with an {@code xml:base}, so that their relative URIs do not
  * depend on where the file is read from, with an XML declaration and the
  * copyright text, and, for RDF/XML-ABBREV, with each package written once as a
- * top-level element.
+ * top-level element. They also declare the prefixes of the schema's namespace
+ * prefixes file (issue #424).
  */
 @NoNetwork
 class JavaRdfBuildersTest {
 
 	private static final String FIRST_BASE = "http://first.example/output/file.rdf";
 	private static final String SECOND_BASE = "http://second.example/elsewhere/file.rdf";
+	private static final String UML_NS = "http://langdale.com.au/2005/UML#";
+	private static final String DC_NS = "http://purl.org/dc/elements/1.1/";
+	private static final String EXT_NS = "http://example.com/CIMUtilTest/ext#";
+	private static final String OTHER_NS = "http://example.com/CIMUtilTest/other#";
 
 	@ParameterizedTest
 	@ValueSource(strings = { "simple-owl", "simple-flat-owl", "legacy-rdfs", "simple-owl-augmented",
@@ -97,6 +105,53 @@ class JavaRdfBuildersTest {
 		while (topLevel.find())
 			elements++;
 		assertEquals(packages, elements, "each package is a top-level uml:Package element");
+	}
+
+	/** The prefixes of the sample project's namespace prefixes file are declared (issue #424). */
+	@ParameterizedTest
+	@ValueSource(strings = { "simple-owl", "simple-flat-owl", "legacy-rdfs", "simple-owl-augmented",
+			"simple-flat-owl-augmented", "legacy-rdfs-augmented" })
+	void theSchemaPrefixesAreDeclared(String builder, @TempDir Path output) throws Exception {
+		String text = build(TestProjects.sample(), builder, output);
+		assertTrue(text.contains("xmlns:eu=\"" + TestProjects.CIM100_EUROPEAN + "\""), "eu is declared");
+		assertTrue(text.contains("xmlns:nc=\"http://entsoe.eu/ns/nc#\""), "nc is declared");
+		assertFalse(text.contains("xmlns=\""), "the empty prefix is not bound");
+	}
+
+	/**
+	 * A prefix is added only when neither the prefix nor its namespace is
+	 * already bound, so the standard bindings are never replaced (issue #424).
+	 */
+	@ParameterizedTest
+	@ValueSource(strings = { "simple-owl", "simple-flat-owl", "legacy-rdfs" })
+	void aPrefixIsAddedOnlyWhenNeitherItNorItsNamespaceIsBound(String builder, @TempDir Path output)
+			throws Exception {
+		CLIProfileTransformer transformer = TestProjects.sample();
+		Map<String, String> prefixes = new LinkedHashMap<>();
+		prefixes.put("uml", OTHER_NS);
+		prefixes.put("dc2", DC_NS);
+		prefixes.put("ext", EXT_NS);
+		transformer.setNamespacePrefixes(prefixes);
+		String text = build(transformer, builder, output);
+		assertTrue(text.contains("xmlns:uml=\"" + UML_NS + "\""), "uml keeps its standard binding");
+		assertFalse(text.contains(OTHER_NS), "the other namespace is not declared");
+		assertFalse(text.contains("xmlns:dc2="), "a namespace already bound is not bound again");
+		assertTrue(text.contains("xmlns:ext=\"" + EXT_NS + "\""), "an unbound prefix is added");
+	}
+
+	/** Binding the prefixes changes no statement in the output (issue #424). */
+	@ParameterizedTest
+	@ValueSource(strings = { "simple-owl", "simple-flat-owl", "legacy-rdfs", "simple-owl-augmented",
+			"simple-flat-owl-augmented", "legacy-rdfs-augmented" })
+	void thePrefixesChangeNoStatement(String builder, @TempDir Path withPrefixes, @TempDir Path without)
+			throws Exception {
+		String text = build(TestProjects.sample(), builder, withPrefixes);
+		CLIProfileTransformer transformer = TestProjects.sample();
+		transformer.setNamespacePrefixes(Collections.emptyMap());
+		String plain = build(transformer, builder, without);
+		assertFalse(plain.contains("xmlns:eu="), "without the file's prefixes, eu is not declared");
+		assertTrue(read(text, FIRST_BASE).isIsomorphicWith(read(plain, FIRST_BASE)),
+				"the same statements are written with and without the prefixes");
 	}
 
 	private static Model read(String text, String base) {
