@@ -23,7 +23,8 @@ import au.com.langdale.cimutil.test.TestProjects;
 
 /**
  * cimtool-cli applies the prefixes of the schema's {@code .namespace-prefixes}
- * file to each profile, as CIMTool does, so that the builders receive them.
+ * file to each profile, as CIMTool does, so that the builders receive them
+ * (issue #421).
  *
  * <p>
  * The sample project's {@code .namespace-prefixes} file binds {@code eu} to

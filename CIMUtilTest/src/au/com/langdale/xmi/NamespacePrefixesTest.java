@@ -22,9 +22,9 @@ import au.com.langdale.kena.OntModel;
 /**
  * {@link NamespacePrefixes#addToModel(OntModel, Map)} adds the prefixes of a
  * namespace prefixes file to a profile model. CIMTool and cimtool-cli both use
- * it, so it decides which prefixes the builders receive in either tool. A
- * prefix is added only when neither the prefix nor its namespace is already
- * bound in the model.
+ * it, so it decides which prefixes the builders receive in either tool
+ * (issue #421). A prefix is added only when neither the prefix nor its
+ * namespace is already bound in the model.
  *
  * <p>
  * The prefixes and namespaces here are invented for the tests, so that the

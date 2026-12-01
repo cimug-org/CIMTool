@@ -140,7 +140,7 @@ class CIMToolCLIEndToEndTest {
 	 * The {@code .namespace-prefixes} file beside the schema binds {@code eu} to
 	 * the European namespace, and the CLI applies it to the profile in both
 	 * project mode and single-profile mode, so that the AsciiDoc builders label
-	 * the European extension attribute with its prefix.
+	 * the European extension attribute with its prefix (issue #421).
 	 */
 	@ParameterizedTest
 	@ValueSource(booleans = { false, true })

@@ -24,7 +24,7 @@ import au.com.langdale.xmi.NamespacePrefixes;
  * CIMTool adds the prefixes of a schema's namespace prefixes file to each
  * profile model, through {@link NamespacePrefixes#addToModel}, when a profile
  * is created, loaded or saved. The builders receive the prefixes of the loaded
- * model.
+ * model (issue #421).
  *
  * <p>
  * The prefixes are loaded here directly with {@link NamespacePrefixes#init},
