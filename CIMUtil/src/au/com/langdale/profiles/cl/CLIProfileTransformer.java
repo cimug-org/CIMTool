@@ -34,6 +34,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -617,9 +618,7 @@ public class CLIProfileTransformer {
 		}
 
 		case COPY: {
-			try (java.io.OutputStream out = new FileOutputStream(outputFile)) {
-				IO.write(this.profileModel, out, getOntologyURI(), format, null);
-			}
+			writeProfileModel(outputFile, format);
 			break;
 		}
 
@@ -759,6 +758,46 @@ public class CLIProfileTransformer {
 			}
 		}
 		return "";
+	}
+
+	/**
+	 * Write the profile model itself, as CIMTool's {@code Task.writeOntology()}
+	 * and {@code Task.write()} write it: the empty prefix is bound to the
+	 * profile's namespace, which is also passed to the writer as its base, with
+	 * the same writer properties. ({@code Task.write()} also sets
+	 * {@code prettyTypes}, for {@code RDF/XML-ABBREV} only, a format no
+	 * {@code COPY} builder uses.) A profile with no ontology header is written
+	 * with no base, as CIMTool writes it.
+	 *
+	 * <p>
+	 * Unlike CIMTool, which binds the empty prefix on its cached profile model,
+	 * the binding is removed after the write, so that the builders that run after
+	 * this one see the profile model as it was, whatever order they run in.
+	 * </p>
+	 */
+	private void writeProfileModel(File outputFile, String format) throws IOException {
+		OntResource ont = profileModel.getValidOntology();
+		String namespace = ont != null ? ont.getURI() : null;
+		Map<String, Object> style = new HashMap<>();
+		if (namespace != null) {
+			style.put("xmlbase", namespace);
+			style.put("relativeURIs", "same-document");
+		}
+		style.put("showXmlDeclaration", "true");
+
+		String previous = profileModel.getNsPrefixMap().getNsPrefixURI("");
+		if (namespace != null)
+			profileModel.setNsPrefix("", namespace + "#");
+		try (OutputStream out = new FileOutputStream(outputFile)) {
+			IO.write(profileModel, out, namespace, format, style);
+		} finally {
+			if (namespace != null) {
+				if (previous != null)
+					profileModel.setNsPrefix("", previous);
+				else
+					profileModel.getNsPrefixMap().removeNsPrefix("");
+			}
+		}
 	}
 
 	/**
