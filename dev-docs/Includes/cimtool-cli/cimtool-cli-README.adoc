@@ -929,6 +929,25 @@ That script builds the unsigned uber JAR, signs it via PKCS#11, deploys it to
 The assembled uber JAR is signed as a single artifact, replacing the
 stripped vendor signatures with a unified signature over the entire JAR.
 
+==== Namespace Prefixes for Profiles
+
+When the project's EA project file has a `*.namespace-prefixes` file beside it in
+`Schema/`, with the same base name, the CLI applies its prefixes to every profile
+it transforms, in the same way as CIMTool. `CLISchemaParser` loads the file while
+parsing the schema and returns its prefixes from `getNamespacePrefixes()`.
+`CIMToolCLI` passes them to each `CLIProfileTransformer` through
+`setNamespacePrefixes()`, which adds them to the profile model with
+`NamespacePrefixes.addToModel()`, the method CIMTool's `Task` also uses. A prefix
+is added only when neither the prefix nor its namespace is already bound in the
+model.
+
+The builders receive the prefixes through the profile model's prefix map. The
+AsciiDoc builders use them to label extension classes, attributes and associations
+with their namespace prefix, and the `ttl` builder declares them in its output. The
+`xmlns` declarations in a profile's own `.owl` file are not used: neither CIMTool
+nor the CLI passes them to the builders, so the `*.namespace-prefixes` file is the
+only source of these labels.
+
 
 
 === Versioning

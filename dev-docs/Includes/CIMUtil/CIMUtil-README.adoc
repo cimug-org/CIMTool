@@ -478,13 +478,15 @@ by `cimtool-cli`. Key classes:
 
 | `CLIProfileTransformer`
 | Orchestrates the headless transform pipeline: loads schema, loads profile,
-  runs the selected builder stylesheet via Saxon
+  adds the namespace prefixes it is given to the profile model, runs the
+  selected builder stylesheet via Saxon
 
 | `CLISchemaParser`
 | Headless schema parser for `.xmi` files and Sparx EA project files (wrapping
   `EAPParser` and `QEAParser`), which also loads the `.namespaces`,
   `.namespace-prefixes`, `.annotation` and `.stereotype-extensions` files beside
-  the schema
+  the schema, and returns the prefixes of the `.namespace-prefixes` file from
+  `getNamespacePrefixes()`
 
 | `CLISettings`
 | Adapts the CLI project directory structure to the `Settings` interface expected

@@ -242,10 +242,14 @@ exposes builder-specific XSLT parameter maps used by `ProfileSerializer`.
 
 **`CLISchemaParser`**: Headless schema parser wrapping `EAPParser` / `QEAParser` for
 use outside the Eclipse workspace. Returns a parsed `OntModel` that is merged into
-the background schema model passed to `CLIProfileTransformer`.
+the background schema model passed to `CLIProfileTransformer`. For an EA project
+file it also loads the companion files beside it, and `getNamespacePrefixes()`
+returns the prefixes of its `.namespace-prefixes` file.
 
 **`CLIProfileTransformer`**: Orchestrates the headless transform pipeline. Loads the
-profile `.owl` file, merges schema models, configures `ProfileModel` and
+profile `.owl` file, adds the namespace prefixes passed to `setNamespacePrefixes()`
+to the profile model with `NamespacePrefixes.addToModel()`, merges schema models,
+configures `ProfileModel` and
 `ProfileSerializer`, loads the XSLT stylesheet, and writes the output file. Supports
 three transform modes: explicit `--builder`, explicit `--xslt`, and
 flagged-builder mode (builders marked in the profile OWL via
