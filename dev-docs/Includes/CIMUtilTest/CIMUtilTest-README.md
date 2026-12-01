@@ -61,12 +61,15 @@ CIMUtilTest/
 │       │       ├── AsciiDocBuildersProfilesDirTest.java
 │       │       ├── AsciiDocWhitespaceTest.java
 │       │       ├── CIMToolCLIEndToEndTest.java
+│       │       ├── CLINamespacePrefixesTest.java
 │       │       ├── CLIOptionsTest.java
 │       │       ├── CopyrightBuildersTest.java
 │       │       ├── CustomStylesheetReferencesTest.java
 │       │       └── StereotypeLabelTest.java
-│       └── release/
-│           └── ReleaseVersionConsistencyTest.java
+│       ├── release/
+│       │   └── ReleaseVersionConsistencyTest.java
+│       └── xmi/
+│           └── NamespacePrefixesTest.java
 └── test-resources/                          ← On the bundle class path
     ├── custom-xslt/                         ← Custom stylesheets with relative xsl:include and xsl:import
     ├── minimal-project/                     ← One profile class against a hand-written schema
@@ -106,18 +109,20 @@ The sample projects also read the CGMES CIM17 schema from
 
 | Class | Covers |
 | --- | --- |
-| `AllBuildersSmokeTest` | Every registered builder runs against both sample projects without an exception, writes non-empty output and makes no network access, and XSD output is well-formed. The registry must hold exactly the builders named in `builders.json` and `java-builders.json`, each XSLT builder with its stylesheet. With extensions left unmerged, the LinkML output lists the shadow parent as a mixin ([Issue #318](https://github.com/cimug-org/CIMTool/issues/318)). |
-| `AsciiDocBuildersProfilesDirTest` | Each AsciiDoc builder references its PlantUML diagram through `{profilesdir}` and defines the `{docdir}/Profiles` fallback ([Issue #291](https://github.com/cimug-org/CIMTool/issues/291)). |
-| `AsciiDocWhitespaceTest` | Each `ASCIIDOC` builder keeps the leading whitespace of every line of a source listing in AsciiDoc documentation ([Issue #288](https://github.com/cimug-org/CIMTool/issues/288)). |
-| `CIMToolCLIEndToEndTest` | `cimtool-cli` run in project mode on a copy of the sample project: project copyright templates in the `html` and `sql-rdfs-ansi92` output, `--xslt` with `--type TEXT` producing plain text, and the `.namespaces` file beside the schema being applied ([Issue #287](https://github.com/cimug-org/CIMTool/issues/287)). |
-| `CLIOptionsTest` | Each rule that `CLIOptions` enforces, with the exact error message for each rejected command line ([Issue #287](https://github.com/cimug-org/CIMTool/issues/287)). |
-| `CopyrightBuildersTest` | The copyright notices that `sql.xsl`, `sql-rdfs-ansi92.xsl` and `html.xsl` write, and their absence when the copyright templates are empty ([Issue #272](https://github.com/cimug-org/CIMTool/issues/272)). |
-| `CustomStylesheetReferencesTest` | Relative references in a custom `--xslt` stylesheet resolve against the stylesheet's own folder ([Issue #311](https://github.com/cimug-org/CIMTool/issues/311)). |
+| `AllBuildersSmokeTest` | Every registered builder runs against both sample projects without an exception, writes non-empty output and makes no network access, and XSD output is well-formed. The registry must hold exactly the builders named in `builders.json` and `java-builders.json`, each XSLT builder with its stylesheet. With extensions left unmerged, the LinkML output lists the shadow parent as a mixin. |
+| `AsciiDocBuildersProfilesDirTest` | Each AsciiDoc builder references its PlantUML diagram through `{profilesdir}` and defines the `{docdir}/Profiles` fallback. |
+| `AsciiDocWhitespaceTest` | Each `ASCIIDOC` builder keeps the leading whitespace of every line of a source listing in AsciiDoc documentation. |
+| `CIMToolCLIEndToEndTest` | `cimtool-cli` run on a copy of the sample project, in project mode unless stated: project copyright templates in the `html` and `sql-rdfs-ansi92` output, `--xslt` with `--type TEXT` producing plain text, the `.namespaces` file beside the schema being applied, and the `.namespace-prefixes` file beside the schema labelling the European extension attribute in both project mode and single-profile mode. |
+| `CLINamespacePrefixesTest` | The prefixes of the sample project's `.namespace-prefixes` file reach the builders: the extension rows in the `adoc-inline-rdfs` output carry their `eu:` and `nc:` labels, whichever of `setNamespacePrefixes()` and `setProfile()` is called first, and the `ttl` output declares `eu` and `nc`. A profile's own `xmlns` declarations neither supply prefixes nor override those of the file. |
+| `CLIOptionsTest` | Each rule that `CLIOptions` enforces, with the exact error message for each rejected command line. |
+| `CopyrightBuildersTest` | The copyright notices that `sql.xsl`, `sql-rdfs-ansi92.xsl` and `html.xsl` write, and their absence when the copyright templates are empty. |
+| `CustomStylesheetReferencesTest` | Relative references in a custom `--xslt` stylesheet resolve against the stylesheet's own folder. |
 | `StereotypeLabelTest` | The documentation builders label a property row with user stereotypes such as «European», and with none of the structural stereotypes such as «attribute» or «byreference». |
-| `ProfileClassPropertyInfoTest` | `ProfileClass.getPropertyInfo` reports no range, rather than failing, for a property the profile class does not restrict, such as the inverse of an association whose inverse end is not profiled ([Issue #342](https://github.com/cimug-org/CIMTool/issues/342)) |
-| `ProfileSerializerFactoryTest` | `ProfileSerializer` uses Saxon whatever the context class loader of the thread that creates it ([Issue #314](https://github.com/cimug-org/CIMTool/issues/314)). |
-| `ProfilesAsciiDoctorConfigTemplateTest` | The template CIMTool copies to a project's `Profiles/.asciidoctorconfig.adoc` ([Issue #291](https://github.com/cimug-org/CIMTool/issues/291)). |
-| `ReleaseVersionConsistencyTest` | The version declarations that must change together at each release agree ([Issue #310](https://github.com/cimug-org/CIMTool/issues/310)). |
+| `ProfileClassPropertyInfoTest` | `ProfileClass.getPropertyInfo` reports no range, rather than failing, for a property the profile class does not restrict, such as the inverse of an association whose inverse end is not profiled. |
+| `ProfileSerializerFactoryTest` | `ProfileSerializer` uses Saxon whatever the context class loader of the thread that creates it. |
+| `ProfilesAsciiDoctorConfigTemplateTest` | The template CIMTool copies to a project's `Profiles/.asciidoctorconfig.adoc`. |
+| `ReleaseVersionConsistencyTest` | The version declarations that must change together at each release agree. |
+| `NamespacePrefixesTest` | `NamespacePrefixes.addToModel()` adds a prefix only when neither the prefix nor its namespace is already bound in the model, changes nothing when called again or with no prefixes, and adds the prefixes loaded from a namespace prefixes file. |
 
 Tests that run every builder, or every builder of a type, take the builders
 from the registry, so a newly registered builder is covered without a change to
@@ -145,7 +150,9 @@ the schema is kept in the repository. The files are those of the
 [cimug-org/CGMES-CIM17](https://github.com/cimug-org/CGMES-CIM17) CIMTool
 project. Because parsing the schema takes several seconds, each sample project
 is assembled and its schema parsed once per test run, and tests treat both as
-read-only.
+read-only. The transformers `TestProjects` returns for the sample projects receive
+the prefixes of the `.namespace-prefixes` file, as `cimtool-cli` passes them, so
+their builder output carries the same namespace prefix labels as CIMTool's.
 
 The `.cimtool-settings` of each sample project mirrors what the New Project
 wizard writes for an EA project schema with its defaults: shadow and mix-in

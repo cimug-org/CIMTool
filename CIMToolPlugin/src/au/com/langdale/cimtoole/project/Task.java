@@ -25,7 +25,6 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.regex.Pattern;
 
@@ -732,15 +731,7 @@ public class Task extends Info {
 		if (project == null)
 			return;
 
-		Map<String, String> prefixMappings = NamespacePrefixes.getPrefixToNamespaceMap(project.getName());
-		for (String prefix : prefixMappings.keySet()) {
-			// We only add the prefix if the prefix/namespace is not already in the
-			// NsPrefixMap...
-			if (model.getNsPrefixMap().getNsURIPrefix(prefixMappings.get(prefix)) == null
-					&& model.getNsPrefixMap().getNsPrefixURI(prefix) == null) {
-				model.setNsPrefix(prefix, prefixMappings.get(prefix));
-			}
-		}
+		NamespacePrefixes.addToModel(model, NamespacePrefixes.getPrefixToNamespaceMap(project.getName()));
 	}
 
 	public static IWorkspaceRunnable saveSettings(final IProject project, final OntModel model) {

@@ -10,6 +10,7 @@ import java.io.File;
 import java.io.FilenameFilter;
 import java.io.IOException;
 import java.util.List;
+import java.util.Map;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -197,10 +198,14 @@ public class CIMToolCLI {
 			}
 		}
 
+		// Prefixes from the EA project schema's namespace prefixes file, applied to
+		// each profile as CIMTool applies them.
+		Map<String, String> namespacePrefixes = schemaParser.getNamespacePrefixes();
+
 		if (options.isProjectMode()) {
-			return executeProjectTransform(options, settings, builderPrefs, mergedSchema);
+			return executeProjectTransform(options, settings, builderPrefs, mergedSchema, namespacePrefixes);
 		} else {
-			return executeSingleFileTransform(options, settings, builderPrefs, mergedSchema);
+			return executeSingleFileTransform(options, settings, builderPrefs, mergedSchema, namespacePrefixes);
 		}
 	}
 
@@ -208,8 +213,10 @@ public class CIMToolCLI {
 	 * Execute transformation for a single profile file.
 	 */
 	private static int executeSingleFileTransform(CLIOptions options, CLISettings settings,
-			CLIBuilderPreferences builderPrefs, OntModel schema) throws Exception {
+			CLIBuilderPreferences builderPrefs, OntModel schema, Map<String, String> namespacePrefixes)
+			throws Exception {
 		CLIProfileTransformer transformer = new CLIProfileTransformer(builderPrefs);
+		transformer.setNamespacePrefixes(namespacePrefixes);
 
 		// Load profile
 		System.out.println("Loading profile: " + options.getProfileFile().getName());
@@ -286,7 +293,8 @@ public class CIMToolCLI {
 	 * Execute transformation for all profile files in the project's Profiles directory.
 	 */
 	private static int executeProjectTransform(CLIOptions options, CLISettings settings,
-			CLIBuilderPreferences builderPrefs, OntModel schema) throws Exception {
+			CLIBuilderPreferences builderPrefs, OntModel schema, Map<String, String> namespacePrefixes)
+			throws Exception {
 		File profilesDir = new File(options.getProjectDir(), "Profiles");
 
 		// Find all .owl files in the directory
@@ -316,6 +324,7 @@ public class CIMToolCLI {
 
 			try {
 				CLIProfileTransformer transformer = new CLIProfileTransformer(builderPrefs);
+				transformer.setNamespacePrefixes(namespacePrefixes);
 
 				// Load profile
 				transformer.setProfile(profileFile);

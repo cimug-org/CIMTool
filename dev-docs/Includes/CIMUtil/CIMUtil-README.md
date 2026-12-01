@@ -222,8 +222,8 @@ The `profiles/cl/` package provides the standalone command-line interface used b
 | --- | --- |
 | `CIMToolCLI` | Main entry point: lowers UCanAccess and HSQLDB logging to SEVERE, runs the command, and exits with its exit code |
 | `CLIOptions` | Parses and validates the command-line options (`--project-dir`, `--profile`, `--builder`, `--xslt`, `--type`, `--output`, `--output-ext`, `--copyright-multi-line`, `--copyright-single-line`, `--copyright-defaults`, `--copyright-none`, `--list-builders`, `--version` and `--help`); see the cimtool-cli documentation for their meaning |
-| `CLIProfileTransformer` | Orchestrates the headless transform pipeline: loads schema, loads profile, runs the selected builder stylesheet via Saxon |
-| `CLISchemaParser` | Headless schema parser for `.xmi` files and Sparx EA project files (wrapping `EAPParser` and `QEAParser`), which also loads the `.namespaces`, `.namespace-prefixes`, `.annotation` and `.stereotype-extensions` files beside the schema |
+| `CLIProfileTransformer` | Orchestrates the headless transform pipeline: loads schema, loads profile, adds the namespace prefixes it is given to the profile model, runs the selected builder stylesheet via Saxon |
+| `CLISchemaParser` | Headless schema parser for `.xmi` files and Sparx EA project files (wrapping `EAPParser` and `QEAParser`), which also loads the `.namespaces`, `.namespace-prefixes`, `.annotation` and `.stereotype-extensions` files beside the schema, and returns the prefixes of the `.namespace-prefixes` file from `getNamespacePrefixes()` |
 | `CLISettings` | Adapts the CLI project directory structure to the `Settings` interface expected by the profile model |
 | `CLIBuilderPreferences` | Reads a project's per-profile builder preferences from `.builder-preferences` |
 | `CLIGlobalPreferences` | Reads a project's `.cimtool-global-preferences`, the global builder preferences that the desktop application writes into the project, with defaults from `CLIGlobalPreferenceDefaults` |

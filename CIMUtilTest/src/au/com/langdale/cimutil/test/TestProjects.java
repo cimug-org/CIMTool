@@ -10,6 +10,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
+import java.util.Map;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
@@ -132,6 +133,15 @@ public final class TestProjects {
 	}
 
 	/**
+	 * The namespace prefixes loaded from the sample project's
+	 * {@code .namespace-prefixes} file when its schema is parsed, as
+	 * {@link CLISchemaParser#getNamespacePrefixes()} returns them to the CLI.
+	 */
+	public static Map<String, String> sampleNamespacePrefixes() throws Exception {
+		return MERGED.namespacePrefixes();
+	}
+
+	/**
 	 * The {@code .cimtool-settings} that the New Project wizard writes for an EA
 	 * project schema with its defaults (merge shadow/mix-in extensions and
 	 * self-healing both checked, CIM 17 namespace), and that the New Profile
@@ -161,6 +171,7 @@ public final class TestProjects {
 		private final boolean merge;
 		private Path folder;
 		private OntModel schema;
+		private Map<String, String> namespacePrefixes;
 
 		SampleProject(String resources, boolean merge) {
 			this.resources = resources;
@@ -172,6 +183,7 @@ public final class TestProjects {
 			CLIProfileTransformer transformer = new CLIProfileTransformer(new CLIBuilderPreferences(project.toFile()));
 			transformer.setProfile(project.resolve("Profiles/" + SAMPLE_PROFILE + ".owl").toFile());
 			transformer.addSchema(schema());
+			transformer.setNamespacePrefixes(namespacePrefixes());
 			return transformer;
 		}
 
@@ -199,8 +211,15 @@ public final class TestProjects {
 				return schema;
 			File project = folder().toFile();
 			CLISettings settings = new CLISettings(project);
-			schema = new CLISchemaParser(settings, project).parse(settings.getSchemaFiles().get(0));
+			CLISchemaParser parser = new CLISchemaParser(settings, project);
+			schema = parser.parse(settings.getSchemaFiles().get(0));
+			namespacePrefixes = parser.getNamespacePrefixes();
 			return schema;
+		}
+
+		synchronized Map<String, String> namespacePrefixes() throws Exception {
+			schema();
+			return namespacePrefixes;
 		}
 	}
 

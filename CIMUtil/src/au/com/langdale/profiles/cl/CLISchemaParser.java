@@ -9,6 +9,7 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
 
 import au.com.langdale.cim.CIM;
@@ -85,6 +86,18 @@ public class CLISchemaParser {
 	 */
 	public void setUsePackageNames(boolean usePackageNames) {
 		this.usePackageNames = usePackageNames;
+	}
+	
+	/**
+	 * Get the namespace prefixes loaded from the namespace prefixes file of an EA
+	 * project schema parsed by this parser, keyed by prefix. These are the
+	 * prefixes to apply to each profile in the project, as CIMTool does.
+	 * 
+	 * @return the prefixes, or an empty map when no namespace prefixes file has
+	 *         been loaded for the project
+	 */
+	public Map<String, String> getNamespacePrefixes() {
+		return NamespacePrefixes.getPrefixToNamespaceMap(projectDir.getName());
 	}
 	
 	/**
