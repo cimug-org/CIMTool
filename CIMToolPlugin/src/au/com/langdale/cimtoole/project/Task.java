@@ -21,7 +21,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
@@ -65,6 +64,7 @@ import au.com.langdale.cimtoole.registries.ProfileBuildletConfigUtils;
 import au.com.langdale.cimtoole.reporting.CIMModellingGuideViolationsReportGenerator;
 import au.com.langdale.cimtoole.reporting.ReportGenerationSettings;
 import au.com.langdale.easyrules.rules.RuleViolation;
+import au.com.langdale.jena.ModelWriter;
 import au.com.langdale.jena.TreeModelBase;
 import au.com.langdale.jena.UMLTreeModel;
 import au.com.langdale.kena.Composition;
@@ -656,24 +656,7 @@ public class Task extends Info {
 	public static void write(OntModel model, String namespace, boolean xmlbase, String format, OutputStream stream,
 			String copyright) throws CoreException {
 		try {
-			HashMap style = new HashMap();
-			if (format != null && format.equals(Format.RDF_XML_ABBREV.toFormat()))
-				style.put("prettyTypes", PrettyTypes.PRETTY_TYPES);
-			if (namespace != null) {
-				if (namespace.endsWith("#"))
-					namespace = namespace.substring(0, namespace.length() - 1);
-				if (xmlbase)
-					style.put("xmlbase", namespace);
-				style.put("relativeURIs", "same-document");
-			}
-			style.put("showXmlDeclaration", "true");
-
-			if ((copyright != null && !"".equals(copyright.trim())) && Format.isXML(format)) {
-				IO.write(model, stream, namespace, format, style, copyright);
-			} else {
-				IO.write(model, stream, namespace, format, style);
-			}
-
+			ModelWriter.write(model, namespace, xmlbase, format, stream, copyright);
 			stream.close();
 		} catch (IOException e) {
 			throw error("can't write model to stream", e);
