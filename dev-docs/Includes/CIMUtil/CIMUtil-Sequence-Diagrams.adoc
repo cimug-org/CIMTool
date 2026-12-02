@@ -195,7 +195,9 @@ Java builders registered in `java-builders.json`, which use no stylesheet. Six
 of the eight Java builders use the direct `SchemaGenerator` path (`OWLGenerator`
 or `RDFSGenerator`) for OWL and RDFS output; `ttl` writes the profile model
 directly, and `xml` serializes it with `ProfileSerializer` and no builder
-stylesheet.
+stylesheet. Every Java builder's RDF output is written through `ModelWriter`, as
+in CIMTool, and the schema's namespace prefixes are added to the OWL and RDFS
+generators' output before it is written.
 
 ==== Key Classes
 
@@ -292,10 +294,14 @@ that a profile does not set resolves from the project's own value, then from
 
 `CLISchemaParser`:: Headless schema parser wrapping `EAPParser` / `QEAParser` for
 use outside the Eclipse workspace. Returns a parsed `OntModel` that is merged into
-the background schema model passed to `CLIProfileTransformer`.
+the background schema model passed to `CLIProfileTransformer`. For an EA project
+file it also loads the companion files beside it, and `getNamespacePrefixes()`
+returns the prefixes of its `.namespace-prefixes` file.
 
 `CLIProfileTransformer`:: Orchestrates the headless transform pipeline. Loads the
-profile `.owl` file, merges schema models, configures `ProfileModel` and
+profile `.owl` file, adds the namespace prefixes passed to `setNamespacePrefixes()`
+to the profile model with `NamespacePrefixes.addToModel()`, merges schema models,
+configures `ProfileModel` and
 `ProfileSerializer`, loads the XSLT stylesheet, and writes the output file. Supports
 three transform modes: explicit `--builder`, explicit `--xslt`, and
 flagged-builder mode (builders marked in the profile OWL via

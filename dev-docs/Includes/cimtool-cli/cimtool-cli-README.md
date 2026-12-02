@@ -375,7 +375,7 @@ Copyright templates are handled as a pair, a multi-line and a single-line templa
 4. The project's own `.copyright-multi-line` and `.copyright-single-line` files, when both are present in `--project-dir` (the same files the desktop application uses, see `Info.getMultiLineCopyrightFile()`); a project with only one of the two is an error
 5. Otherwise no copyright is generated
 
-`${year}` / `${YEAR}` in any template is replaced with the current year by `ProfileSerializer`'s copyright setters, so the substitution applies to desktop, CLI and programmatic callers alike.
+`${year}` / `${YEAR}` in any template is replaced with the current year by `CopyrightTemplates.fillYear()`, which `ProfileSerializer`'s copyright setters, the CLI's Java builders and CIMTool all use, so the substitution applies to desktop, CLI and programmatic callers alike.
 
 | Option | Short form | Description |
 | ------ | ---------- | ----------- |
@@ -404,6 +404,8 @@ Copyright templates are handled as a pair, a multi-line and a single-line templa
 | `JAVA` | Java-based; uses CIMTool generator classes directly: no XSLT stylesheet involved |
 
 The `JAVA` builders (`xml`, `ttl`, `simple-flat-owl`, `simple-owl`, `legacy-rdfs`, `simple-flat-owl-augmented`, `simple-owl-augmented`, `legacy-rdfs-augmented`) were previously executable only within the Eclipse desktop application. Beginning with the 2.3.0 release they are fully supported by the CLI.
+
+The `ttl`, `simple-*` and `legacy-rdfs*` builders write their output through `ModelWriter` (`au.com.langdale.jena`), the writer CIMTool's `Task.write()` also uses, so the same profile gives the same file in both tools. For the RDF/XML builders, the writer declares the document's base as `xml:base` and writes URIs in that namespace relative to it, uses CIMTool's preferred element types for RDF/XML-ABBREV, and starts the file with an XML declaration followed, for the simple OWL and legacy RDFS builders, by the multi-line copyright in an XML comment.
 
 ### Common Usage Examples
 
@@ -670,6 +672,28 @@ That script builds the unsigned uber JAR, signs it via PKCS#11, deploys it to
 
 The assembled uber JAR is signed as a single artifact, replacing the
 stripped vendor signatures with a unified signature over the entire JAR.
+
+### Namespace Prefixes for Profiles
+
+When the project's EA project file has a `*.namespace-prefixes` file beside it in
+`Schema/`, with the same base name, the CLI applies its prefixes to every profile
+it transforms, in the same way as CIMTool. `CLISchemaParser` loads the file while
+parsing the schema and returns its prefixes from `getNamespacePrefixes()`.
+`CIMToolCLI` passes them to each `CLIProfileTransformer` through
+`setNamespacePrefixes()`, which adds them to the profile model with
+`NamespacePrefixes.addToModel()`, the method CIMTool's `Task` also uses. A prefix
+is added only when neither the prefix nor its namespace is already bound in the
+model.
+
+The builders receive the prefixes through the profile model's prefix map. The
+AsciiDoc builders use them to label extension classes, attributes and associations
+with their namespace prefix, and the `ttl` builder declares them in its output. The
+simple OWL and legacy RDFS builders write a model generated from the profile, so the
+prefixes of the `*.namespace-prefixes` file are added to that model with
+`NamespacePrefixes.addToModel()` before it is written, as CIMTool adds them, and are
+declared in that output too. The `xmlns` declarations in a profile's own `.owl` file are not used: neither CIMTool
+nor the CLI passes them to the builders, so the `*.namespace-prefixes` file is the
+only source of these labels.
 
 
 

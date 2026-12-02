@@ -75,7 +75,7 @@ CIMUtil/
         │       ├── namespaces/       ← Namespace rules (Rule143–Rule146)
         │       ├── packages/         ← Package rules (Rule025–Rule182)
         │       └── utils/            ← Utility helpers (British spelling, PlantUML, CIM rules)
-        ├── jena/                     ← Jena/Kena tree model abstractions (UMLTreeModel, MappingTree)
+        ├── jena/                     ← Jena/Kena tree model abstractions (UMLTreeModel, MappingTree) and ModelWriter, the RDF writer CIMTool and the CLI share
         ├── logging/                  ← Schema import logging interface and implementations
         ├── preferences/              ← Global preferences API (shared between GUI and CLI)
         ├── profiles/                 ← Core profile model and transform engine
@@ -86,6 +86,7 @@ CIMUtil/
         │   ├── RDFSGenerator.java    ← RDFS output generator
         │   ├── SchemaGenerator.java  ← XSD schema generator base
         │   ├── ProfileSerializer.java ← Profile serialization
+        │   ├── CopyrightTemplates.java ← Copyright template year substitution
         │   ├── ProfileReorganizer.java / Reorganizer.java ← Profile structure operations
         │   ├── Refactory.java / Renamer.java / Remapper.java ← Profile refactoring operations
         │   ├── ProfileFixes.java     ← Profile repair utilities
@@ -222,8 +223,8 @@ The `profiles/cl/` package provides the standalone command-line interface used b
 | --- | --- |
 | `CIMToolCLI` | Main entry point: lowers UCanAccess and HSQLDB logging to SEVERE, runs the command, and exits with its exit code |
 | `CLIOptions` | Parses and validates the command-line options (`--project-dir`, `--profile`, `--builder`, `--xslt`, `--type`, `--output`, `--output-ext`, `--copyright-multi-line`, `--copyright-single-line`, `--copyright-defaults`, `--copyright-none`, `--list-builders`, `--version` and `--help`); see the cimtool-cli documentation for their meaning |
-| `CLIProfileTransformer` | Orchestrates the headless transform pipeline: loads schema, loads profile, runs the selected builder stylesheet via Saxon |
-| `CLISchemaParser` | Headless schema parser for `.xmi` files and Sparx EA project files (wrapping `EAPParser` and `QEAParser`), which also loads the `.namespaces`, `.namespace-prefixes`, `.annotation` and `.stereotype-extensions` files beside the schema |
+| `CLIProfileTransformer` | Orchestrates the headless transform pipeline: loads schema, loads profile, adds the namespace prefixes it is given to the profile model, runs the selected builder stylesheet via Saxon, or the selected Java builder, writing its RDF output through `ModelWriter` as CIMTool does and adding the namespace prefixes to the OWL and RDFS generators' output |
+| `CLISchemaParser` | Headless schema parser for `.xmi` files and Sparx EA project files (wrapping `EAPParser` and `QEAParser`), which also loads the `.namespaces`, `.namespace-prefixes`, `.annotation` and `.stereotype-extensions` files beside the schema, and returns the prefixes of the `.namespace-prefixes` file from `getNamespacePrefixes()` |
 | `CLISettings` | Adapts the CLI project directory structure to the `Settings` interface expected by the profile model |
 | `CLIBuilderPreferences` | Resolves a profile's builder preferences: its own value in `.builder-preferences`, then the project's value there, then `.cimtool-global-preferences`, then the built-in default from `CLIGlobalPreferenceDefaults` |
 | `CLIGlobalPreferences` | Reads a project's `.cimtool-global-preferences`, the global builder preferences that the desktop application writes into the project, with defaults from `CLIGlobalPreferenceDefaults` |

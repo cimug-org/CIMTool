@@ -4,6 +4,7 @@
  */
 package au.com.langdale.profiles.cl;
 
+import au.com.langdale.jena.ModelWriter;
 import au.com.langdale.kena.Composition;
 import au.com.langdale.kena.Format;
 import au.com.langdale.kena.IO;
@@ -12,6 +13,7 @@ import au.com.langdale.kena.OntModel;
 import au.com.langdale.kena.OntResource;
 import au.com.langdale.kena.Resource;
 import au.com.langdale.kena.ResourceFactory;
+import au.com.langdale.profiles.CopyrightTemplates;
 import au.com.langdale.profiles.MESSAGE;
 import au.com.langdale.profiles.OWLGenerator;
 import au.com.langdale.profiles.ProfileModel;
@@ -22,6 +24,7 @@ import au.com.langdale.profiles.cl.builders.BuilderConfig;
 import au.com.langdale.profiles.cl.builders.BuilderRegistry;
 import au.com.langdale.profiles.cl.builders.BuilderType;
 import au.com.langdale.profiles.cl.builders.JavaGeneratorType;
+import au.com.langdale.xmi.NamespacePrefixes;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -32,6 +35,7 @@ import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -92,6 +96,7 @@ public class CLIProfileTransformer {
 	private BuilderRegistry builderRegistry;
 	private BuilderType builderType;
 	private CLIBuilderPreferences builderPreferences;
+	private Map<String, String> namespacePrefixes = Collections.emptyMap();
 
 	/**
 	 * Create a new CLIProfileTransformer using the default BuilderRegistry.
@@ -127,6 +132,24 @@ public class CLIProfileTransformer {
 	public void setProfile(File profileFile) throws IOException {
 		this.profileFile = profileFile;
 		this.profileModel = loadOntModel(profileFile);
+		NamespacePrefixes.addToModel(profileModel, namespacePrefixes);
+	}
+
+	/**
+	 * Set the namespace prefixes to apply to the profile, as loaded from the
+	 * namespace prefixes file of the project's EA project schema (see
+	 * {@link CLISchemaParser#getNamespacePrefixes()}). The prefixes are added to
+	 * the profile model as CIMTool adds them, through
+	 * {@link NamespacePrefixes#addToModel(OntModel, Map)}, and so reach the
+	 * builders. They may be set before or after {@link #setProfile(File)}.
+	 * 
+	 * @param namespacePrefixes the prefixes, keyed by prefix
+	 */
+	public void setNamespacePrefixes(Map<String, String> namespacePrefixes) {
+		this.namespacePrefixes = namespacePrefixes;
+		if (profileModel != null) {
+			NamespacePrefixes.addToModel(profileModel, namespacePrefixes);
+		}
 	}
 
 	/**
@@ -578,8 +601,10 @@ public class CLIProfileTransformer {
 					config.isWithInverses());
 			owlGenerator.run();
 			OntModel generatedModel = owlGenerator.getResult();
+			NamespacePrefixes.addToModel(generatedModel, namespacePrefixes);
 			try (java.io.OutputStream out = new FileOutputStream(outputFile)) {
-				IO.write(generatedModel, out, owlGenerator.getOntURI(), format, null);
+				ModelWriter.write(generatedModel, owlGenerator.getOntURI(), true, format, out,
+						CopyrightTemplates.fillYear(copyrightMultiLine));
 			}
 			break;
 		}
@@ -589,16 +614,16 @@ public class CLIProfileTransformer {
 					config.isWithInverses());
 			rdfsGenerator.run();
 			OntModel generatedModel = rdfsGenerator.getResult();
+			NamespacePrefixes.addToModel(generatedModel, namespacePrefixes);
 			try (java.io.OutputStream out = new FileOutputStream(outputFile)) {
-				IO.write(generatedModel, out, rdfsGenerator.getOntURI(), format, null);
+				ModelWriter.write(generatedModel, rdfsGenerator.getOntURI(), true, format, out,
+						CopyrightTemplates.fillYear(copyrightMultiLine));
 			}
 			break;
 		}
 
 		case COPY: {
-			try (java.io.OutputStream out = new FileOutputStream(outputFile)) {
-				IO.write(this.profileModel, out, getOntologyURI(), format, null);
-			}
+			writeProfileModel(outputFile, format);
 			break;
 		}
 
@@ -738,6 +763,38 @@ public class CLIProfileTransformer {
 			}
 		}
 		return "";
+	}
+
+	/**
+	 * Write the profile model itself, as CIMTool's {@code Task.writeOntology()}
+	 * writes it: the empty prefix is bound to the profile's namespace, and the
+	 * model is written through {@link ModelWriter} with that namespace as its
+	 * base and no copyright. A profile with no ontology header is written with
+	 * no base, as CIMTool writes it.
+	 *
+	 * <p>
+	 * Unlike CIMTool, which binds the empty prefix on its cached profile model,
+	 * the binding is removed after the write, so that the builders that run after
+	 * this one see the profile model as it was, whatever order they run in.
+	 * </p>
+	 */
+	private void writeProfileModel(File outputFile, String format) throws IOException {
+		OntResource ont = profileModel.getValidOntology();
+		String namespace = ont != null ? ont.getURI() + "#" : null;
+
+		String previous = profileModel.getNsPrefixMap().getNsPrefixURI("");
+		if (namespace != null)
+			profileModel.setNsPrefix("", namespace);
+		try (OutputStream out = new FileOutputStream(outputFile)) {
+			ModelWriter.write(profileModel, namespace, true, format, out, null);
+		} finally {
+			if (namespace != null) {
+				if (previous != null)
+					profileModel.setNsPrefix("", previous);
+				else
+					profileModel.getNsPrefixMap().removeNsPrefix("");
+			}
+		}
 	}
 
 	/**

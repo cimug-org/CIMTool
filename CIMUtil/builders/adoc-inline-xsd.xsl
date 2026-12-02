@@ -46,7 +46,8 @@
 	<xsl:function name="cimtool:hasPrefix" as="xs:boolean">
 		<xsl:param name="uri" as="xs:string"/>
 		<xsl:variable name="namespace" select="concat(substring-before($uri, '#'), '#')"/>
-		<xsl:variable name="hasPrefix" select="map:contains($nsPrefixesMap, $namespace)"/>
+		<xsl:variable name="isExtension" select="not(starts-with($uri, concat($ontologyURI, '#')))"/>
+		<xsl:variable name="hasPrefix" select="$isExtension and map:contains($nsPrefixesMap, $namespace)"/>
 		<xsl:sequence select="$hasPrefix"/>
 	</xsl:function>
 	

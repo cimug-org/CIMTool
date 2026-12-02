@@ -37,7 +37,8 @@ The suite covers two kinds of behavior:
   schema, both as the New Project wizard sets a project up and with the merge
   of shadow and mix-in extensions left unchecked.
 - *Specific behaviors that users depend on*: copyright notices in generated
-  SQL and HTML, the indentation of source listings in AsciiDoc documentation,
+  SQL and HTML, the RDF output of the Java builders written as CIMTool writes
+  it, the indentation of source listings in AsciiDoc documentation,
   stereotype labels in the documentation builders, the `cimtool-cli` option
   rules, `cimtool-cli` run end to end on a project, how `cimtool-cli` reads the builder
   and global preference files, stylesheet references that
@@ -63,22 +64,29 @@ CIMUtilTest/
 │       │   ├── NoNetworkExtension.java      ← JUnit 5 extension behind @NoNetwork
 │       │   └── TestProjects.java            ← The minimal and sample projects the tests run against
 │       ├── profiles/
+│       │   ├── CopyrightTemplatesTest.java
 │       │   ├── ProfileClassPropertyInfoTest.java
 │       │   ├── ProfileSerializerFactoryTest.java
 │       │   ├── ProfilesAsciiDoctorConfigTemplateTest.java
 │       │   └── cl/                          ← Builder and command-line tests
 │       │       ├── AllBuildersSmokeTest.java
 │       │       ├── AsciiDocBuildersProfilesDirTest.java
+│       │       ├── AsciiDocSchemaNamespacePrefixTest.java
 │       │       ├── AsciiDocWhitespaceTest.java
 │       │       ├── CIMToolCLIEndToEndTest.java
 │       │       ├── CLIBuilderPreferencesTest.java
 │       │       ├── CLIGlobalPreferencesTest.java
+│       │       ├── CLINamespacePrefixesTest.java
 │       │       ├── CLIOptionsTest.java
 │       │       ├── CopyrightBuildersTest.java
 │       │       ├── CustomStylesheetReferencesTest.java
-│       │       └── StereotypeLabelTest.java
-│       └── release/
-│           └── ReleaseVersionConsistencyTest.java
+│       │       ├── JavaRdfBuildersTest.java
+│       │       ├── StereotypeLabelTest.java
+│       │       └── TtlBuilderTest.java
+│       ├── release/
+│       │   └── ReleaseVersionConsistencyTest.java
+│       └── xmi/
+│           └── NamespacePrefixesTest.java
 └── test-resources/                          ← On the bundle class path
     ├── custom-xslt/                         ← Custom stylesheets with relative xsl:include and xsl:import
     ├── minimal-project/                     ← One profile class against a hand-written schema
@@ -134,17 +142,23 @@ The sample projects also read the CGMES CIM17 schema from
 | `AsciiDocBuildersProfilesDirTest`
 | Each AsciiDoc builder references its PlantUML diagram through `+{profilesdir}+` and defines the `+{docdir}/Profiles+` fallback.
 
+| `AsciiDocSchemaNamespacePrefixTest`
+| Each AsciiDoc builder labels only extension members with a namespace prefix: with a prefix also bound to the schema's own namespace, such as `cim=`, no member is written with an empty prefix marker or labelled `cim:`, and the European extension row keeps its `eu:` label.
+
 | `AsciiDocWhitespaceTest`
 | Each `ASCIIDOC` builder keeps the leading whitespace of every line of a source listing in AsciiDoc documentation.
 
 | `CIMToolCLIEndToEndTest`
-| `cimtool-cli` run in project mode on a copy of the sample project: project copyright templates in the `html` and `sql-rdfs-ansi92` output, `--xslt` with `--type TEXT` producing plain text, and the `.namespaces` file beside the schema being applied.
+| `cimtool-cli` run on a copy of the sample project, in project mode unless stated: project copyright templates in the `html` and `sql-rdfs-ansi92` output, `--xslt` with `--type TEXT` producing plain text, the `.namespaces` file beside the schema being applied, and the `.namespace-prefixes` file beside the schema labelling the European extension attribute in both project mode and single-profile mode.
 
 | `CLIBuilderPreferencesTest`
 | The order in which `cimtool-cli` resolves a builder preference: a file's own value, then its project's value, both from `.builder-preferences`, then `.cimtool-global-preferences`, then the shipped default.
 
 | `CLIGlobalPreferencesTest`
 | `cimtool-cli` reading `.cimtool-global-preferences` in the form the workbench writes it.
+
+| `CLINamespacePrefixesTest`
+| The prefixes of the sample project's `.namespace-prefixes` file reach the builders: the extension rows in the `adoc-inline-rdfs` output carry their `eu:` and `nc:` labels, whichever of `setNamespacePrefixes()` and `setProfile()` is called first, and the `ttl` output declares `eu` and `nc`. A profile's own `xmlns` declarations neither supply prefixes nor override those of the file.
 
 | `CLIOptionsTest`
 | Each rule that `CLIOptions` enforces, with the exact error message for each rejected command line.
@@ -155,8 +169,17 @@ The sample projects also read the CGMES CIM17 schema from
 | `CustomStylesheetReferencesTest`
 | Relative references in a custom `--xslt` stylesheet resolve against the stylesheet's own folder.
 
+| `JavaRdfBuildersTest`
+| The six simple OWL and legacy RDFS builders as `cimtool-cli` writes them: each declares an `xml:base`, so its statements do not depend on where the file is read from, and declares the `eu` and `nc` prefixes of the sample project's `.namespace-prefixes` file without binding the empty prefix; the output starts with an XML declaration and carries the copyright with its year filled in; `simple-owl` writes each package once as a top-level element; a prefix is added only when neither it nor its namespace is already bound; and the prefixes change no statement.
+
 | `StereotypeLabelTest`
 | The documentation builders label a property row with user stereotypes such as «European», and with none of the structural stereotypes such as «attribute» or «byreference».
+
+| `TtlBuilderTest`
+| The `ttl` builder binds the empty prefix to the profile's namespace, so that profile classes and properties are written as `:Name`, writes a profile with no ontology header without it, and removes the binding after the write, so that later builders see the profile model unchanged.
+
+| `CopyrightTemplatesTest`
+| `CopyrightTemplates.fillYear()` replaces every `${year}` and `${YEAR}` with the current year, leaves text with no variable unchanged, gives the same text when applied twice, and returns null for null.
 
 | `ProfileClassPropertyInfoTest`
 | `ProfileClass.getPropertyInfo` reports no range, rather than failing, for a property the profile class does not restrict, such as the inverse of an association whose inverse end is not profiled.
@@ -169,6 +192,9 @@ The sample projects also read the CGMES CIM17 schema from
 
 | `ReleaseVersionConsistencyTest`
 | The version declarations that must change together at each release agree.
+
+| `NamespacePrefixesTest`
+| `NamespacePrefixes.addToModel()` adds a prefix only when neither the prefix nor its namespace is already bound in the model, changes nothing when called again or with no prefixes, and adds the prefixes loaded from a namespace prefixes file.
 |===
 
 Tests that run every builder, or every builder of a type, take the builders
@@ -209,7 +235,9 @@ the schema is kept in the repository. The files are those of the
 https://github.com/cimug-org/CGMES-CIM17[cimug-org/CGMES-CIM17] CIMTool
 project. Because parsing the schema takes several seconds, each sample project
 is assembled and its schema parsed once per test run, and tests treat both as
-read-only.
+read-only. The transformers `TestProjects` returns for the sample projects receive
+the prefixes of the `.namespace-prefixes` file, as `cimtool-cli` passes them, so
+their builder output carries the same namespace prefix labels as CIMTool's.
 
 The `.cimtool-settings` of each sample project mirrors what the New Project
 wizard writes for an EA project schema with its defaults: shadow and mix-in

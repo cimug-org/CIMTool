@@ -123,7 +123,7 @@ CIMToolTest/
         │   │   ├── ExtractorTest.java       ← Tests for the rule-based Extractor
         │   │   ├── ProfileBuildletConfigUtilsTest.java ← Tests for the custom builder registry
         │   │   ├── ProfileTasks.java        ← Tests for creating and importing profiles
-        │   │   ├── TransformTasks.java      ← Tests for XSD and AsciiDoc generation
+        │   │   ├── TransformTasks.java      ← Tests for XSD, AsciiDoc, simple OWL and legacy RDFS generation
         │   │   ├── CreateProject.java       ← Tests for creating a CIMTool project
         │   │   ├── FullModelProfileModelTest.java ← Tests for the full schema profile pipeline
         │   │   ├── ProfilesAsciiDoctorConfigTests.java ← Tests for the Profiles folder
@@ -135,7 +135,9 @@ CIMToolTest/
         │   │   ├── SettingsReadTests.java   ← Tests that reading a setting never writes it
         │   │   ├── DiagramStyleTests.java   ← Tests for the Diagram Style levels and migration
         │   │   ├── UpgradeRegenerationTests.java ← Tests for regeneration after an upgrade
-        │   │   └── UpgradeRegenerationVersionTests.java ← Tests for the version comparison
+        │   │   ├── UpgradeRegenerationVersionTests.java ← Tests for the version comparison
+        │   │   └── NamespacePrefixesTests.java ← Tests for the namespace prefixes added to
+        │   │                                   profiles
         │   └── ui/                          ← UI test classes (require Eclipse workbench)
         │       ├── ModelWizards.java        ← Tests for the Import Model wizard
         │       ├── ProfileWizards.java      ← Tests for the Import Profile and New Profile wizards
@@ -180,7 +182,7 @@ These tests run without a display and exercise the core CIMTool logic:
 | `ExtractorTest` | `au.com.langdale.inference.Extractor` rules (queries, axioms, same-as and any) run over the `ABB40BusIOP10_rev7` split model |
 | `ProfileBuildletConfigUtilsTest` | Listing, adding and removing custom builders through `ProfileBuildletConfigUtils` |
 | `ProfileTasks` | Creating a new profile and importing `cpsm2007.owl` |
-| `TransformTasks` | XSD generation, XSD generation with custom rules, and AsciiDoc generation (which also creates the Profiles folder `.asciidoctorconfig.adoc`), using the `MeterReadings.owl` profile from `Part9/` on the CIM100 `.qea` schema |
+| `TransformTasks` | XSD generation, XSD generation with custom rules, AsciiDoc generation (which also creates the Profiles folder `.asciidoctorconfig.adoc`), and the simple OWL and legacy RDFS output (its `xml:base`, XML declaration and project copyright, and the prefixes of a namespace prefixes file), using the `MeterReadings.owl` profile from `Part9/` on the CIM100 `.qea` schema |
 | `CreateProject` | Creating a CIMTool project |
 | `FullModelProfileModelTest` | Importing the CGMES CIM17 `.qea` schema and serializing the resulting full schema profile with `FullModelProfileModel` and `ProfileSerializer` |
 | `ProfilesAsciiDoctorConfigTests` | Creating and updating the `:profilesdir:` definition in the Profiles folder `.asciidoctorconfig.adoc` file |
@@ -192,6 +194,7 @@ These tests run without a display and exercise the core CIMTool logic:
 | `BuilderPreferencesBatchTests` | Saving all the builder preference changes of one Apply to `.builder-preferences` once, and only when something changed |
 | `SettingsReadTests` | Reading a setting without writing it to `.cimtool-settings` |
 | `DiagramStyleTests` | The Profile Real-Time Preview Diagram Style at each level, and moving a project's style from `.cimtool-settings` to `.builder-preferences` |
+| `NamespacePrefixesTests` | The prefixes of a namespace prefixes file added to a profile model when the profile is created, loaded and saved, with a prefix the profile already binds kept; loads the prefixes directly, so needs no schema |
 
 ### UI Tests
 
