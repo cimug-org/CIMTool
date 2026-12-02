@@ -219,13 +219,15 @@ eumd=http://entsoe.eu/ns/Metadata-European#
 
 With this mapping in effect, any member resolved to the `http://iec.ch/TC57/CIM100-European#` namespace is annotated with the `eu:` prefix in the generated documentation, as shown above.
 
+Only members of extension namespaces are annotated. From CIMTool 2.4.0, the file may also bind a prefix to the schema's own namespace, for example `cim=http://iec.ch/TC57/CIM100#`; members of that namespace are never annotated, and the prefix is used where the profile is written as RDF, as described in the note below.
+
 !!! note
 
     The `.namespace-prefixes` file is independent of the stereotype-to-namespace `.namespaces` file and does not require a `.namespaces` file to be present. It applies regardless of how the model's namespaces were defined, whether through a `.namespaces` file or through `baseuri` tagged values (see [CIMTool Support for Extension Namespaces](cimtool-support-for-extension-namespaces.md) for both approaches). It is, however, honored only when the project's schema is an **Enterprise Architect** project file (`.eap`, `.eapx`, `.qea`, `.qeax`); it has no effect when the schema is imported in XMI format (`.xmi` or `.owl`).
 
 !!! note
 
-    The `.namespace-prefixes` file is optional and is used only by the AsciiDoc builders to annotate generated documentation; it does not affect the profile definition itself. Both namespace prefixes and namespace URIs are case-sensitive (per the W3C *Namespaces in XML* specification) and are compared character by character (`http://www.example.org/wine` and `http://www.Example.org/wine` are distinct namespaces), so ensure each URI in the file exactly matches the namespace used in your model.
+    The `.namespace-prefixes` file is optional and does not change the content of the profile definition, only the prefixes used to present it. The AsciiDoc builders use them to annotate extension members, and from CIMTool 2.4.0 the `ttl`, `simple-owl`, `simple-flat-owl` and `legacy-rdfs` builders and their `-augmented` variants declare them in their output, in place of generated prefixes such as `j.0`. A prefix is added only when neither the prefix nor its namespace is already bound, so standard prefixes such as `rdf`, `rdfs`, `owl` and `xsd` are never replaced. CIMTool and `cimtool-cli` apply the file in the same way. Both namespace prefixes and namespace URIs are case-sensitive (per the W3C *Namespaces in XML* specification) and are compared character by character (`http://www.example.org/wine` and `http://www.Example.org/wine` are distinct namespaces), so ensure each URI in the file exactly matches the namespace used in your model.
 
 
 ## Building a Master Document
