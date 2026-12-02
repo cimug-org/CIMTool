@@ -1,0 +1,510 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.0//EN" "http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd">
+
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1829" height="1305" viewBox="0 0 1829 1305">
+<title></title>
+<desc>Created with Enterprise Architect (Build: 1721) 2</desc>
+<rect x="0" y="0" width="1829" height="1305" fill="#FFFFFF"/>
+<g transform="translate(1,22)">
+
+<g style="fill:#FFFFFF;fill-opacity:1.00;">
+	 <rect x="0" y="0" width="1827" height="1281" shape-rendering="auto"/>
+</g><g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#FFFFFF;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00;">
+ <rect x="1289" y="680" width="528" height="231" rx="0.00" shape-rendering="auto"  />
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#000000;fill-opacity:0.00; stroke:#000000; stroke-opacity:1.00;" stroke-dasharray="3,3">
+ <rect x="1289" y="680" width="528" height="231" rx="0.00" shape-rendering="auto" stroke-dasharray="3,3" />
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#000000;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00;">
+	<text x="1307.00" y="695.00" textLength="491" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#000000;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 1307.00 695.00)">#7 - Use a normative Primitive, CIMDatatype or Compound class as the type of an extension attribute</text>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#FFFFFF;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00;">
+ <rect x="61" y="861" width="253" height="234" rx="0.00" shape-rendering="auto"  />
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#000000;fill-opacity:0.00; stroke:#000000; stroke-opacity:1.00;" stroke-dasharray="3,3">
+ <rect x="61" y="861" width="253" height="234" rx="0.00" shape-rendering="auto" stroke-dasharray="3,3" />
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#000000;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00;">
+	<text x="94.00" y="876.00" textLength="186" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#000000;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 94.00 876.00)">#8 - Add a new extension enumeration</text>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#FFFFFF;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00;">
+ <rect x="1295" y="10" width="522" height="192" rx="0.00" shape-rendering="auto"  />
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#000000;fill-opacity:0.00; stroke:#000000; stroke-opacity:1.00;" stroke-dasharray="3,3">
+ <rect x="1295" y="10" width="522" height="192" rx="0.00" shape-rendering="auto" stroke-dasharray="3,3" />
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#000000;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00;">
+	<text x="1352.00" y="25.00" textLength="407" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#000000;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 1352.00 25.00)">#6 - Add a new association between a new extension class and an existing CIM class</text>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#FFFFFF;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00;">
+ <rect x="1289" y="229" width="528" height="416" rx="0.00" shape-rendering="auto"  />
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#000000;fill-opacity:0.00; stroke:#000000; stroke-opacity:1.00;" stroke-dasharray="3,3">
+ <rect x="1289" y="229" width="528" height="416" rx="0.00" shape-rendering="auto" stroke-dasharray="3,3" />
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#000000;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00;">
+	<text x="1417.00" y="244.00" textLength="271" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#000000;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 1417.00 244.00)">#5 - Add new association between existing CIM class(es)</text>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#FFFFFF;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00;">
+ <rect x="403" y="861" width="816" height="195" rx="0.00" shape-rendering="auto"  />
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#000000;fill-opacity:0.00; stroke:#000000; stroke-opacity:1.00;" stroke-dasharray="3,3">
+ <rect x="403" y="861" width="816" height="195" rx="0.00" shape-rendering="auto" stroke-dasharray="3,3" />
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#000000;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00;">
+	<text x="659.00" y="876.00" textLength="303" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#000000;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 659.00 876.00)">#4 - Add a new association between two new extension classes</text>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#FFFFFF;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00;">
+ <rect x="10" y="487" width="752" height="331" rx="0.00" shape-rendering="auto"  />
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#000000;fill-opacity:0.00; stroke:#000000; stroke-opacity:1.00;" stroke-dasharray="3,3">
+ <rect x="10" y="487" width="752" height="331" rx="0.00" shape-rendering="auto" stroke-dasharray="3,3" />
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#000000;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00;">
+	<text x="217.00" y="502.00" textLength="337" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#000000;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 217.00 502.00)">#3 - Add a new extension class that is a child of an existing CIM class</text>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#FFFFFF;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00;">
+ <rect x="10" y="10" width="712" height="190" rx="0.00" shape-rendering="auto"  />
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#000000;fill-opacity:0.00; stroke:#000000; stroke-opacity:1.00;" stroke-dasharray="3,3">
+ <rect x="10" y="10" width="712" height="190" rx="0.00" shape-rendering="auto" stroke-dasharray="3,3" />
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#000000;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00;">
+	<text x="247.00" y="25.00" textLength="238" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#000000;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 247.00 25.00)">#1 - Add a new attribute to an existing CIM class</text>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#FFFFFF;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00;">
+ <rect x="869" y="148" width="331" height="312" rx="0.00" shape-rendering="auto"  />
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#000000;fill-opacity:0.00; stroke:#000000; stroke-opacity:1.00;" stroke-dasharray="3,3">
+ <rect x="869" y="148" width="331" height="312" rx="0.00" shape-rendering="auto" stroke-dasharray="3,3" />
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#000000;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00;">
+	<text x="895.00" y="163.00" textLength="279" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#000000;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 895.00 163.00)">#2 - Add new enum literal to an existing CIM enumeration</text>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#DCDCDC;fill-opacity:1.00; stroke:#9A8484; stroke-opacity:1.00;">
+ <rect x="61" y="75" width="218" height="76" rx="0.00" shape-rendering="auto"  />
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#595959;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00;">
+	<text x="111.00" y="92.00" textLength="117" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#595959;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 111.00 92.00)">«ShadowExtension,UCA»</text>
+	<text x="67.00" y="106.00" textLength="205" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:700; font-style:normal; font-size:10px; fill:#595959;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 67.00 106.00)">ExtUcaCore::ExtUcaIdentifiedObject</text>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#000000;fill-opacity:0.00; stroke:#9A8484; stroke-opacity:1.00;">
+  <path d="M 61 114 L 278 114" shape-rendering="auto"/>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#66413F;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00;">
+	<text x="66.00" y="129.00" textLength="11" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#66413F;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 66.00 129.00)">+ </text>
+	<text x="85.00" y="129.00" textLength="83" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#66413F;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 85.00 129.00)">uuid: String [0..1]</text>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#FDFAF7;fill-opacity:1.00; stroke:#9A8484; stroke-opacity:1.00;">
+ <rect x="944" y="520" width="218" height="140" rx="0.00" shape-rendering="auto"  />
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#595959;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00;">
+	<text x="1006.00" y="540.00" textLength="93" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:700; font-style:normal; font-size:10px; fill:#595959;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 1006.00 540.00)">Core::Equipment</text>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#000000;fill-opacity:0.00; stroke:#9A8484; stroke-opacity:1.00;">
+  <path d="M 944 548 L 1161 548" shape-rendering="auto"/>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#66413F;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00;">
+	<text x="949.00" y="563.00" textLength="11" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#66413F;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 949.00 563.00)">+ </text>
+	<text x="968.00" y="563.00" textLength="120" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#66413F;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 968.00 563.00)">aggregate: Boolean [0..1]</text>
+	<text x="949.00" y="577.00" textLength="11" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#66413F;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 949.00 577.00)">+ </text>
+	<text x="968.00" y="577.00" textLength="114" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#66413F;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 968.00 577.00)">inService: Boolean [0..1]</text>
+	<text x="949.00" y="591.00" textLength="11" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#66413F;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 949.00 591.00)">+ </text>
+	<text x="968.00" y="591.00" textLength="189" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#66413F;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 968.00 591.00)">networkAnalysisEnabled: Boolean [0..1]</text>
+	<text x="949.00" y="605.00" textLength="11" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#66413F;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 949.00 605.00)">+ </text>
+	<text x="968.00" y="605.00" textLength="157" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#66413F;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 968.00 605.00)">normallyInService: Boolean [0..1]</text>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#FDFAF7;fill-opacity:1.00; stroke:#9A8484; stroke-opacity:1.00;">
+ <rect x="446" y="550" width="218" height="89" rx="0.00" shape-rendering="auto"  />
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#595959;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00;">
+	<text x="480.00" y="570.00" textLength="150" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:700; font-style:normal; font-size:10px; fill:#595959;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 480.00 570.00)">Core::EquipmentContainer</text>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#FDFAF7;fill-opacity:1.00; stroke:#9A8484; stroke-opacity:1.00;">
+ <rect x="445" y="54" width="218" height="115" rx="0.00" shape-rendering="auto"  />
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#595959;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00;">
+	<text x="490.00" y="74.00" textLength="127" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:700; font-style:normal; font-size:10px; fill:#595959;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 490.00 74.00)">Core::IdentifiedObject</text>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#000000;fill-opacity:0.00; stroke:#9A8484; stroke-opacity:1.00;">
+  <path d="M 445 82 L 662 82" shape-rendering="auto"/>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#66413F;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00;">
+	<text x="450.00" y="97.00" textLength="11" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#66413F;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 450.00 97.00)">+ </text>
+	<text x="469.00" y="97.00" textLength="111" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#66413F;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 469.00 97.00)">aliasName: String [0..1]</text>
+	<text x="450.00" y="111.00" textLength="11" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#66413F;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 450.00 111.00)">+ </text>
+	<text x="469.00" y="111.00" textLength="116" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#66413F;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 469.00 111.00)">description: String [0..1]</text>
+	<text x="450.00" y="125.00" textLength="11" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#66413F;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 450.00 125.00)">+ </text>
+	<text x="469.00" y="125.00" textLength="86" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#66413F;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 469.00 125.00)">mRID: String [0..1]</text>
+	<text x="450.00" y="139.00" textLength="11" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#66413F;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 450.00 139.00)">+ </text>
+	<text x="469.00" y="139.00" textLength="87" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#66413F;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 469.00 139.00)">name: String [0..1]</text>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#FFFFFF;fill-opacity:1.00; stroke:#658A99; stroke-opacity:1.00;">
+  <polygon points="869 10 869 72 1200 72 1200 22 1188 10" shape-rendering="auto"   style="fill-rule:evenodd;"/>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#DCDCDC;fill-opacity:1.00; stroke:#658A99; stroke-opacity:1.00;">
+  <polygon points="1188 10 1188 22 1200 22" shape-rendering="auto"   style="fill-rule:evenodd;"/>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#FF0000;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00;">
+	<text x="874.00" y="35.00" textLength="323" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#FF0000;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 874.00 35.00)">The <tspan style="font-weight:700">GeneratorControlMode</tspan> enumeration is the declared type of the</text>
+	<text x="874.00" y="49.00" textLength="205" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#FF0000;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 874.00 49.00)"><tspan style="font-weight:700">GeneratingUnit.genControlMode</tspan> attribute.</text>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#FFFFFF;fill-opacity:1.00; stroke:#658A99; stroke-opacity:1.00;">
+  <polygon points="36 562 36 742 409 742 409 574 397 562" shape-rendering="auto"   style="fill-rule:evenodd;"/>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#DCDCDC;fill-opacity:1.00; stroke:#658A99; stroke-opacity:1.00;">
+  <polygon points="397 562 397 574 409 574" shape-rendering="auto"   style="fill-rule:evenodd;"/>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#FF0000;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00;">
+	<text x="41.00" y="587.00" textLength="313" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#FF0000;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 41.00 587.00)">As shown here, when creating a brand new extension class in the</text>
+	<text x="41.00" y="601.00" textLength="315" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#FF0000;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 41.00 601.00)">extensions namespace that is to be a specialization of an existing</text>
+	<text x="41.00" y="615.00" textLength="335" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#FF0000;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 41.00 615.00)">normative CIM class, you model it using a generalization relationship</text>
+	<text x="41.00" y="629.00" textLength="286" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#FF0000;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 41.00 629.00)">drawn from the extension class to the normative CIM class.</text>
+	<text x="41.00" y="657.00" textLength="357" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#FF0000;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 41.00 657.00)">No <tspan style="font-weight:700">baseuri</tspan> needs to be set on this extension subclass in this example since</text>
+	<text x="41.00" y="671.00" textLength="360" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#FF0000;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 41.00 671.00)">the package higher up in its package hierarchy has a <tspan style="font-weight:700">baseuri</tspan> tagged value</text>
+	<text x="41.00" y="685.00" textLength="355" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#FF0000;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 41.00 685.00)">declared on it. This would be assigned as the namespace of the extensions</text>
+	<text x="41.00" y="699.00" textLength="358" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#FF0000;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 41.00 699.00)">class. Alternatively, if the stereotype-to-namespace mappings file is used,</text>
+	<text x="41.00" y="713.00" textLength="345" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#FF0000;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 41.00 713.00)">the namespace would map to that assigned to the UCA stereotype in the</text>
+	<text x="41.00" y="727.00" textLength="67" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#FF0000;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 41.00 727.00)">mappings file.</text>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#FFFFFF;fill-opacity:1.00; stroke:#658A99; stroke-opacity:1.00;">
+  <polygon points="1343 758 1343 852 1763 852 1763 770 1751 758" shape-rendering="auto"   style="fill-rule:evenodd;"/>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#DCDCDC;fill-opacity:1.00; stroke:#658A99; stroke-opacity:1.00;">
+  <polygon points="1751 758 1751 770 1763 770" shape-rendering="auto"   style="fill-rule:evenodd;"/>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#FF0000;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00;">
+	<text x="1348.00" y="783.00" textLength="412" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#FF0000;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 1348.00 783.00)">If modeling extensions for an EA Project as your preferred schema format, there is no</text>
+	<text x="1348.00" y="797.00" textLength="407" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#FF0000;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 1348.00 797.00)">need to define any form of shadow extension class for a CIM <tspan style="font-weight:700">Primitive</tspan>, <tspan style="font-weight:700">CIMDatatype</tspan></text>
+	<text x="1348.00" y="811.00" textLength="401" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#FF0000;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 1348.00 811.00)">or <tspan style="font-weight:700">Compound</tspan> class such as is needed in extensions modeling for XMI as a preferred</text>
+	<text x="1348.00" y="825.00" textLength="361" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#FF0000;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 1348.00 825.00)">schema format. Just assign one of CIM's normative domain classes directly.</text>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#F0F0F0;fill-opacity:1.00; stroke:#D7D7D7; stroke-opacity:1.00;">
+ <rect x="43" y="256" width="249" height="169" rx="3.00" shape-rendering="auto"  />
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#DCDCDC;fill-opacity:1.00; stroke:#000000; stroke-opacity:1.00;">
+ <rect x="53" y="286" width="17" height="17" rx="0.00" shape-rendering="auto"  />
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#003060;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00;">
+	<text x="75.00" y="298.00" textLength="115" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#003060;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 75.00 298.00)">Shadow Extension Class</text>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#FFFF00;fill-opacity:1.00; stroke:#000000; stroke-opacity:1.00;">
+ <rect x="53" y="305" width="17" height="17" rx="0.00" shape-rendering="auto"  />
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#003060;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00;">
+	<text x="75.00" y="317.00" textLength="75" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#003060;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 75.00 317.00)">Extension Class</text>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#98FB98;fill-opacity:1.00; stroke:#000000; stroke-opacity:1.00;">
+ <rect x="53" y="324" width="17" height="17" rx="0.00" shape-rendering="auto"  />
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#003060;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00;">
+	<text x="75.00" y="336.00" textLength="109" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#003060;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 75.00 336.00)">Extension Enumeration</text>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#FFF8DC;fill-opacity:1.00; stroke:#000000; stroke-opacity:1.00;">
+ <rect x="53" y="343" width="17" height="17" rx="0.00" shape-rendering="auto"  />
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#003060;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00;">
+	<text x="75.00" y="355.00" textLength="101" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#003060;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 75.00 355.00)">Normative CIM Class</text>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#D7FBCE;fill-opacity:1.00; stroke:#000000; stroke-opacity:1.00;">
+ <rect x="53" y="362" width="17" height="17" rx="0.00" shape-rendering="auto"  />
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#003060;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00;">
+	<text x="75.00" y="374.00" textLength="135" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#003060;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 75.00 374.00)">Normative CIM Enumeration</text>
+	<text x="69.00" y="276.00" textLength="124" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:700; font-style:normal; font-size:16px; fill:#003060;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 69.00 276.00)">Extensions Legend</text>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#FDFAF7;fill-opacity:1.00; stroke:#9A8484; stroke-opacity:1.00;">
+ <rect x="445" y="248" width="218" height="55" rx="0.00" shape-rendering="auto"  />
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#595959;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00;">
+	<text x="474.00" y="268.00" textLength="160" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:700; font-style:normal; font-size:10px; fill:#595959;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 474.00 268.00)">Core::PowerSystemResource</text>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#FDFAF7;fill-opacity:1.00; stroke:#9A8484; stroke-opacity:1.00;">
+ <rect x="445" y="378" width="218" height="55" rx="0.00" shape-rendering="auto"  />
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#595959;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00;">
+	<text x="457.00" y="398.00" textLength="193" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:700; font-style:normal; font-size:10px; fill:#595959;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 457.00 398.00)">Core::ConnectivityNodeContainer</text>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#FFFF00;fill-opacity:1.00; stroke:#9A8484; stroke-opacity:1.00;">
+ <rect x="446" y="702" width="218" height="89" rx="0.00" shape-rendering="auto"  />
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#595959;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00;">
+	<text x="539.00" y="719.00" textLength="31" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#595959;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 539.00 719.00)">«UCA»</text>
+	<text x="500.00" y="733.00" textLength="110" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:700; font-style:normal; font-size:10px; fill:#595959;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 500.00 733.00)">ExtUcaProduction::</text>
+	<text x="494.00" y="747.00" textLength="122" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:700; font-style:normal; font-size:10px; fill:#595959;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 494.00 747.00)">PowerGenerationUnit</text>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#FFFF00;fill-opacity:1.00; stroke:#9A8484; stroke-opacity:1.00;">
+ <rect x="446" y="914" width="218" height="89" rx="0.00" shape-rendering="auto"  />
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#595959;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00;">
+	<text x="539.00" y="931.00" textLength="31" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#595959;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 539.00 931.00)">«UCA»</text>
+	<text x="500.00" y="945.00" textLength="110" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:700; font-style:normal; font-size:10px; fill:#595959;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 500.00 945.00)">ExtUcaProduction::</text>
+	<text x="472.00" y="959.00" textLength="166" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:700; font-style:normal; font-size:10px; fill:#595959;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 472.00 959.00)">NuclearPowerGenerationUnit</text>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#000000;fill-opacity:0.00; stroke:#9A8484; stroke-opacity:1.00;">
+  <path d="M 446 967 L 663 967" shape-rendering="auto"/>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#66413F;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00;">
+	<text x="451.00" y="982.00" textLength="11" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#66413F;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 451.00 982.00)">+ </text>
+	<text x="470.00" y="982.00" textLength="194" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#66413F;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 470.00 982.00)">nuclearSteamSystemVendor: String [0..1]</text>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#FFFF00;fill-opacity:1.00; stroke:#9A8484; stroke-opacity:1.00;">
+ <rect x="944" y="915" width="218" height="89" rx="0.00" shape-rendering="auto"  />
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#595959;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00;">
+	<text x="1037.00" y="932.00" textLength="31" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#595959;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 1037.00 932.00)">«UCA»</text>
+	<text x="998.00" y="946.00" textLength="110" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:700; font-style:normal; font-size:10px; fill:#595959;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 998.00 946.00)">ExtUcaProduction::</text>
+	<text x="995.00" y="960.00" textLength="115" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:700; font-style:normal; font-size:10px; fill:#595959;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 995.00 960.00)">PWRSteamGenerator</text>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#000000;fill-opacity:0.00; stroke:#9A8484; stroke-opacity:1.00;">
+  <path d="M 944 968 L 1161 968" shape-rendering="auto"/>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#66413F;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00;">
+	<text x="949.00" y="983.00" textLength="11" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#66413F;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 949.00 983.00)">+ </text>
+	<text x="968.00" y="983.00" textLength="138" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#66413F;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 968.00 983.00)">isReplacement: Boolean [0..1]</text>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#FFFF00;fill-opacity:1.00; stroke:#9A8484; stroke-opacity:1.00;">
+ <rect x="429" y="1121" width="253" height="104" rx="0.00" shape-rendering="auto"  />
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#595959;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00;">
+	<text x="540.00" y="1138.00" textLength="31" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#595959;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 540.00 1138.00)">«UCA»</text>
+	<text x="500.00" y="1152.00" textLength="110" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:700; font-style:normal; font-size:10px; fill:#595959;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 500.00 1152.00)">ExtUcaProduction::</text>
+	<text x="460.00" y="1166.00" textLength="190" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:700; font-style:normal; font-size:10px; fill:#595959;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 460.00 1166.00)">PWRNuclearPowerGenerationUnit</text>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#000000;fill-opacity:0.00; stroke:#9A8484; stroke-opacity:1.00;">
+  <path d="M 429 1174 L 681 1174" shape-rendering="auto"/>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#66413F;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00;">
+	<text x="434.00" y="1189.00" textLength="11" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#66413F;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 434.00 1189.00)">+ </text>
+	<text x="453.00" y="1189.00" textLength="207" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#66413F;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 453.00 1189.00)">coolingWaterKind: CoolingWaterKind [0..1]</text>
+	<text x="434.00" y="1203.00" textLength="11" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#66413F;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 434.00 1203.00)">+ </text>
+	<text x="453.00" y="1203.00" textLength="176" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#66413F;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 453.00 1203.00)">coolingWaterKindOther: String [0..1]</text>
+	<text x="434.00" y="1217.00" textLength="11" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#66413F;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 434.00 1217.00)">+ </text>
+	<text x="453.00" y="1217.00" textLength="224" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#66413F;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 453.00 1217.00)">hasReplacementSteamGenerator: Boolean [0..1]</text>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#98FB98;fill-opacity:1.00; stroke:#9A8484; stroke-opacity:1.00;">
+ <rect x="107" y="905" width="161" height="157" rx="0.00" shape-rendering="auto"  />
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#595959;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00;">
+	<text x="140.00" y="922.00" textLength="94" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#595959;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 140.00 922.00)">«enumeration,UCA»</text>
+	<text x="132.00" y="936.00" textLength="110" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:700; font-style:normal; font-size:10px; fill:#595959;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 132.00 936.00)">ExtUcaProduction::</text>
+	<text x="135.00" y="950.00" textLength="104" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:700; font-style:normal; font-size:10px; fill:#595959;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 135.00 950.00)">CoolingWaterKind</text>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#000000;fill-opacity:0.00; stroke:#9A8484; stroke-opacity:1.00;">
+  <path d="M 107 958 L 267 958" shape-rendering="auto"/>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#66413F;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00;">
+	<text x="112.00" y="973.00" textLength="3" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#66413F;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 112.00 973.00)"> </text>
+	<text x="131.00" y="973.00" textLength="42" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#66413F;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 131.00 973.00)">brackish</text>
+	<text x="112.00" y="987.00" textLength="3" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#66413F;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 112.00 987.00)"> </text>
+	<text x="131.00" y="987.00" textLength="25" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#66413F;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 131.00 987.00)">fresh</text>
+	<text x="112.00" y="1001.00" textLength="3" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#66413F;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 112.00 1001.00)"> </text>
+	<text x="131.00" y="1001.00" textLength="53" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#66413F;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 131.00 1001.00)">riverWater</text>
+	<text x="112.00" y="1015.00" textLength="3" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#66413F;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 112.00 1015.00)"> </text>
+	<text x="131.00" y="1015.00" textLength="45" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#66413F;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 131.00 1015.00)">seaWater</text>
+	<text x="112.00" y="1029.00" textLength="3" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#66413F;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 112.00 1029.00)"> </text>
+	<text x="131.00" y="1029.00" textLength="28" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#66413F;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 131.00 1029.00)">tower</text>
+	<text x="112.00" y="1043.00" textLength="3" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#66413F;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 112.00 1043.00)"> </text>
+	<text x="131.00" y="1043.00" textLength="26" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#66413F;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 131.00 1043.00)">other</text>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#FDFAF7;fill-opacity:1.00; stroke:#9A8484; stroke-opacity:1.00;">
+ <rect x="1431" y="521" width="229" height="89" rx="0.00" shape-rendering="auto"  />
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#595959;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00;">
+	<text x="1466.00" y="541.00" textLength="158" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:700; font-style:normal; font-size:10px; fill:#595959;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 1466.00 541.00)">Production::GeneratingUnit</text>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#DCDCDC;fill-opacity:1.00; stroke:#9A8484; stroke-opacity:1.00;">
+ <rect x="1431" y="347" width="229" height="89" rx="0.00" shape-rendering="auto"  />
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#595959;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00;">
+	<text x="1499.00" y="364.00" textLength="93" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#595959;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 1499.00 364.00)">«ShadowExtension»</text>
+	<text x="1490.00" y="378.00" textLength="110" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:700; font-style:normal; font-size:10px; fill:#595959;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 1490.00 378.00)">ExtUcaProduction::</text>
+	<text x="1482.00" y="392.00" textLength="126" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:700; font-style:normal; font-size:10px; fill:#595959;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 1482.00 392.00)">ExtUcaGeneratingUnit</text>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#FFFF00;fill-opacity:1.00; stroke:#9A8484; stroke-opacity:1.00;">
+ <rect x="1431" y="76" width="229" height="71" rx="0.00" shape-rendering="auto"  />
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#595959;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00;">
+	<text x="1450.00" y="96.00" textLength="190" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:700; font-style:normal; font-size:10px; fill:#595959;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 1450.00 96.00)">ExtUcaProduction::GenUnitGroup</text>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#DCDCDC;fill-opacity:1.00; stroke:#9A8484; stroke-opacity:1.00;">
+ <rect x="903" y="200" width="259" height="94" rx="0.00" shape-rendering="auto"  />
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#595959;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00;">
+	<text x="942.00" y="217.00" textLength="180" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#595959;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 942.00 217.00)">«enumeration,ShadowExtension,UCA»</text>
+	<text x="977.00" y="231.00" textLength="110" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:700; font-style:normal; font-size:10px; fill:#595959;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 977.00 231.00)">ExtUcaProduction::</text>
+	<text x="947.00" y="245.00" textLength="171" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:700; font-style:normal; font-size:10px; fill:#595959;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 947.00 245.00)">ExtUcaGeneratorControlMode</text>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#000000;fill-opacity:0.00; stroke:#9A8484; stroke-opacity:1.00;">
+  <path d="M 903 253 L 1161 253" shape-rendering="auto"/>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#66413F;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00;">
+	<text x="908.00" y="268.00" textLength="3" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#66413F;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 908.00 268.00)"> </text>
+	<text x="927.00" y="268.00" textLength="34" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#66413F;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 927.00 268.00)">custom</text>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#E8FDE3;fill-opacity:1.00; stroke:#9A8484; stroke-opacity:1.00;">
+ <rect x="945" y="344" width="174" height="94" rx="0.00" shape-rendering="auto"  />
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#595959;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00;">
+	<text x="997.00" y="361.00" textLength="70" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#595959;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 997.00 361.00)">«enumeration»</text>
+	<text x="996.00" y="375.00" textLength="71" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:700; font-style:normal; font-size:10px; fill:#595959;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 996.00 375.00)">Production::</text>
+	<text x="966.00" y="389.00" textLength="132" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:700; font-style:normal; font-size:10px; fill:#595959;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 966.00 389.00)">GeneratorControlMode</text>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#000000;fill-opacity:0.00; stroke:#9A8484; stroke-opacity:1.00;">
+  <path d="M 945 397 L 1118 397" shape-rendering="auto"/>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#66413F;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00;">
+	<text x="950.00" y="412.00" textLength="3" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#66413F;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 950.00 412.00)"> </text>
+	<text x="969.00" y="412.00" textLength="39" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#66413F;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 969.00 412.00)">setpoint</text>
+	<text x="950.00" y="426.00" textLength="3" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#66413F;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 950.00 426.00)"> </text>
+	<text x="969.00" y="426.00" textLength="25" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#66413F;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 969.00 426.00)">pulse</text>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#FFFFFF;fill-opacity:1.00; stroke:#658A99; stroke-opacity:1.00;">
+  <polygon points="46 1167 46 1271 330 1271 330 1179 318 1167" shape-rendering="auto"   style="fill-rule:evenodd;"/>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#DCDCDC;fill-opacity:1.00; stroke:#658A99; stroke-opacity:1.00;">
+  <polygon points="318 1167 318 1179 330 1179" shape-rendering="auto"   style="fill-rule:evenodd;"/>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#FF0000;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00;">
+	<text x="51.00" y="1192.00" textLength="220" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#FF0000;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 51.00 1192.00)">In this example a new extensions enumeration</text>
+	<text x="51.00" y="1206.00" textLength="255" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#FF0000;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 51.00 1206.00)"><tspan style="font-weight:700">CoolingWaterKind</tspan> is used as the declared type of the</text>
+	<text x="51.00" y="1220.00" textLength="250" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#FF0000;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 51.00 1220.00)"><tspan style="font-weight:700">PWRNuclearPowerGenerationUnit.coolingWaterKind</tspan></text>
+	<text x="51.00" y="1234.00" textLength="46" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#FF0000;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 51.00 1234.00)">attribute.</text>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#000000;fill-opacity:0.00; stroke:#000000; stroke-opacity:1.00;">
+  <path d="M 944 521 L 598 303" shape-rendering="auto"/>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#FAF1EC;fill-opacity:1.00; stroke:#000000; stroke-opacity:1.00;">
+  <polygon points="615 306 608 317 598 303" shape-rendering="auto"   style="fill-rule:evenodd;"/>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#000000;fill-opacity:0.00; stroke:#000000; stroke-opacity:1.00;">
+  <path d="M 664 566 L 944 566" shape-rendering="auto"/>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#FAF1EC;fill-opacity:1.00; stroke:#000000; stroke-opacity:1.00;">
+  <polygon points="674 561 664 566 674 571 684 566" shape-rendering="auto"   style="fill-rule:evenodd;"/>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#000000;fill-opacity:0.00; stroke:#69738C; stroke-opacity:1.00;">
+  <path d="M 554 550 L 554 433" shape-rendering="auto"/>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#FAF1EC;fill-opacity:1.00; stroke:#69738C; stroke-opacity:1.00;">
+  <polygon points="560 449 548 449 554 433" shape-rendering="auto"   style="fill-rule:evenodd;"/>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#000000;fill-opacity:0.00; stroke:#69738C; stroke-opacity:1.00;">
+  <path d="M 664 627 L 944 627" shape-rendering="auto"/>
+  <path d="M 445 111 L 279 112" shape-rendering="auto"/>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#FAF1EC;fill-opacity:1.00; stroke:#69738C; stroke-opacity:1.00;">
+  <polygon points="295 106 295 118 279 112" shape-rendering="auto"   style="fill-rule:evenodd;"/>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#000000;fill-opacity:0.00; stroke:#658A99; stroke-opacity:1.00;" stroke-dasharray="3,3">
+  <path d="M 1441 521 L 1161 72 M 1441 521" shape-rendering="auto"/>
+  <path d="M 1028 200 L 1029 72 M 1028 200" shape-rendering="auto"/>
+  <path d="M 446 715 L 409 704 M 446 715" shape-rendering="auto"/>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#000000;fill-opacity:0.00; stroke:#000000; stroke-opacity:1.00;">
+  <path d="M 554 248 L 554 169" shape-rendering="auto"/>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#FAF1EC;fill-opacity:1.00; stroke:#000000; stroke-opacity:1.00;">
+  <polygon points="560 185 548 185 554 169" shape-rendering="auto"   style="fill-rule:evenodd;"/>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#000000;fill-opacity:0.00; stroke:#000000; stroke-opacity:1.00;">
+  <path d="M 554 378 L 554 303" shape-rendering="auto"/>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#FAF1EC;fill-opacity:1.00; stroke:#000000; stroke-opacity:1.00;">
+  <polygon points="560 319 548 319 554 303" shape-rendering="auto"   style="fill-rule:evenodd;"/>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#000000;fill-opacity:0.00; stroke:#69738C; stroke-opacity:1.00;">
+  <path d="M 555 702 L 555 639" shape-rendering="auto"/>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#FAF1EC;fill-opacity:1.00; stroke:#69738C; stroke-opacity:1.00;">
+  <polygon points="561 655 549 655 555 639" shape-rendering="auto"   style="fill-rule:evenodd;"/>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#000000;fill-opacity:0.00; stroke:#69738C; stroke-opacity:1.00;">
+  <path d="M 555 914 L 555 791" shape-rendering="auto"/>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#FAF1EC;fill-opacity:1.00; stroke:#69738C; stroke-opacity:1.00;">
+  <polygon points="561 807 549 807 555 791" shape-rendering="auto"   style="fill-rule:evenodd;"/>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#000000;fill-opacity:0.00; stroke:#0000FF; stroke-opacity:1.00;">
+  <path d="M 944 961 L 664 961" shape-rendering="auto"/>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#FAF1EC;fill-opacity:1.00; stroke:#0000FF; stroke-opacity:1.00;">
+  <polygon points="674 956 664 961 674 966 684 961" shape-rendering="auto"   style="fill-rule:evenodd;"/>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#000000;fill-opacity:0.00; stroke:#69738C; stroke-opacity:1.00;">
+  <path d="M 1055 915 L 1055 660" shape-rendering="auto"/>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#FAF1EC;fill-opacity:1.00; stroke:#69738C; stroke-opacity:1.00;">
+  <polygon points="1061 676 1049 676 1055 660" shape-rendering="auto"   style="fill-rule:evenodd;"/>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#000000;fill-opacity:0.00; stroke:#69738C; stroke-opacity:1.00;">
+  <path d="M 555 1121 L 555 1003" shape-rendering="auto"/>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#FAF1EC;fill-opacity:1.00; stroke:#69738C; stroke-opacity:1.00;">
+  <polygon points="561 1019 549 1019 555 1003" shape-rendering="auto"   style="fill-rule:evenodd;"/>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#000000;fill-opacity:0.00; stroke:#000000; stroke-opacity:1.00;">
+  <path d="M 1431 567 L 1162 567" shape-rendering="auto"/>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#FAF1EC;fill-opacity:1.00; stroke:#000000; stroke-opacity:1.00;">
+  <polygon points="1178 561 1178 573 1162 567" shape-rendering="auto"   style="fill-rule:evenodd;"/>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#000000;fill-opacity:0.00; stroke:#69738C; stroke-opacity:1.00;">
+  <path d="M 1545 521 L 1545 436" shape-rendering="auto"/>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#FAF1EC;fill-opacity:1.00; stroke:#69738C; stroke-opacity:1.00;">
+  <polygon points="1551 452 1539 452 1545 436" shape-rendering="auto"   style="fill-rule:evenodd;"/>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#000000;fill-opacity:0.00; stroke:#0000FF; stroke-opacity:1.00;">
+  <path d="M 1638 347 L 1638 295 L 1465 295 L 1465 347" shape-rendering="auto"/>
+  <path d="M 1545 147 L 1545 289 A 6.00 -6.00 180.00 0 0 1545 301 L 1545 347" shape-rendering="auto"/>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#000000;fill-opacity:0.00; stroke:#69738C; stroke-opacity:1.00;">
+  <path d="M 1431 113 L 1192 113 A 6.00 -6.00 180.00 0 0 1180 113 L 1034 113 A 6.00 -6.00 180.00 0 0 1022 113 L 663 113" shape-rendering="auto"/>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#FAF1EC;fill-opacity:1.00; stroke:#69738C; stroke-opacity:1.00;">
+  <polygon points="679 107 679 119 663 113" shape-rendering="auto"   style="fill-rule:evenodd;"/>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#000000;fill-opacity:0.00; stroke:#69738C; stroke-opacity:1.00;">
+  <path d="M 1032 344 L 1032 294" shape-rendering="auto"/>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#FAF1EC;fill-opacity:1.00; stroke:#69738C; stroke-opacity:1.00;">
+  <polygon points="1038 310 1026 310 1032 294" shape-rendering="auto"   style="fill-rule:evenodd;"/>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#000000;fill-opacity:0.00; stroke:#658A99; stroke-opacity:1.00;" stroke-dasharray="3,3">
+  <path d="M 187 1062 L 187 1167 M 187 1062" shape-rendering="auto"/>
+  <path d="M 429 1188 L 330 1201 M 429 1188" shape-rendering="auto"/>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#0000FF;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00;">
+	<text x="1461.00" y="163.00" textLength="76" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#0000FF;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 1461.00 163.00)">+GenUnitGroup</text>
+	<text x="1553.00" y="163.00" textLength="18" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#0000FF;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 1553.00 163.00)">0..1</text>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#595959;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00;">
+	<text x="1456.00" y="339.00" textLength="81" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#595959;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 1456.00 339.00)">+GeneratingUnit</text>
+	<text x="1553.00" y="339.00" textLength="17" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#595959;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 1553.00 339.00)">0..*</text>
+	<text x="691.00" y="648.00" textLength="155" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#595959;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 691.00 648.00)">+AdditionalEquipmentContainer</text>
+	<text x="667.00" y="643.00" textLength="17" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#595959;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 667.00 643.00)">0..*</text>
+	<text x="781.00" y="604.00" textLength="148" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#595959;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 781.00 604.00)">+AdditionalGroupedEquipment</text>
+	<text x="915.00" y="621.00" textLength="17" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#595959;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 915.00 621.00)">0..*</text>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#0000FF;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00;">
+	<text x="1655.00" y="321.00" textLength="126" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#0000FF;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 1655.00 321.00)">+ChildGeneratingUnit 0..*</text>
+	<text x="1319.00" y="322.00" textLength="134" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#0000FF;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 1319.00 322.00)">+ParentGeneratingUnit 0..1</text>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#595959;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00;">
+	<text x="650.00" y="532.00" textLength="105" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#595959;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 650.00 532.00)">+EquipmentContainer</text>
+	<text x="675.00" y="555.00" textLength="18" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#595959;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 675.00 555.00)">0..1</text>
+	<text x="873.00" y="536.00" textLength="62" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#595959;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 873.00 536.00)">+Equipments</text>
+	<text x="909.00" y="559.00" textLength="17" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#595959;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 909.00 559.00)">0..*</text>
+</g>
+<g style="stroke-width:1;stroke-linecap:round;stroke-linejoin:bevel; fill:#0000FF;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00;">
+	<text x="829.00" y="992.00" textLength="106" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#0000FF;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 829.00 992.00)">+PWRSteamGenerator</text>
+	<text x="924.00" y="977.00" textLength="17" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#0000FF;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 924.00 977.00)">0..*</text>
+	<text x="672.00" y="933.00" textLength="118" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#0000FF;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 672.00 933.00)">+NuclearGenerationUnit</text>
+	<text x="675.00" y="950.00" textLength="18" style="font-family:'Lucida Sans Unicode','Lucida Grande',Verdana,sans-serif; font-weight:0; font-style:normal; font-size:10px; fill:#0000FF;fill-opacity:1.00; stroke:#000000; stroke-opacity:0.00; stroke-width:0; white-space: pre;" xml:space="preserve" transform="rotate(-0.00 675.00 950.00)">0..1</text>
+</g>
+</g>
+<polygon points="0.5 0.5 122 0.5 122 12 112 20.5 0.5 20.5" fill="#FFFFFF" stroke="#000000" stroke-width="1"/>
+<text x="5" y="14" style="font-family:Tahoma,'Segoe UI',Arial,sans-serif; font-weight:700; font-size:10px; fill:#000000;">class ExtUcaIEC61970</text>
+<rect x="0.5" y="0.5" width="1828" height="1304" fill="none" stroke="#000000" stroke-width="1"/>
+</svg>
