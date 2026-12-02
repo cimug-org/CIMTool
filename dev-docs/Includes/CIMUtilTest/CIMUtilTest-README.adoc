@@ -70,6 +70,7 @@ CIMUtilTest/
 │       │   └── cl/                          ← Builder and command-line tests
 │       │       ├── AllBuildersSmokeTest.java
 │       │       ├── AsciiDocBuildersProfilesDirTest.java
+│       │       ├── AsciiDocSchemaNamespacePrefixTest.java
 │       │       ├── AsciiDocWhitespaceTest.java
 │       │       ├── CIMToolCLIEndToEndTest.java
 │       │       ├── CLINamespacePrefixesTest.java
@@ -137,6 +138,9 @@ The sample projects also read the CGMES CIM17 schema from
 
 | `AsciiDocBuildersProfilesDirTest`
 | Each AsciiDoc builder references its PlantUML diagram through `+{profilesdir}+` and defines the `+{docdir}/Profiles+` fallback.
+
+| `AsciiDocSchemaNamespacePrefixTest`
+| Each AsciiDoc builder labels only extension members with a namespace prefix: with a prefix also bound to the schema's own namespace, such as `cim=`, no member is written with an empty prefix marker or labelled `cim:`, and the European extension row keeps its `eu:` label.
 
 | `AsciiDocWhitespaceTest`
 | Each `ASCIIDOC` builder keeps the leading whitespace of every line of a source listing in AsciiDoc documentation.

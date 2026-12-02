@@ -61,6 +61,7 @@ CIMUtilTest/
 │       │   └── cl/                          ← Builder and command-line tests
 │       │       ├── AllBuildersSmokeTest.java
 │       │       ├── AsciiDocBuildersProfilesDirTest.java
+│       │       ├── AsciiDocSchemaNamespacePrefixTest.java
 │       │       ├── AsciiDocWhitespaceTest.java
 │       │       ├── CIMToolCLIEndToEndTest.java
 │       │       ├── CLINamespacePrefixesTest.java
@@ -115,6 +116,7 @@ The sample projects also read the CGMES CIM17 schema from
 | --- | --- |
 | `AllBuildersSmokeTest` | Every registered builder runs against both sample projects without an exception, writes non-empty output and makes no network access, and XSD output is well-formed. The registry must hold exactly the builders named in `builders.json` and `java-builders.json`, each XSLT builder with its stylesheet. With extensions left unmerged, the LinkML output lists the shadow parent as a mixin. |
 | `AsciiDocBuildersProfilesDirTest` | Each AsciiDoc builder references its PlantUML diagram through `{profilesdir}` and defines the `{docdir}/Profiles` fallback. |
+| `AsciiDocSchemaNamespacePrefixTest` | Each AsciiDoc builder labels only extension members with a namespace prefix: with a prefix also bound to the schema's own namespace, such as `cim=`, no member is written with an empty prefix marker or labelled `cim:`, and the European extension row keeps its `eu:` label. |
 | `AsciiDocWhitespaceTest` | Each `ASCIIDOC` builder keeps the leading whitespace of every line of a source listing in AsciiDoc documentation. |
 | `CIMToolCLIEndToEndTest` | `cimtool-cli` run on a copy of the sample project, in project mode unless stated: project copyright templates in the `html` and `sql-rdfs-ansi92` output, `--xslt` with `--type TEXT` producing plain text, the `.namespaces` file beside the schema being applied, and the `.namespace-prefixes` file beside the schema labelling the European extension attribute in both project mode and single-profile mode. |
 | `CLINamespacePrefixesTest` | The prefixes of the sample project's `.namespace-prefixes` file reach the builders: the extension rows in the `adoc-inline-rdfs` output carry their `eu:` and `nc:` labels, whichever of `setNamespacePrefixes()` and `setProfile()` is called first, and the `ttl` output declares `eu` and `nc`. A profile's own `xmlns` declarations neither supply prefixes nor override those of the file. |
