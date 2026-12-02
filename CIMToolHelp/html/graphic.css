@@ -267,6 +267,7 @@ span.anchor { display: block; }
   table.wiki th + th:before { content: "\2192\00a0"; }
   table.wiki td { border-top: 0; padding: 3px 10px; }
   table.wiki td:first-child { font-weight: bold; padding-top: 8px; }
+  table.wiki td:only-child { font-weight: normal; }
   table.wiki td:last-child { padding-bottom: 8px; }
 }
 @media (max-width: 240px) {
@@ -314,8 +315,30 @@ span.anchor { display: block; }
   background: #FFFFFF;
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.5);
 }
+/* Zoomed (viewer.js): the image at twice or three times its fitted size, in a backdrop that scrolls */
+.viewer-overlay.zoomed { overflow: auto; }
+.viewer-overlay.zoomed .viewer-image {
+  position: static;
+  display: block;
+  max-width: none;
+  max-height: none;
+  height: auto;
+  margin: 44px auto 24px;
+  -ms-transform: none;
+  transform: none;
+}
+.viewer-image { cursor: pointer; cursor: zoom-in; }
+/* The open-hand "grab" pointer is drawn by the browser and looks ragged on Windows, so a
+   zoomed image uses the system's own move pointer; the closed hand shows only while dragging. */
+.viewer-overlay.zoomed .viewer-image { cursor: move; }
+/* An image that cannot zoom (a screenshot already shown at its full size) closes when clicked */
+.viewer-overlay.no-zoom .viewer-image { cursor: pointer; cursor: zoom-out; }
+.viewer-overlay.dragging .viewer-image { cursor: move; cursor: -webkit-grabbing; cursor: grabbing; }
+/* Zoomed, the image can cover the whole backdrop: the hint becomes a solid bar, always there
+   to click to close the viewer. It sits at the top so that it never covers the scroll bar. */
+.viewer-overlay.zoomed .viewer-hint { top: 0; bottom: auto; padding: 7px 0; background: #0A2E57; color: #FFFFFF; }
 .viewer-hint {
-  position: absolute;
+  position: fixed;
   bottom: 8px;
   left: 0;
   right: 0;
