@@ -5,14 +5,20 @@ GitHub being the version control system for CIMTool.
 
 ### Release 2.4.0 [TBD]
 
+Enhancement [Issue #382](https://github.com/cimug-org/CIMTool/issues/382):
+When an XMI schema is imported with the **Import Schema** or **New Project** wizard, an annotation file (`.annotation`) with the same name beside it is now copied into the project's `Schema` folder along with it, and a re-import replaces the project's copy. If the XMI file name contains spaces, they are replaced with underscores in both file names, so the two still match. Annotation files are no longer read for Enterprise Architect project files (`.eap`, `.eapx`, `.qea`, `.qeax`), in **CIMTool** or in `cimtool-cli`; assign an EA project file's namespaces in the model, with `baseuri` tagged values or a `.namespaces` file. The example annotation file now uses the relative package prefix `@prefix package: <#Package_> .`, which works whatever the schema's default namespace is.
+
 Enhancement [Issue #411](https://github.com/cimug-org/CIMTool/issues/411):
 The **CIMTool** preference and property pages now follow one hierarchy of three levels: workspace, project and file. A project's **Properties > CIMTool** page holds the project's settings, and a new **PlantUML Builder Preferences** page beneath it holds the project's **PlantUML** builder preferences. Profiles (`.owl`) and generated **PlantUML** (`.puml`) files have the same **PlantUML Builder Preferences** page for settings of their own, and their **CIMTool** page now shows the file's location. A builder preference that a file does not set now takes the project's value before the workspace value, in the desktop builders and in `cimtool-cli` alike. A project or file stores only the values that differ from what it would inherit, so it keeps following later changes at a higher level, and **Restore Defaults** on a project or file page returns each value to the inherited one. The workspace **CIMTool** page adds the default mapping namespace and label, and the **PlantUML Builder Preferences** pages add an **Errors Color**. Reading a setting no longer writes it into `.cimtool-settings`, and a project's **Diagram Style** moves from `.cimtool-settings` into `.builder-preferences` when the project is first used with this release. The filter in the Preferences and Properties dialogs now finds the **CIMTool** pages by the settings they hold, such as spacing, theme or mapping. `cimtool-cli` now reads the workspace preferences that **CIMTool** exports into `.cimtool-global-preferences`; it previously ignored them and used the built-in defaults.
+
+Enhancement [Issue #424](https://github.com/cimug-org/CIMTool/issues/424):
+The `simple-owl`, `simple-flat-owl` and `legacy-rdfs` builders and their `-augmented` variants now declare the prefixes of the schema's `*.namespace-prefixes` file in place of generated prefixes such as `j.0`, in both **CIMTool** and `cimtool-cli`.
 
 Defect [Issue #322](https://github.com/cimug-org/CIMTool/issues/322):
 The **Import Profile** and **New Profile** wizards could fail with the error "Attempted to beginRule: ..., does not match outer scope rule: ..." when the project's schema had not yet been loaded, and the profile was not created. The wizards now complete whether or not the schema has been loaded.
 
-Enhancement [Issue #382](https://github.com/cimug-org/CIMTool/issues/382):
-When an XMI schema is imported with the **Import Schema** or **New Project** wizard, an annotation file (`.annotation`) with the same name beside it is now copied into the project's `Schema` folder along with it, and a re-import replaces the project's copy. If the XMI file name contains spaces, they are replaced with underscores in both file names, so the two still match. Annotation files are no longer read for Enterprise Architect project files (`.eap`, `.eapx`, `.qea`, `.qeax`), in **CIMTool** or in `cimtool-cli`; assign an EA project file's namespaces in the model, with `baseuri` tagged values or a `.namespaces` file. The example annotation file now uses the relative package prefix `@prefix package: <#Package_> .`, which works whatever the schema's default namespace is.
+Defect [Issue #410](https://github.com/cimug-org/CIMTool/issues/410):
+Saving a schema mapping file (`.mapping-owl` or `.mapping-ttl`) updated the project's views but did not rebuild the profiles' generated artifacts or the merged schema output (`.merged-owl`), which stayed out of date until something else forced a rebuild. Changing, adding or removing a mapping file now rebuilds them, as a change to any other schema file does.
 
 Defect [Issue #412](https://github.com/cimug-org/CIMTool/issues/412):
 The project list in the **CIMTool** wizards offered every open project in the workspace, including projects that are not **CIMTool** projects, such as a plain Java project. The list now offers only open **CIMTool** projects, and a wizard opened from a resource in another project starts with no project selected.
@@ -23,8 +29,17 @@ Selecting one of several **CIMTool** wizards in the "Import", "New" or "Export" 
 Defect [Issue #417](https://github.com/cimug-org/CIMTool/issues/417):
 In the "Import Schema" dialog, the namespace radio buttons could lose their circles after a change in the dialog, such as checking "Replace existing schema", until the mouse passed over them. They now stay drawn. The footnote in the "Import Schema" and "Import Schema from Registry" dialogs now names the correct menu, **Window > Preferences > CIMTool**.
 
-Defect [Issue #410](https://github.com/cimug-org/CIMTool/issues/410):
-Saving a schema mapping file (`.mapping-owl` or `.mapping-ttl`) updated the project's views but did not rebuild the profiles' generated artifacts or the merged schema output (`.merged-owl`), which stayed out of date until something else forced a rebuild. Changing, adding or removing a mapping file now rebuilds them, as a change to any other schema file does.
+Defect [Issue #421](https://github.com/cimug-org/CIMTool/issues/421):
+`cimtool-cli` now applies the schema's `*.namespace-prefixes` file to profiles in the same way as **CIMTool**, so the AsciiDoc builders label extension attributes, classes and associations with their namespace prefixes, and the same inputs give the same output in both tools.
+
+Defect [Issue #422](https://github.com/cimug-org/CIMTool/issues/422):
+`cimtool-cli`'s `ttl` builder now binds the empty prefix to the profile's namespace, as **CIMTool** does, so profile classes and properties are written as `:Name` and the same inputs give the same output in both tools.
+
+Defect [Issue #423](https://github.com/cimug-org/CIMTool/issues/423):
+`cimtool-cli` now writes the output of the `simple-owl`, `simple-flat-owl` and `legacy-rdfs` builders and their `-augmented` variants as **CIMTool** does, declaring an `xml:base` so that their URIs no longer resolve against the output file's location, and with the XML declaration and the project's copyright.
+
+Defect [Issue #427](https://github.com/cimug-org/CIMTool/issues/427):
+The AsciiDoc builders no longer write a stray `##` before every member of the schema's own namespace when the project's `*.namespace-prefixes` file binds a prefix to it, such as `cim=`.
 
 
 ### Release 2.3.1 [09-Nov-2026]
