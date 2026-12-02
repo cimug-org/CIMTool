@@ -41,6 +41,13 @@ begins.
    effort and confirms the change fits the project's direction before you
    invest time in it.
 4. If you would like the issue assigned to you, say so in a comment.
+   Assignment is at the maintainers' discretion. CIMTool is infrastructure
+   for the electric utility industry, so we assign work only to contributors
+   we can identify. If this is your first contribution, please include a
+   brief introduction: your name, your affiliation if any, and your
+   experience with the CIM, CIMTool, or the area the issue touches. A GitHub
+   profile that shows your real activity also helps. Requests that give none
+   of this will not be assigned.
 
 Substantial changes, such as new builders, changes to the profile model, or
 anything affecting generated artifacts, should be discussed on the issue before
