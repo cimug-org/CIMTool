@@ -122,7 +122,7 @@ CIMToolTest/
         │   │   ├── ExtractorTest.java       ← Tests for the rule-based Extractor
         │   │   ├── ProfileBuildletConfigUtilsTest.java ← Tests for the custom builder registry
         │   │   ├── ProfileTasks.java        ← Tests for creating and importing profiles
-        │   │   ├── TransformTasks.java      ← Tests for XSD and AsciiDoc generation
+        │   │   ├── TransformTasks.java      ← Tests for XSD, AsciiDoc, simple OWL and legacy RDFS generation
         │   │   ├── CreateProject.java       ← Tests for creating a CIMTool project
         │   │   ├── FullModelProfileModelTest.java ← Tests for the full schema profile pipeline
         │   │   ├── ProfilesAsciiDoctorConfigTests.java ← Tests for the Profiles folder
@@ -174,7 +174,7 @@ These tests run without a display and exercise the core CIMTool logic:
 | `ExtractorTest` | `au.com.langdale.inference.Extractor` rules (queries, axioms, same-as and any) run over the `ABB40BusIOP10_rev7` split model |
 | `ProfileBuildletConfigUtilsTest` | Listing, adding and removing custom builders through `ProfileBuildletConfigUtils` |
 | `ProfileTasks` | Creating a new profile and importing `cpsm2007.owl` |
-| `TransformTasks` | XSD generation, XSD generation with custom rules, and AsciiDoc generation (which also creates the Profiles folder `.asciidoctorconfig.adoc`), using the `MeterReadings.owl` profile from `Part9/` on the CIM100 `.qea` schema |
+| `TransformTasks` | XSD generation, XSD generation with custom rules, AsciiDoc generation (which also creates the Profiles folder `.asciidoctorconfig.adoc`), and the simple OWL and legacy RDFS output (its `xml:base`, XML declaration and project copyright, and the prefixes of a namespace prefixes file), using the `MeterReadings.owl` profile from `Part9/` on the CIM100 `.qea` schema |
 | `CreateProject` | Creating a CIMTool project |
 | `FullModelProfileModelTest` | Importing the CGMES CIM17 `.qea` schema and serializing the resulting full schema profile with `FullModelProfileModel` and `ProfileSerializer` |
 | `ProfilesAsciiDoctorConfigTests` | Creating and updating the `:profilesdir:` definition in the Profiles folder `.asciidoctorconfig.adoc` file |

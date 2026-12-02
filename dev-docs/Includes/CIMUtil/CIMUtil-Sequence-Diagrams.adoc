@@ -195,7 +195,9 @@ Java builders registered in `java-builders.json`, which use no stylesheet. Six
 of the eight Java builders use the direct `SchemaGenerator` path (`OWLGenerator`
 or `RDFSGenerator`) for OWL and RDFS output; `ttl` writes the profile model
 directly, and `xml` serializes it with `ProfileSerializer` and no builder
-stylesheet.
+stylesheet. Every Java builder's RDF output is written through `ModelWriter`, as
+in CIMTool, and the schema's namespace prefixes are added to the OWL and RDFS
+generators' output before it is written.
 
 ==== Key Classes
 

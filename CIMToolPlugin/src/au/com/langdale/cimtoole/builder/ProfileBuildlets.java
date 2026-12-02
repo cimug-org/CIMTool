@@ -46,6 +46,7 @@ import au.com.langdale.profiles.RDFSBasedGenerator;
 import au.com.langdale.profiles.RDFSGenerator;
 import au.com.langdale.ui.binding.BooleanModel;
 import au.com.langdale.workspace.ResourceOutputStream;
+import au.com.langdale.xmi.NamespacePrefixes;
 
 /**
  * A series of <code>Buildlet</code>s for building profile artifacts.
@@ -481,6 +482,8 @@ public class ProfileBuildlets extends Task {
 			generator.run();
 			OntModel resultModel = generator.getResult();
 			log.debug("Generated ontology size: {}", resultModel.size());
+			NamespacePrefixes.addToModel(resultModel,
+					NamespacePrefixes.getPrefixToNamespaceMap(file.getProject().getName()));
 
 			Task.write(resultModel, generator.getOntURI(), true, result, lang, monitor);
 			result.setDerived(true);
