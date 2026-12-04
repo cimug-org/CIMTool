@@ -5,6 +5,10 @@ GitHub being the version control system for CIMTool.
 
 ### Release 2.3.1 [09-Nov-2026]
 
+!!! warning "Windows ZIP repackaged 04-Dec-2026"
+
+    The Windows ZIP first published with this release on 10-Nov-2026 was missing the bundled Java runtime, so **CIMTool** could fail to start unless a suitable Java was already installed on the computer. The corrected ZIP is published as [Release 2.3.1-r2](https://github.com/cimug-org/CIMTool/releases/tag/2.3.1-r2), because a published release's files cannot be replaced. **CIMTool** itself is unchanged and still reports version 2.3.1, and `cimtool-cli.jar` is the same file. If you downloaded 2.3.1 before 04-Dec-2026, please [download it again](download-latest.md). The repackaged ZIP's SHA-256 checksum is `b23aea719c3b7b47ca7286c38b4813b307b3297a559d3b28fa5567376c8ba47a`.
+
 **CIMTool 2.3.1** is a patch release with defect fixes, a security fix, enhancements to copyright notices and AsciiDoc documentation generation, and the automatic regeneration of profile artifacts after an upgrade.
 
 Enhancement [Issue #272](https://github.com/cimug-org/CIMTool/issues/272):
