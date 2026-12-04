@@ -2,7 +2,7 @@
 **CIMTool** is built on [Eclipse](https://www.eclipse.org/) and written in Java. The maintainers build and publish a 64-bit Windows release; on Linux or macOS you must build **CIMTool** from the Java source. You'll need at least 2GB of free disk space (more if you will be working with large Contextual Profiles).
 
 ## Step 1 - Download and install CIMTool
-[Download the latest release](https://github.com/cimug-org/CIMTool/releases/download/2.3.1/CIMTool-2.3.1-win32.win32.x86_64.zip) (`CIMTool-2.3.1-win32.win32.x86_64.zip`) and extract it into a folder of your choice. There is no Windows installer, and Java is included in the ZIP, so there is nothing else to install. Extracting to the root of a drive is recommended; the [Download Latest](download-latest.md) page shows each step and explains why.
+[Download the latest release](https://github.com/cimug-org/CIMTool/releases/download/2.3.1-r2/CIMTool-2.3.1-win32.win32.x86_64.zip) (`CIMTool-2.3.1-win32.win32.x86_64.zip`) and extract it into a folder of your choice. There is no Windows installer, and Java is included in the ZIP, so there is nothing else to install. Extracting to the root of a drive is recommended; the [Download Latest](download-latest.md) page shows each step and explains why.
 
 !!! example
 

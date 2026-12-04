@@ -1,8 +1,8 @@
 # Download Latest
 
-**CIMTool 2.3.1** · released 09-Nov-2026 · [Release notes](release-notes.md)
+**CIMTool 2.3.1** · released 09-Nov-2026, repackaged 04-Dec-2026 · [Release notes](release-notes.md)
 
-  - **[Download CIMTool-2.3.1-win32.win32.x86_64.zip](https://github.com/cimug-org/CIMTool/releases/download/2.3.1/CIMTool-2.3.1-win32.win32.x86_64.zip)** (Windows, 64-bit; about 430 MB). This link downloads the ZIP file directly.
+  - **[Download CIMTool-2.3.1-win32.win32.x86_64.zip](https://github.com/cimug-org/CIMTool/releases/download/2.3.1-r2/CIMTool-2.3.1-win32.win32.x86_64.zip)** (Windows, 64-bit; about 625 MB). This link downloads the ZIP file directly.
   - The latest release of the CIMTool Command Line Interface (CLI) for CI/CD automation pipelines can be downloaded at [cimtool-cli.jar](https://github.com/cimug-org/CIMTool/releases/download/2.3.1/cimtool-cli.jar).
   - Looking for an older release? Every release of **CIMTool**, with its notes and files, is listed on the [CIMTool GitHub Releases page](https://github.com/cimug-org/CIMTool/releases).
 
