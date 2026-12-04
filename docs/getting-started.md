@@ -1,15 +1,32 @@
 # Getting Started
-**CIMTool** is an [Eclipse](https://www.eclipse.org/) plugin written in Java so you can run **CIMTool** on Windows, Linux or Mac OS. However, *only the Windows binary is built and published by maintainers*, for other platforms you must compile from Java source. You'll need at least 2GB of free disk space (more if you will be working with large Contextual Profiles).
+**CIMTool** is built on [Eclipse](https://www.eclipse.org/) and written in Java. The maintainers build and publish a 64-bit Windows release; on Linux or macOS you must build **CIMTool** from the Java source. You'll need at least 2GB of free disk space (more if you will be working with large Contextual Profiles).
 
-## Step 1 - Download CIMTool
-Download the latest binary release of **CIMTool** [here](https://github.com/cimug-org/CIMTool/releases) and extract. The **CIMTool** binary release is delivered as a ZIP archive (e.g. `CIMTool-x.x.x-win32.win32.x86_64.zip`) and once downloaded should be extracted to a folder on your machine. 
+## Step 1 - Download and install CIMTool
+[Download the latest release](https://github.com/cimug-org/CIMTool/releases/download/2.3.1/CIMTool-2.3.1-win32.win32.x86_64.zip) (`CIMTool-2.3.1-win32.win32.x86_64.zip`) and extract it into a folder of your choice. There is no Windows installer, and Java is included in the ZIP, so there is nothing else to install. Extracting to the root of a drive is recommended; the [Download Latest](download-latest.md) page shows each step and explains why.
 
 !!! example
 
-    Extracting to the `D:\` folder on a Windows system would result in a new  `D:\CIMTool-2.1.0` folder containing **CIMTool** and it dependencies.  The launchable executable would be located at `D:\CIMTool-2.1.0\CIMTool.exe`
+    Extracting to `C:\` creates a `C:\CIMTool-2.3.1` folder containing **CIMTool** and its dependencies. The program to launch is `C:\CIMTool-2.3.1\CIMTool.exe`.
 
-## Step 2 - Install Java
-Starting with **CIMTool** release 2.0.0 and later you no longer need to download and install a Java runtime environment. Instead, the appropriate release of Java now comes bundled in the ZIP archive. All that is needed is to extract the ZIP file and then launch the CIMTool executable (i.e. `CIMTool.exe`). This greatly simplifies the installation process and if installing such a release you may skip over this step and proceed on to Step 3 below.
+## Step 2 - Launch CIMTool
+Upon a successful launch of **CIMTool** the following dialog is presented. A default workspace (as shown by the example in the screenshot) will be used or you can enter your own location and name for a workspace to be created.
+
+![WorkspaceLauncher.png](./images/WorkspaceLauncher.png "CIMTool Workspace Launcher")
+
+Select the **OK** button, and the workbench view will appear
+
+![CIMToolWorkbench.png](./images/CIMToolWorkbench.png "CIMTool Workbench")
+
+!!! tip "Upgrading an existing workspace"
+
+    Each release can improve the builders, and those improvements reach a project only when its artifacts are regenerated. Beginning with **CIMTool** 2.3.1, when a newer release opens a workspace last built by an earlier one, **CIMTool** regenerates the artifacts of each project's enabled profile builders once, in a background job named "Regenerating CIMTool artifacts after upgrade to X.Y.Z". The same applies to a project opened, added or imported later. The schema isn't rebuilt. If you keep generated artifacts in source control, expect them to show as changed after the first launch of a new release.
+
+!!! tip
+
+    It is recommended not to add, modify or delete anything inside a workspace directory manually or with tools other than **CIMTool** to prevent corrupting your project. However, if you ever see a message indicating 'resource out of sync', you can usually correct it by using File -> Refresh or pressing F5.
+
+## CIMTool releases before 2.0.0: installing Java
+This section applies only to **CIMTool** releases before 2.0.0. Releases 2.0.0 and later include Java, so you can skip it.
 
 If installing a release prior to 2.0.0, in order to successfully run **CIMTool**, a 64-bit Java 8 JRE/JDK must be installed. New supported releases of Java 8 are currently available at either of the below locations. Note that you should review the relevant licensing requirements for these downloads. Oracle may be more restrictive than for your purposes in which case the Zulu OpenJDK release may be preferable:
 
@@ -45,20 +62,3 @@ C:\CIMTool-1.12.0\CIMTool\CIMTool.exe -vm "C:\Program Files\Zulu\zulu-8\bin\java
 !!! bug
 
     An [issue](https://github.com/cimug-org/CIMTool/issues/14) was reported whereby CIMTool-1.10.0.RC1 and earlier releases no longer launch cleanly using newer releases of Java 8. The fix for this was introduced in the CIMTool-1.10.0.RC2 release.  Note that for users with older versions of **CIMTool** (e.g. 1.10.0.RC1, 1.9.7, or earlier) on their system those instances will no longer work if the Java 8 installation is upgraded to a newer release. To have co-existing instances of both old and new releases of **CIMTool** you will need to have both a new and older release of the Java 8 JRE/JDKs installed (in two distinct locations) and, in turn, distinct shortcuts and/or .bat files in order to specify the appropriate Java 8 JVM to use when launching **CIMTool**.
-
-## Step 3 - Launch CIMTool
-Upon a successful launch of **CIMTool** the following dialog is presented. A default workspace (as shown by the example in the screenshot) will be used or you can enter your own location and name for a workspace to be created.
-
-![WorkspaceLauncher.png](./images/WorkspaceLauncher.png "CIMTool Workspace Launcher")
-
-Select the **OK** button, and the workbench view will appear
-
-![CIMToolWorkbench.png](./images/CIMToolWorkbench.png "CIMTool Workbench")
-
-!!! tip "Upgrading an existing workspace"
-
-    Each release can improve the builders, and those improvements reach a project only when its artifacts are regenerated. Beginning with **CIMTool** 2.3.1, when a newer release opens a workspace last built by an earlier one, **CIMTool** regenerates the artifacts of each project's enabled profile builders once, in a background job named "Regenerating CIMTool artifacts after upgrade to X.Y.Z". The same applies to a project opened, added or imported later. The schema isn't rebuilt. If you keep generated artifacts in source control, expect them to show as changed after the first launch of a new release.
-
-!!! tip
-
-    It recommended to not add, modify or delete anything inside a workspace directory manually or with tools other than **CIMTool** to prevent corrupting your project. However, if you ever see a message indicating 'resource out of sync', you can usually correct it by using File -> Refresh or pressing F5.
