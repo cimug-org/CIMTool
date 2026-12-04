@@ -152,6 +152,18 @@ if not exist "%PLUGINS_DIR%\" (
     exit /b 1
 )
 
+REM --- Validate the bundled JRE ---
+REM CIMTool.product bundles the JRE that Eclipse assigns to JavaSE-20. If no JRE
+REM is assigned, the PDE export leaves it out without reporting an error.
+if not exist "%PRODUCT_DIR%\jre\bin\javaw.exe" (
+    echo ERROR: Bundled JRE not found: %PRODUCT_DIR%\jre\bin\javaw.exe
+    echo        In Eclipse, assign a Java 20 JRE to JavaSE-20 under Window ^> Preferences
+    echo        ^> Java ^> Installed JREs ^> Execution Environments, confirm "Bundle JRE
+    echo        for this environment with the product" on the Launching tab of
+    echo        CIMTool.product, then delete this export and export the product again.
+    exit /b 1
+)
+
 REM --- Validate jarsigner ---
 if not exist %JARSIGNER% (
     echo ERROR: jarsigner not found at %JARSIGNER%

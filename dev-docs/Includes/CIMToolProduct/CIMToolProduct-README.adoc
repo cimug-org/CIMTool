@@ -425,6 +425,7 @@ The export produces a versioned directory under the destination path:
     ├── CIMTool.ini             ← JVM arguments (heap, logging config paths)
     ├── logging.properties      ← Extracted here by CIMToolPlugin on first run
     ├── logback.xml             ← Extracted here by CIMToolPlugin on first run
+    ├── jre/                    ← Bundled Java runtime (JavaSE-20); jre\bin\javaw.exe must exist
     ├── logs/                   ← Created by CIMToolPlugin on first run; contains cimtool.log
     ├── plugins/
     │   ├── au.com.langdale.cimtoole_<version>/
@@ -438,6 +439,18 @@ NOTE: Neither `logging.properties` nor `logback.xml` at the installation root ar
 placed there by the PDE export directly. Both are extracted from the
 `au.com.langdale.cimtool.product` plugin bundle at first startup by
 `CIMToolPlugin.extractLoggingProperties()`.
+
+*Verify the bundled JRE.* The export must contain `CIMTool-<version>\jre\bin\javaw.exe`.
+The JRE comes from the JavaSE-20 execution environment on the *Launching* tab of `CIMTool.product`
+("Bundle JRE for this environment with the product"). PDE bundles the JRE that Eclipse assigns to
+JavaSE-20 under *Window > Preferences > Java > Installed JREs > Execution Environments*, and leaves
+it out without an error if none is assigned (the cause of the CIMTool 2.3.1 ZIP that was republished
+as release 2.3.1-r2). `release-cimtool.bat` stops before signing if the JRE is missing.
+
+NOTE: Do not launch the export before signing. A first launch writes runtime data into
+the `configuration` folder (including the OSGi bundle cache) and creates a `logs` folder, all of which would go into
+the ZIP. Check `java.home` (Help > About CIMTool > Installation Details > Configuration) on the
+extracted ZIP instead; it must end in `\CIMTool-<version>\jre`.
 
 Once the export completes, proceed immediately to Phase 3, Code Signing and
 Packaging, before creating the distribution ZIP.
@@ -914,7 +927,8 @@ release-cimtool.bat <export-root> <version-string>
 release-cimtool.bat D:\CIMTool-Releases CIMTool-2.3.0-RC8
 ----
 
-Before Step 1 the script verifies the signing certificate, as described in
+Before Step 1 the script checks that the export contains the bundled JRE
+(`jre\bin\javaw.exe`) and stops if it does not, verifies the signing certificate, as described in
 <<verifying-the-signing-certificate,Verifying the Signing Certificate>>, and then
 prompts for the token PIN. The script then performs the following steps in
 sequence:
