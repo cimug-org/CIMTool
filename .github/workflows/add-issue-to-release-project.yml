@@ -35,5 +35,11 @@ jobs:
             echo "::error::More than one open project is titled '$title'."
             exit 1
           fi
-          gh project item-add "$numbers" --owner "$OWNER" --url "$ISSUE_URL"
-          echo "Added $ISSUE_URL to project $numbers ($title)."
+          if out=$(gh project item-add "$numbers" --owner "$OWNER" --url "$ISSUE_URL" 2>&1); then
+            echo "Added $ISSUE_URL to project $numbers ($title)."
+          elif printf '%s' "$out" | grep -q "Content already exists in this project"; then
+            echo "$ISSUE_URL is already in project $numbers ($title); nothing to do."
+          else
+            printf '%s\n' "$out"
+            exit 1
+          fi
