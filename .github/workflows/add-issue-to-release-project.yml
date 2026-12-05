@@ -1,0 +1,39 @@
+# Adds an issue to the project of its milestone's release, found by its title:
+# milestone 2.4.0 -> the cimug-org project "CIMTool 2.4.0". An issue without a
+# milestone, or whose milestone has no open project of that name, is left alone.
+# The project's own workflows set the item's status.
+
+name: Add issue to release project
+
+on:
+  issues:
+    types: [opened, milestoned]
+
+permissions: {}
+
+jobs:
+  add-to-release-project:
+    if: github.event.issue.milestone != null
+    runs-on: ubuntu-latest
+    steps:
+      - name: Add the issue to the project for its milestone
+        env:
+          GH_TOKEN: ${{ secrets.ADD_TO_PROJECT_TOKEN }}
+          OWNER: ${{ github.repository_owner }}
+          MILESTONE: ${{ github.event.issue.milestone.title }}
+          ISSUE_URL: ${{ github.event.issue.html_url }}
+        run: |
+          title="CIMTool ${MILESTONE}"
+          numbers=$(gh project list --owner "$OWNER" --limit 200 --format json |
+            jq -r --arg t "$title" '.projects[] | select(.title == $t and (.closed | not)) | .number')
+          count=$(printf '%s' "$numbers" | grep -c . || true)
+          if [ "$count" -eq 0 ]; then
+            echo "No open project titled '$title'; nothing to do."
+            exit 0
+          fi
+          if [ "$count" -gt 1 ]; then
+            echo "::error::More than one open project is titled '$title'."
+            exit 1
+          fi
+          gh project item-add "$numbers" --owner "$OWNER" --url "$ISSUE_URL"
+          echo "Added $ISSUE_URL to project $numbers ($title)."
