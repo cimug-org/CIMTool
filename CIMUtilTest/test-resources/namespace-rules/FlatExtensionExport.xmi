@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="windows-1252" standalone="no" ?>
+<XMI xmi.version="1.2" xmlns:UML="org.omg.xmi.namespace.UML" timestamp="2026-12-05 04:00:00">
+	<XMI.header>
+		<XMI.documentation>
+			<XMI.exporter>Enterprise Architect</XMI.exporter>
+			<XMI.exporterVersion>4.1</XMI.exporterVersion>
+		</XMI.documentation>
+		<XMI.metamodel XMI.name="UML" XMI.version="1.4"/>
+	</XMI.header>
+	<XMI.content>
+		<UML:Model name="FlatExt" xmi.id="MX_EAID_FLAT" isRoot="true" isLeaf="false" isAbstract="false" isSpecification="false" visibility="public">
+			<UML:Namespace.ownedElement>
+				<UML:TagDefinition xmi.id="EAID_TD_BASEURI" name="baseuri" isSpecification="false" tagType="String"/>
+				<UML:DataType xmi.id="EAID_FLAT_ROOT_STUB" name="FlatExt" visibility="public" isRoot="false" isLeaf="false" isAbstract="false"/>
+				<UML:Class name="Widget" xmi.id="EAID_WIDGET" visibility="public" isSpecification="false" isRoot="false" isLeaf="false" isAbstract="false" isActive="false">
+					<UML:Classifier.feature>
+						<UML:Attribute name="size" xmi.id="EAID_WIDGET_SIZE" visibility="public" ownerScope="instance" changeability="changeable" ordering="unordered" targetScope="instance">
+							<UML:StructuralFeature.type>
+								<UML:DataType xmi.idref="EAID_STRING"/>
+							</UML:StructuralFeature.type>
+							<UML:StructuralFeature.multiplicity>
+								<UML:Multiplicity xmi.id="EAID_M_EAID_STRING">
+									<UML:Multiplicity.range>
+										<UML:MultiplicityRange xmi.id="EAID_MR_EAID_STRING" lower="0" upper="1"/>
+									</UML:Multiplicity.range>
+								</UML:Multiplicity>
+							</UML:StructuralFeature.multiplicity>
+						</UML:Attribute>
+					</UML:Classifier.feature>
+				</UML:Class>
+				<UML:Class name="Gadget" xmi.id="EAID_GADGET" visibility="public" isSpecification="false" isRoot="false" isLeaf="false" isAbstract="false" isActive="false"/>
+				<UML:Class name="WidgetKind" xmi.id="EAID_WIDGETKIND" visibility="public" isSpecification="false" isRoot="false" isLeaf="false" isAbstract="false" isActive="false">
+					<UML:ModelElement.stereotype>
+						<UML:Stereotype xmi.idref="EAID_ST_ENUMERATION"/>
+					</UML:ModelElement.stereotype>
+					<UML:Classifier.feature>
+						<UML:Attribute name="big" xmi.id="EAID_WIDGETKIND_BIG" visibility="public" ownerScope="instance" changeability="changeable" ordering="unordered" targetScope="instance">
+							<UML:StructuralFeature.type>
+								<UML:DataType xmi.idref="eaxmiid0"/>
+							</UML:StructuralFeature.type>
+							<UML:StructuralFeature.multiplicity>
+								<UML:Multiplicity xmi.id="EAID_M_eaxmiid0">
+									<UML:Multiplicity.range>
+										<UML:MultiplicityRange xmi.id="EAID_MR_eaxmiid0" lower="1" upper="1"/>
+									</UML:Multiplicity.range>
+								</UML:Multiplicity>
+							</UML:StructuralFeature.multiplicity>
+							<UML:ModelElement.stereotype>
+								<UML:Stereotype xmi.idref="EAID_ST_ENUM"/>
+							</UML:ModelElement.stereotype>
+						</UML:Attribute>
+					</UML:Classifier.feature>
+				</UML:Class>
+				<UML:Association xmi.id="EAID_ASSOC" visibility="public" isRoot="false" isLeaf="false" isAbstract="false">
+					<UML:Association.connection>
+						<UML:AssociationEnd visibility="public" name="Widget" aggregation="none" isOrdered="false" targetScope="instance" changeable="none" isNavigable="true" type="EAID_WIDGET">
+							<UML:AssociationEnd.multiplicity>
+								<UML:Multiplicity>
+									<UML:Multiplicity.range>
+										<UML:MultiplicityRange lower="0" upper="1"/>
+									</UML:Multiplicity.range>
+								</UML:Multiplicity>
+							</UML:AssociationEnd.multiplicity>
+							<UML:AssociationEnd.participant>
+								<UML:Class xmi.idref="EAID_WIDGET"/>
+							</UML:AssociationEnd.participant>
+						</UML:AssociationEnd>
+						<UML:AssociationEnd visibility="public" name="Gadgets" aggregation="none" isOrdered="false" targetScope="instance" changeable="none" isNavigable="true" type="EAID_GADGET">
+							<UML:AssociationEnd.multiplicity>
+								<UML:Multiplicity>
+									<UML:Multiplicity.range>
+										<UML:MultiplicityRange lower="0" upper="-1"/>
+									</UML:Multiplicity.range>
+								</UML:Multiplicity>
+							</UML:AssociationEnd.multiplicity>
+							<UML:AssociationEnd.participant>
+								<UML:Class xmi.idref="EAID_GADGET"/>
+							</UML:AssociationEnd.participant>
+						</UML:AssociationEnd>
+					</UML:Association.connection>
+				</UML:Association>
+				<UML:Stereotype xmi.id="EAID_ST_ENUMERATION" name="enumeration" isSpecification="false" isRoot="false" isLeaf="false" isAbstract="false">
+					<UML:Stereotype.baseClass>Class</UML:Stereotype.baseClass>
+				</UML:Stereotype>
+				<UML:Stereotype xmi.id="EAID_ST_ENUM" name="enum" isSpecification="false" isRoot="false" isLeaf="false" isAbstract="false">
+					<UML:Stereotype.baseClass>Attribute</UML:Stereotype.baseClass>
+				</UML:Stereotype>
+				<UML:DataType xmi.id="EAID_STRING" name="String" visibility="public" isRoot="false" isLeaf="false" isAbstract="false"/>
+				<UML:DataType xmi.id="EAID_IDOBJ_STUB" name="IdentifiedObject" visibility="public" isRoot="false" isLeaf="false" isAbstract="false"/>
+				<UML:DataType xmi.id="eaxmiid0" visibility="private" isRoot="false" isLeaf="false" isAbstract="false"/>
+			</UML:Namespace.ownedElement>
+			<UML:ModelElement.taggedValue>
+				<UML:TaggedValue xmi.id="EAID_TV_ROOT_BASEURI" isSpecification="false">
+					<UML:TaggedValue.dataValue>http://example.org/flat#</UML:TaggedValue.dataValue>
+					<UML:TaggedValue.type>
+						<UML:TagDefinition xmi.idref="EAID_TD_BASEURI"/>
+					</UML:TaggedValue.type>
+				</UML:TaggedValue>
+			</UML:ModelElement.taggedValue>
+		</UML:Model>
+	</XMI.content>
+	<XMI.extensions xmi.extender="Enterprise Architect 2.5"/>
+</XMI>

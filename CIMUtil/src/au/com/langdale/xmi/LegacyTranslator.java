@@ -37,6 +37,7 @@ public class LegacyTranslator implements Runnable {
 	private OntModel result;
 	private String defaultNamespace;
 	private boolean extraDecoration;
+	private String rootBaseURI; // the baseuri of the XMI root, that is of the exported package, or null
 	private boolean uniqueNamespaces; // carries the "Add package names to default schema namespace" preference
 
 	/**
@@ -55,6 +56,22 @@ public class LegacyTranslator implements Runnable {
 			uniqueNamespaces = usePackageNames;
 			extraDecoration = true;
 		}
+	}
+
+	/**
+	 * Construct as above, given the baseuri of the XMI root.
+	 * 
+	 * Sparx EA writes the package that was exported as the root of the XMI file, and
+	 * the parser records the root's tagged values on the global package, which the
+	 * interpreter removes before translation. The root's baseuri is therefore read
+	 * beforehand and passed here, so that it applies to the contents of the export
+	 * as the baseuri of any other package applies to its contents.
+	 * 
+	 * @param rootBaseURI the baseuri of the XMI root, or null if it has none.
+	 */
+	public LegacyTranslator(OntModel model, String namespace, boolean usePackageNames, String rootBaseURI) {
+		this(model, namespace, usePackageNames);
+		this.rootBaseURI = rootBaseURI;
 	}
 
 	/**
@@ -454,9 +471,30 @@ public class LegacyTranslator implements Runnable {
 					return p.getNameSpace();
 				else
 					return Translator.packageNamespace(p.getNameSpace(), "/" + p.getLocalName());
+		} else if (rootBaseURI != null && isRootContent(r)) {
+			// placed directly in the exported package, the XMI root
+			return rootBaseURI;
 		}
 
 		return defaultNamespace;
+	}
+
+	/**
+	 * Whether a resource without a package is a class, property or enumeration
+	 * literal of the exported package itself. The UML:DataType placeholders that
+	 * Sparx EA writes at the root for types referenced from outside the export are
+	 * excluded, so that they keep the default namespace.
+	 */
+	private boolean isRootContent(OntResource r) {
+		if (r.hasProperty(RDF.type, OWL.Class))
+			return !r.hasProperty(UML.hasStereotype, UML.datatype);
+		if (r.hasProperty(RDF.type, OWL.ObjectProperty) || r.hasProperty(RDF.type, OWL.DatatypeProperty)
+				|| r.hasProperty(RDF.type, RDF.Property))
+			return true;
+		for (ResIterator it = r.listProperties(RDF.type); it.hasNext();)
+			if (it.nextResource().hasProperty(UML.hasStereotype, UML.enumeration))
+				return true;
+		return false;
 	}
 
 	/**
@@ -486,6 +524,10 @@ public class LegacyTranslator implements Runnable {
 				p.addProperty(a, v);
 				return v;
 			}
+		} else if (a.equals(UML.baseuri) && rootBaseURI != null) {
+			// a top-level package inside the export inherits the baseuri of the XMI root
+			p.addProperty(a, rootBaseURI);
+			return rootBaseURI;
 		}
 
 		return null;
