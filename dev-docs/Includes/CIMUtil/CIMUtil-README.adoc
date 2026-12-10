@@ -135,6 +135,7 @@ CIMUtil/
         │   └── ValidatorUtil.java    ← Shared validation helpers
         └── xmi/                      ← XMI and EA project import
             ├── EAPParser.java        ← Sparx EA .eap / .eapx file parser (via UCanAccess JDBC)
+            ├── EAPJackcessOpener.java ← Opens an .eap / .eapx file for UCanAccess; reads Jet 3.5 text as Windows-1252
             ├── QEAParser.java        ← Sparx EA .qea / .qeax (SQLite) file parser
             ├── EAProjectParser.java / EAProjectParserFactory.java ← EA project parser facade; the one list of
             │                         EA project file extensions (EXTENSIONS, isEAProject)

@@ -90,10 +90,13 @@ CIMUtilTest/
 │       ├── validation/
 │       │   └── ProfileValidatorCycleTest.java
 │       └── xmi/test/
+│           ├── EAPCharacterSetTest.java
 │           ├── EAProjectParserFactoryTest.java
 │           ├── PackageNamespaceTest.java
 │           └── PackageNamespaceTranslationTest.java
 └── test-resources/                          ← On the bundle class path
+    ├── character-sets/                      ← A Jet 3.5 .eap file whose descriptions hold non-ASCII characters
+    │   └── CharactersetTest.eap
     ├── custom-xslt/                         ← Custom stylesheets with relative xsl:include and xsl:import
     ├── minimal-project/                     ← One profile class against a hand-written schema
     │   ├── Profiles/MinimalProfile.owl
@@ -221,6 +224,9 @@ The sample projects also read the CGMES CIM17 schema from
 
 | `ProfileValidatorCycleTest`
 | `ProfileValidator` reports each superclass statement on a cycle in the profile hierarchy, with a repair that removes it, and reports neither a class leading into the cycle nor self and mutual associations (https://github.com/cimug-org/CIMTool/issues/387[Issue #387]).
+
+| `EAPCharacterSetTest`
+| The descriptions read from a Jet 3.5 `.eap` file keep their non-ASCII characters whatever the JVM default character set. `EAPJackcessOpener` reads such a file as Windows-1252, the Jackcess system property takes precedence when it is set, and a Jet 4.0 file keeps its own character set (https://github.com/cimug-org/CIMTool/issues/450[Issue #450]).
 
 | `EAProjectParserFactoryTest`
 | `EAProjectParserFactory.isEAProject` recognises the Enterprise Architect project file extensions in `EXTENSIONS`, ignoring case, and every listed extension has a parser in `createParser`. The plug-in, the command line and `SchemaMerger` all use this one definition (https://github.com/cimug-org/CIMTool/issues/391[Issue #391]).
