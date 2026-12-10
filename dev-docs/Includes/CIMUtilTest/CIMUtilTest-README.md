@@ -71,6 +71,7 @@ CIMUtilTest/
 │       │       ├── CopyrightBuildersTest.java
 │       │       ├── CustomStylesheetReferencesTest.java
 │       │       ├── CyclicProfileSerializationTest.java
+│       │       ├── EnumerationLiteralTypeTest.java
 │       │       ├── MergedSchemaCIMDatatypeTest.java
 │       │       ├── StereotypeLabelTest.java
 │       │       ├── StylesheetsCompileTest.java
@@ -89,6 +90,9 @@ CIMUtilTest/
     ├── character-sets/                      ← A Jet 3.5 .eap file whose descriptions hold non-ASCII characters
     │   └── CharactersetTest.eap
     ├── custom-xslt/                         ← Custom stylesheets with relative xsl:include and xsl:import
+    ├── enumeration-project/                 ← One enumeration against a hand-written schema
+    │   ├── Profiles/EnumerationProfile.owl
+    │   └── Schema/EnumerationSchema.owl
     ├── minimal-project/                     ← One profile class against a hand-written schema
     │   ├── Profiles/MinimalProfile.owl
     │   └── Schema/MinimalSchema.owl
@@ -150,6 +154,7 @@ The sample projects also read the CGMES CIM17 schema from
 | `CopyrightBuildersTest` | The copyright notices that `sql.xsl`, `sql-rdfs-ansi92.xsl` and `html.xsl` write, and their absence when the copyright templates are empty ([Issue #272](https://github.com/cimug-org/CIMTool/issues/272)). |
 | `CustomStylesheetReferencesTest` | Relative references in a custom `--xslt` stylesheet resolve against the stylesheet's own folder ([Issue #311](https://github.com/cimug-org/CIMTool/issues/311)). |
 | `CyclicProfileSerializationTest` | For a profile whose classes name each other as superclasses, the profile XML leaves out the `SuperType` elements that close the cycle, and a class leading into the cycle keeps its `SuperType` ([Issue #387](https://github.com/cimug-org/CIMTool/issues/387)). |
+| `EnumerationLiteralTypeTest` | The `rdfs-2020` builder gives every enumeration literal its enumeration as its `rdf:type`, including a literal whose name, preceded by a dot, also occurs in the namespace, such as `UnitMultiplier.c` in `http://iec.ch/TC57/CIM100#` ([Issue #451](https://github.com/cimug-org/CIMTool/issues/451)). |
 | `MergedSchemaCIMDatatypeTest` | With two `.owl` schema files merged by `SchemaMerger`, one an extension that imports the base, the `unit` and `multiplier` elements of a CIMDatatype name the base's `UnitSymbol` and `UnitMultiplier` and are resolved ([Issue #391](https://github.com/cimug-org/CIMTool/issues/391)). |
 | `StereotypeLabelTest` | The documentation builders label a property row with user stereotypes such as «European», and with none of the structural stereotypes such as «attribute» or «byreference». |
 | `StylesheetsCompileTest` | Every stylesheet in `CIMUtil/builders` compiles, whether or not it is registered as a builder, apart from those still in development ([Issue #388](https://github.com/cimug-org/CIMTool/issues/388)). |
@@ -184,6 +189,7 @@ against:
 | Project | Contents | Used for |
 | --- | --- | --- |
 | Minimal project | `test-resources/minimal-project`: one profile class and one attribute against a hand-written schema of the same size | Tests that only need a builder to run, since it loads in a fraction of a second |
+| Enumeration project | `test-resources/enumeration-project`: one enumeration, `UnitMultiplier`, with the literals `c`, `k` and `m`, against a hand-written schema of the same size | Tests of how a builder writes enumerations and their literals |
 | Sample project | `test-resources/sample-project/Profiles/SampleProfile.owl` against the CGMES CIM17 schema | Tests that need real CIM classes, stereotypes and documentation |
 | Unmerged sample project | `test-resources/sample-project-unmerged/Profiles/SampleProfile.owl` against the same schema | Builders on a project whose shadow and mix-in extensions were left unmerged |
 

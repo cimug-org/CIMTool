@@ -80,6 +80,7 @@ CIMUtilTest/
 │       │       ├── CopyrightBuildersTest.java
 │       │       ├── CustomStylesheetReferencesTest.java
 │       │       ├── CyclicProfileSerializationTest.java
+│       │       ├── EnumerationLiteralTypeTest.java
 │       │       ├── MergedSchemaCIMDatatypeTest.java
 │       │       ├── StereotypeLabelTest.java
 │       │       ├── StylesheetsCompileTest.java
@@ -98,6 +99,9 @@ CIMUtilTest/
     ├── character-sets/                      ← A Jet 3.5 .eap file whose descriptions hold non-ASCII characters
     │   └── CharactersetTest.eap
     ├── custom-xslt/                         ← Custom stylesheets with relative xsl:include and xsl:import
+    ├── enumeration-project/                 ← One enumeration against a hand-written schema
+    │   ├── Profiles/EnumerationProfile.owl
+    │   └── Schema/EnumerationSchema.owl
     ├── minimal-project/                     ← One profile class against a hand-written schema
     │   ├── Profiles/MinimalProfile.owl
     │   └── Schema/MinimalSchema.owl
@@ -189,6 +193,9 @@ The sample projects also read the CGMES CIM17 schema from
 | `CyclicProfileSerializationTest`
 | For a profile whose classes name each other as superclasses, the profile XML leaves out the `SuperType` elements that close the cycle, and a class leading into the cycle keeps its `SuperType` (https://github.com/cimug-org/CIMTool/issues/387[Issue #387]).
 
+| `EnumerationLiteralTypeTest`
+| The `rdfs-2020` builder gives every enumeration literal its enumeration as its `rdf:type`, including a literal whose name, preceded by a dot, also occurs in the namespace, such as `UnitMultiplier.c` in `http://iec.ch/TC57/CIM100#` (https://github.com/cimug-org/CIMTool/issues/451[Issue #451]).
+
 | `MergedSchemaCIMDatatypeTest`
 | With two `.owl` schema files merged by `SchemaMerger`, one an extension that imports the base, the `unit` and `multiplier` elements of a CIMDatatype name the base's `UnitSymbol` and `UnitMultiplier` and are resolved (https://github.com/cimug-org/CIMTool/issues/391[Issue #391]).
 
@@ -260,6 +267,10 @@ against:
 | Minimal project
 | `test-resources/minimal-project`: one profile class and one attribute against a hand-written schema of the same size
 | Tests that only need a builder to run, since it loads in a fraction of a second
+
+| Enumeration project
+| `test-resources/enumeration-project`: one enumeration, `UnitMultiplier`, with the literals `c`, `k` and `m`, against a hand-written schema of the same size
+| Tests of how a builder writes enumerations and their literals
 
 | Sample project
 | `test-resources/sample-project/Profiles/SampleProfile.owl` against the CGMES CIM17 schema
