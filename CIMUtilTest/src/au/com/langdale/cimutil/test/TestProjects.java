@@ -59,6 +59,7 @@ public final class TestProjects {
 	/** The profile name of both projects' profile files, without extension. */
 	public static final String MINIMAL_PROFILE = "MinimalProfile";
 	public static final String SAMPLE_PROFILE = "SampleProfile";
+	public static final String ENUMERATION_PROFILE = "EnumerationProfile";
 
 	/** The CGMES CIM17 schema in CIMToolTestFiles-CGMES.zip. */
 	public static final String CGMES_SCHEMA = "CIM17-2_CGMES31v01_PROF-20v02_NC23v66_MS10v01_DES10v01";
@@ -81,10 +82,25 @@ public final class TestProjects {
 	 * stylesheet and an output directory.
 	 */
 	public static CLIProfileTransformer minimal(Path project) throws IOException {
-		String profile = "Profiles/" + MINIMAL_PROFILE + ".owl";
-		String schema = "Schema/MinimalSchema.owl";
-		copyResource("/minimal-project/" + profile, project.resolve(profile));
-		copyResource("/minimal-project/" + schema, project.resolve(schema));
+		return load(project, "/minimal-project/", "Profiles/" + MINIMAL_PROFILE + ".owl", "Schema/MinimalSchema.owl");
+	}
+
+	/**
+	 * Copies the enumeration project into {@code project} and returns a
+	 * transformer with its profile and schema loaded. The profile holds one
+	 * enumeration, {@code UnitMultiplier}, with the literals {@code c}, {@code k}
+	 * and {@code m}. The caller selects a builder or stylesheet and an output
+	 * directory.
+	 */
+	public static CLIProfileTransformer enumeration(Path project) throws IOException {
+		return load(project, "/enumeration-project/", "Profiles/" + ENUMERATION_PROFILE + ".owl",
+				"Schema/EnumerationSchema.owl");
+	}
+
+	private static CLIProfileTransformer load(Path project, String resources, String profile, String schema)
+			throws IOException {
+		copyResource(resources + profile, project.resolve(profile));
+		copyResource(resources + schema, project.resolve(schema));
 		CLIProfileTransformer transformer = new CLIProfileTransformer(new CLIBuilderPreferences(project.toFile()));
 		transformer.setProfile(project.resolve(profile).toFile());
 		try (InputStream in = Files.newInputStream(project.resolve(schema))) {
