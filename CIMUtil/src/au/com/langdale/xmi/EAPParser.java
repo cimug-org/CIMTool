@@ -65,13 +65,17 @@ public class EAPParser extends AbstractEAProjectParsor {
 	 *  DriverManager.getConnection("jdbc:ucanaccess://<mdb or accdb file path>", user, password);  
 	 *  DriverManager.getConnection("jdbc:ucanaccess://c:/pippo.mdb;memory=true;immediatelyReleaseResources=true");
 	 * </pre>
+	 * 
+	 * The file is opened by {@link EAPJackcessOpener}, which sets the character
+	 * set used to read the text of a Jet 3.5 file.
 	 */
 	@Override
 	protected Connection getConnection() throws EAProjectParserException {
 
 		try {
 			String connectionURL = "jdbc:ucanaccess://" + file.getAbsolutePath()
-					+ ";memory=true;immediatelyReleaseResources=true";
+					+ ";memory=true;immediatelyReleaseResources=true;jackcessOpener="
+					+ EAPJackcessOpener.class.getName();
 			return DriverManager.getConnection(connectionURL);
 		} catch (SQLException sqlException) {
 			log.error("Failed to open UCanAccess JDBC connection to: {}", file.getAbsolutePath(), sqlException);
