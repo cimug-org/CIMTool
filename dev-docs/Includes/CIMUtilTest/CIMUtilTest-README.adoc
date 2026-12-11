@@ -194,7 +194,7 @@ The sample projects also read the CGMES CIM17 schema from
 | For a profile whose classes name each other as superclasses, the profile XML leaves out the `SuperType` elements that close the cycle, and a class leading into the cycle keeps its `SuperType` (https://github.com/cimug-org/CIMTool/issues/387[Issue #387]).
 
 | `EnumerationLiteralTypeTest`
-| The `rdfs-2020` builder gives every enumeration literal its enumeration as its `rdf:type`, including a literal whose name, preceded by a dot, also occurs in the namespace, such as `UnitMultiplier.c` in `http://iec.ch/TC57/CIM100#` (https://github.com/cimug-org/CIMTool/issues/451[Issue #451]).
+| The `rdfs-2020` builder gives every enumeration literal its enumeration as its `rdf:type`, including a literal whose name, preceded by a dot, also occurs in the namespace, such as `UnitMultiplier.c` in `http://iec.ch/TC57/CIM100#`, and a literal in a different namespace from its enumeration, as a literal added by an extension is (https://github.com/cimug-org/CIMTool/issues/451[Issue #451]).
 
 | `MergedSchemaCIMDatatypeTest`
 | With two `.owl` schema files merged by `SchemaMerger`, one an extension that imports the base, the `unit` and `multiplier` elements of a CIMDatatype name the base's `UnitSymbol` and `UnitMultiplier` and are resolved (https://github.com/cimug-org/CIMTool/issues/391[Issue #391]).
@@ -269,7 +269,7 @@ against:
 | Tests that only need a builder to run, since it loads in a fraction of a second
 
 | Enumeration project
-| `test-resources/enumeration-project`: one enumeration, `UnitMultiplier`, with the literals `c`, `k` and `m`, against a hand-written schema of the same size
+| `test-resources/enumeration-project`: one enumeration, `UnitMultiplier`, with the literals `c`, `k` and `m` and the literal `custom` in an extension namespace, against a hand-written schema of the same size
 | Tests of how a builder writes enumerations and their literals
 
 | Sample project
