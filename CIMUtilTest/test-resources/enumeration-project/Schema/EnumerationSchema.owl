@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- A minimal schema of one enumeration in the CIM100 namespace, the background
      model for EnumerationProfile.owl in CIMUtilTest. The literal c is the one
-     whose name, preceded by a dot, also occurs in the namespace (iec.ch). -->
+     whose name, preceded by a dot, also occurs in the namespace (iec.ch). The
+     literal custom is in a different namespace from the enumeration, as a
+     literal added by an extension is. -->
 <rdf:RDF
     xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
     xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
@@ -30,5 +32,10 @@
     <rdf:type rdf:resource="#UnitMultiplier"/>
     <rdfs:label>m</rdfs:label>
     <rdfs:comment>Milli 10**-3.</rdfs:comment>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://example.com/extensions#UnitMultiplier.custom">
+    <rdf:type rdf:resource="#UnitMultiplier"/>
+    <rdfs:label>custom</rdfs:label>
+    <rdfs:comment>A literal added by an extension.</rdfs:comment>
   </rdf:Description>
 </rdf:RDF>

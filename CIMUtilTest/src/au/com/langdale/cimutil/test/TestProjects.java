@@ -89,8 +89,8 @@ public final class TestProjects {
 	 * Copies the enumeration project into {@code project} and returns a
 	 * transformer with its profile and schema loaded. The profile holds one
 	 * enumeration, {@code UnitMultiplier}, with the literals {@code c}, {@code k}
-	 * and {@code m}. The caller selects a builder or stylesheet and an output
-	 * directory.
+	 * and {@code m}, and the literal {@code custom} in an extension namespace. The
+	 * caller selects a builder or stylesheet and an output directory.
 	 */
 	public static CLIProfileTransformer enumeration(Path project) throws IOException {
 		return load(project, "/enumeration-project/", "Profiles/" + ENUMERATION_PROFILE + ".owl",

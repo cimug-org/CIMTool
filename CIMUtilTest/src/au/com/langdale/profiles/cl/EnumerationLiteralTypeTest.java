@@ -19,15 +19,22 @@ import au.com.langdale.cimutil.test.TestProjects;
 /**
  * Tests that the {@code rdfs-2020} builder gives every enumeration literal its
  * enumeration as its {@code rdf:type}. The builder took the type from the
- * literal's URI by cutting it at the first dot followed by the literal's name,
- * so a literal whose name, preceded by a dot, also occurs in the namespace was
- * cut short: {@code UnitMultiplier.c} in {@code http://iec.ch/TC57/CIM100#}
- * was given the type {@code http://iec} (issue #451).
+ * literal's own URI, which went wrong in two cases (issue #451):
+ * <ul>
+ * <li>It cut the URI at the first dot followed by the literal's name, so a
+ * literal whose name, preceded by a dot, also occurs in the namespace was cut
+ * short: {@code UnitMultiplier.c} in {@code http://iec.ch/TC57/CIM100#} was
+ * given the type {@code http://iec}.</li>
+ * <li>A literal in a different namespace from its enumeration, as a literal
+ * added by an extension is, was given a type in the literal's namespace, which
+ * names an enumeration that does not exist.</li>
+ * </ul>
  *
  * <p>
  * The enumeration project holds {@code UnitMultiplier} with the literals
- * {@code c}, {@code k} and {@code m}. Only {@code c} was affected; {@code k}
- * and {@code m} show that the other literals are unchanged.
+ * {@code c}, {@code k} and {@code m}, and the literal {@code custom} in an
+ * extension namespace. Only {@code c} and {@code custom} were affected;
+ * {@code k} and {@code m} show that the other literals are unchanged.
  * </p>
  */
 class EnumerationLiteralTypeTest {
@@ -44,6 +51,7 @@ class EnumerationLiteralTypeTest {
 		expected.put("#UnitMultiplier.c", "#UnitMultiplier");
 		expected.put("#UnitMultiplier.k", "#UnitMultiplier");
 		expected.put("#UnitMultiplier.m", "#UnitMultiplier");
+		expected.put("http://example.com/extensions#UnitMultiplier.custom", "#UnitMultiplier");
 
 		assertEquals(expected, literalTypes());
 	}
