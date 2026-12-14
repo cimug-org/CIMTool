@@ -35,6 +35,14 @@ public class Reorganizer extends SchemaGenerator {
 	protected boolean useRefs;
 	protected OntResource ontNode;
 	
+	/**
+	 * The summary of the property that {@link #generateProperty} is generating,
+	 * or null outside of that method. It carries the minimum and maximum
+	 * cardinality that the profile defines for the property, which
+	 * {@link #emitDatatypeProperty} does not receive as arguments.
+	 */
+	protected PropertySpec currentProperty;
+	
 	public Reorganizer(OntModel profile, OntModel background, boolean useRefs) {
 		super(profile, background);
 		result = ModelFactory.createMem();
@@ -63,6 +71,36 @@ public class Reorganizer extends SchemaGenerator {
 			if (thingResource.getURI().equals(thingURI))
 				thingResource.remove();
 		}
+	}
+	
+	@Override
+	protected void generateProperty(PropertyGroup group) {
+		currentProperty = group.getSummary();
+		try {
+			super.generateProperty(group);
+		} finally {
+			currentProperty = null;
+		}
+	}
+	
+	/**
+	 * Restrict a property of a profile class to the given cardinality.
+	 * 
+	 * An attribute whose schema property is functional gets no explicit maximum
+	 * of 1, because the schema property already limits it to one value and the
+	 * reorganizers have never written one for it. Every other finite maximum is
+	 * written, including a maximum of 1 on an association.
+	 * 
+	 * @param profile The profile class that restricts the property.
+	 * @param prop    The schema property.
+	 * @param min     The minimum cardinality.
+	 * @param max     The maximum cardinality, or Integer.MAX_VALUE for unbounded.
+	 * @return The class that represents the property within the profile class.
+	 */
+	protected OntResource createCardinalityProxy(ProfileClass profile, OntResource prop, int min, int max) {
+		if (max == 1 && prop.isDatatypeProperty() && prop.isFunctionalProperty())
+			max = Integer.MAX_VALUE; // tells createAllValuesFrom to write no maximum
+		return profile.createAllValuesFrom(prop, min, max);
 	}
 	
 	@Override

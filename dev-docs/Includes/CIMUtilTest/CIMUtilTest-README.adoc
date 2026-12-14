@@ -67,6 +67,7 @@ CIMUtilTest/
 │       │   ├── ProfileClassPropertyInfoTest.java
 │       │   ├── ProfileSerializerFactoryTest.java
 │       │   ├── ProfilesAsciiDoctorConfigTemplateTest.java
+│       │   ├── ReorganizerCardinalityTest.java
 │       │   └── cl/                          ← Builder and command-line tests
 │       │       ├── AllBuildersSmokeTest.java
 │       │       ├── AsciiDocBuildersProfilesDirTest.java
@@ -180,6 +181,9 @@ The sample projects also read the CGMES CIM17 schema from
 
 | `ProfilesAsciiDoctorConfigTemplateTest`
 | The template CIMTool copies to a project's `Profiles/.asciidoctorconfig.adoc`.
+
+| `ReorganizerCardinalityTest`
+| The cardinalities written by the three Repair and Reorganize options. The schema option resets the minimum and maximum of each attribute and association to those of the schema, and keeps the profile's where the schema records none. The profile option keeps the profile's, and the plain option keeps only whether a property is required and single-valued.
 
 | `ReleaseVersionConsistencyTest`
 | The version declarations that must change together at each release agree.
