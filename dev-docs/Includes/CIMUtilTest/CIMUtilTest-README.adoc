@@ -66,8 +66,10 @@ CIMUtilTest/
 │       │   ├── CopyrightTemplatesTest.java
 │       │   ├── ProfileClassPropertyInfoTest.java
 │       │   ├── ProfileSerializerFactoryTest.java
+│       │   ├── ProfileStereotypesTest.java
 │       │   ├── ProfilesAsciiDoctorConfigTemplateTest.java
 │       │   ├── ReorganizerCardinalityTest.java
+│       │   ├── ReorganizerStereotypeTest.java
 │       │   └── cl/                          ← Builder and command-line tests
 │       │       ├── AllBuildersSmokeTest.java
 │       │       ├── AsciiDocBuildersProfilesDirTest.java
@@ -162,7 +164,7 @@ The sample projects also read the CGMES CIM17 schema from
 | Relative references in a custom `--xslt` stylesheet resolve against the stylesheet's own folder.
 
 | `JavaRdfBuildersTest`
-| The six simple OWL and legacy RDFS builders as `cimtool-cli` writes them: each declares an `xml:base`, so its statements do not depend on where the file is read from, and declares the `eu` and `nc` prefixes of the sample project's `.namespace-prefixes` file without binding the empty prefix; the output starts with an XML declaration and carries the copyright with its year filled in; `simple-owl` writes each package once as a top-level element; a prefix is added only when neither it nor its namespace is already bound; and the prefixes change no statement.
+| The six simple OWL and legacy RDFS builders as `cimtool-cli` writes them: each declares an `xml:base`, so its statements do not depend on where the file is read from, and declares the `eu` and `nc` prefixes of the sample project's `.namespace-prefixes` file without binding the empty prefix; the output starts with an XML declaration and carries the copyright with its year filled in; `simple-owl` writes each package once as a top-level element; a prefix is added only when neither it nor its namespace is already bound; and the prefixes change no statement. No class carries the stereotype of an attribute or association.
 
 | `StereotypeLabelTest`
 | The documentation builders label a property row with user stereotypes such as «European», and with none of the structural stereotypes such as «attribute» or «byreference».
@@ -179,11 +181,17 @@ The sample projects also read the CGMES CIM17 schema from
 | `ProfileSerializerFactoryTest`
 | `ProfileSerializer` uses Saxon whatever the context class loader of the thread that creates it.
 
+| `ProfileStereotypesTest`
+| Which stereotypes `ProfileStereotypes` reports as editable for each kind of profile element: the root of the profile, a top-level class, enumeration or compound, an association, and an attribute, each checked against every stereotype CIMTool knows; a stereotype CIMTool does not know is not settable, and a stereotype of the project's stereotype extensions file is settable on every element.
+
 | `ProfilesAsciiDoctorConfigTemplateTest`
 | The template CIMTool copies to a project's `Profiles/.asciidoctorconfig.adoc`.
 
 | `ReorganizerCardinalityTest`
 | The cardinalities written by the three Repair and Reorganize options. The schema option resets the minimum and maximum of each attribute and association to those of the schema, and keeps the profile's where the schema records none. The profile option keeps the profile's, and the plain option keeps only whether a property is required and single-valued.
+
+| `ReorganizerStereotypeTest`
+| The stereotypes a profile class has after each of the three Repair and Reorganize options, and in the simple OWL and legacy RDFS generators' output: the stereotypes of an attribute or association stay on that property and do not reach the class of its type; a class keeps the stereotypes of its schema class, not those of its parent, and those a user can set on it; reorganizing removes any other stereotype an earlier reorganize left on a class.
 
 | `ReleaseVersionConsistencyTest`
 | The version declarations that must change together at each release agree.

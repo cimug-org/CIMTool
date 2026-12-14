@@ -31,8 +31,11 @@ import com.hp.hpl.jena.rdf.model.RDFNode;
 import com.hp.hpl.jena.rdf.model.Resource;
 import com.hp.hpl.jena.rdf.model.Statement;
 import com.hp.hpl.jena.rdf.model.StmtIterator;
+import com.hp.hpl.jena.vocabulary.OWL;
 import com.hp.hpl.jena.vocabulary.RDF;
+import com.hp.hpl.jena.vocabulary.RDFS;
 
+import au.com.langdale.cim.CIMS;
 import au.com.langdale.cimutil.test.NoNetwork;
 import au.com.langdale.cimutil.test.TestProjects;
 import au.com.langdale.xmi.UML;
@@ -152,6 +155,35 @@ class JavaRdfBuildersTest {
 		assertFalse(plain.contains("xmlns:eu="), "without the file's prefixes, eu is not declared");
 		assertTrue(read(text, FIRST_BASE).isIsomorphicWith(read(plain, FIRST_BASE)),
 				"the same statements are written with and without the prefixes");
+	}
+
+	/**
+	 * The stereotypes of attributes and associations are written on those
+	 * properties only, never on the classes that are their types (issue #458).
+	 */
+	@ParameterizedTest
+	@ValueSource(strings = { "simple-owl", "simple-flat-owl", "legacy-rdfs", "simple-owl-augmented",
+			"simple-flat-owl-augmented", "legacy-rdfs-augmented" })
+	void noClassCarriesTheStereotypeOfAnAttributeOrAssociation(String builder, @TempDir Path output)
+			throws Exception {
+		Model model = read(build(TestProjects.sample(), builder, output), FIRST_BASE);
+		Set<String> classes = new TreeSet<>();
+		for (Resource type : new Resource[] { OWL.Class, RDFS.Class })
+			for (Resource clss : model.listSubjectsWithProperty(RDF.type, type).toList())
+				if (clss.isURIResource())
+					classes.add(clss.getURI());
+		assertFalse(classes.isEmpty(), "the output has classes");
+
+		Set<String> found = new TreeSet<>();
+		for (String stereotype : new String[] { UML.attribute.getURI(), UML.aggregateOf.getURI(),
+				UML.ofAggregate.getURI(), UML.compositeOf.getURI(), UML.ofComposite.getURI() })
+			for (String property : new String[] { UML.hasStereotype.getURI(), CIMS.stereotype.getURI() })
+				for (Resource subject : model
+						.listSubjectsWithProperty(model.createProperty(property), model.createResource(stereotype))
+						.toList())
+					if (subject.isURIResource() && classes.contains(subject.getURI()))
+						found.add(subject.getURI() + " " + stereotype);
+		assertEquals(Collections.emptySet(), found, "classes carrying the stereotype of a property");
 	}
 
 	private static Model read(String text, String base) {

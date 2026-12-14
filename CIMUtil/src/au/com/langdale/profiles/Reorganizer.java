@@ -13,8 +13,10 @@ import au.com.langdale.kena.ResourceFactory;
 import au.com.langdale.profiles.ProfileClass.PropertyInfo;
 import au.com.langdale.xmi.UML;
 
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 
 import com.hp.hpl.jena.vocabulary.OWL;
 import com.hp.hpl.jena.vocabulary.RDF;
@@ -43,6 +45,8 @@ public class Reorganizer extends SchemaGenerator {
 	 */
 	protected PropertySpec currentProperty;
 	
+	private Set<String> stereotypeExtensions = Collections.emptySet();
+	
 	public Reorganizer(OntModel profile, OntModel background, boolean useRefs) {
 		super(profile, background);
 		result = ModelFactory.createMem();
@@ -52,6 +56,17 @@ public class Reorganizer extends SchemaGenerator {
 	
 	public OntModel getResult() {
 		return result;
+	}
+	
+	/**
+	 * Name the stereotypes defined in the project's stereotype extensions file.
+	 * A user can set these on any profile class, so the reorganized profile
+	 * keeps them. Without this call none are recognized.
+	 * 
+	 * @param uris The URIs of the stereotypes.
+	 */
+	public void setStereotypeExtensions(Set<String> uris) {
+		stereotypeExtensions = uris != null ? uris : Collections.<String>emptySet();
 	}
 	
 	@Override
@@ -216,9 +231,30 @@ public class Reorganizer extends SchemaGenerator {
 
 	@Override
 	protected void emitStereotype(String uri, String stereo) {
+		ProfileClass profile = (ProfileClass) classes.get(uri);
+		if( profile != null && ! belongsOnProfileClass(profile, stereo))
+			return;
+		
 		OntResource subject = getResultResource(uri);
 		if( subject != null)
 			subject.addProperty(UML.hasStereotype, ResourceFactory.createResource(stereo));
+	}
+	
+	/**
+	 * A profile class keeps a stereotype that its schema class carries, or that
+	 * a user can set on it. Any other stereotype was left on it in error, for
+	 * example the stereotype of an attribute or association whose type is the
+	 * class, and is dropped.
+	 */
+	private boolean belongsOnProfileClass(ProfileClass profile, String stereo) {
+		OntResource base = profile.getBaseClass();
+		if( base.hasProperty(UML.hasStereotype, ResourceFactory.createResource(stereo)))
+			return true;
+		
+		return ProfileStereotypes.isEditableOnNamedClass(
+				base.hasProperty(UML.hasStereotype, UML.enumeration),
+				base.hasProperty(UML.hasStereotype, UML.compound),
+				stereo, stereotypeExtensions);
 	}
 
 	@Override
