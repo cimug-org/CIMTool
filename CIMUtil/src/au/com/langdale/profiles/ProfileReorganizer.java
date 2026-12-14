@@ -51,6 +51,16 @@ public class ProfileReorganizer extends Reorganizer {
 			proxy.addProperty(UML.hasStereotype, UML.byreference);
 	}
 	
+	@Override
+	protected void emitDatatypeProperty(String uri, OntResource baseProp, String domain,
+			String type, String xsdtype, boolean required) {
+		OntResource prop = model.createResource(baseProp.getURI());
+		ProfileClass profile = (ProfileClass) classes.get(domain);
+		
+		OntResource proxy = createCardinalityProxy(profile, prop, currentProperty.min, currentProperty.max);
+		proxies.put(uri, proxy);
+	}
+	
 	protected boolean scanProperties(ProfileClass profile) {
 		Iterator it = profile.getProperties();
 		boolean some = it.hasNext();
