@@ -21,6 +21,36 @@ import au.com.langdale.xmi.UML;
  * the root of the profile. Stereotypes defined in a project's stereotype
  * extensions file are editable on any element.
  * 
+ * The range of an association is an anonymous class that is the target of an
+ * owl:allValuesFrom restriction. When the association is added together with
+ * the classes it refers to, the range also lists them in an owl:unionOf. When
+ * it is added on its own, or rewritten by a reorganize, the range has no
+ * owl:unionOf. Both forms are treated as an association.
+ * 
+ * The range of an attribute carries the attribute stereotype. A range that
+ * carries the enumeration or compound stereotype but not the attribute
+ * stereotype, as in profiles whose attributes were added by earlier releases,
+ * is treated as the range of an attribute too. An attribute whose type is an
+ * enumeration takes the xsdattribute stereotype, but not the byreference or
+ * codelist stereotypes. A named class is never the range of an attribute, even
+ * where an earlier release left the attribute stereotype on it.
+ * 
+ * The codelist stereotype describes an enumeration, and is set on it: on a
+ * top-level enumeration, or on the local anonymous enumeration created beneath
+ * an attribute to restrict its literals.
+ * 
+ * An anonymous class, such as one created beneath an association, is never
+ * concrete, so the stereotypes of a top-level class are not editable on it.
+ * 
+ * An attribute whose type is a compound takes none of the byreference,
+ * codelist or xsdattribute stereotypes: a compound is always embedded in full,
+ * is not an enumeration, and is not a simple type that an XML Schema attribute
+ * can hold.
+ * 
+ * A stereotype a user can set on some kind of element remains editable on an
+ * element where it is already set, even where it does not belong, so that it
+ * can be cleared.
+ * 
  * Used by the profile editor to decide which stereotypes can be modified for
  * the selected element, and by the reorganizers to decide which stereotypes of
  * a profile class to keep.
@@ -71,12 +101,19 @@ public final class ProfileStereotypes {
 			return true;
 		if (subject == null)
 			return false;
-		return isEditable(subject.isClass(), subject.isDatatype(), //
-				subject.hasProperty(UML.hasStereotype, UML.attribute), //
-				subject.hasProperty(OWL.unionOf), //
-				subject.hasProperty(UML.hasStereotype, UML.enumeration), //
-				subject.hasProperty(UML.hasStereotype, UML.compound), //
-				stereotypeUri);
+		boolean enumeration = subject.hasProperty(UML.hasStereotype, UML.enumeration);
+		boolean compound = subject.hasProperty(UML.hasStereotype, UML.compound);
+		boolean anonymous = subject.isAnon();
+		boolean range = anonymous && subject.getSubject(OWL.allValuesFrom) != null;
+		boolean attribute = (anonymous && subject.hasProperty(UML.hasStereotype, UML.attribute))
+				|| (range && (enumeration || compound));
+		boolean association = !attribute && (range || subject.hasProperty(OWL.unionOf));
+		if (isEditable(subject.isClass(), subject.isDatatype(), attribute, association, enumeration, compound,
+				anonymous, stereotypeUri))
+			return true;
+		// a stereotype a user can set somewhere, set where it does not belong, can still be cleared
+		return isUserSettable(stereotypeUri)
+				&& subject.hasProperty(UML.hasStereotype, ResourceFactory.createResource(stereotypeUri));
 	}
 
 	/**
@@ -93,15 +130,21 @@ public final class ProfileStereotypes {
 			Set<String> extensionUris) {
 		if (extensionUris.contains(stereotypeUri))
 			return true;
-		return isEditable(true, false, false, false, enumeration, compound, stereotypeUri);
+		return isEditable(true, false, false, false, enumeration, compound, false, stereotypeUri);
+	}
+
+	/**
+	 * Whether a stereotype is one a user can set on some kind of element: a
+	 * stereotype CIMTool knows that does not come from the schema.
+	 */
+	private static boolean isUserSettable(String uri) {
+		String localName = ResourceFactory.createResource(uri).asNode().getLocalName();
+		return !NON_EDITABLE.contains(uri) && UML.stereotypes.containsKey(localName);
 	}
 
 	private static boolean isEditable(boolean isClass, boolean isDatatype, boolean attribute, boolean union,
-			boolean enumeration, boolean compound, String uri) {
-		String localName = ResourceFactory.createResource(uri).asNode().getLocalName();
-		boolean isNonStandardStereotype = !UML.stereotypes.containsKey(localName);
-
-		if (NON_EDITABLE.contains(uri) || isNonStandardStereotype)
+			boolean enumeration, boolean compound, boolean anonymous, String uri) {
+		if (!isUserSettable(uri))
 			return false;
 
 		// the root of the profile
@@ -126,6 +169,9 @@ public final class ProfileStereotypes {
 			if (enumeration && (EDITABLE_ON_CLASS.contains(uri) || EDITABLE_ON_ASSOCIATION.contains(uri)
 					|| EDITABLE_ON_ATTRIBUTE.contains(uri)))
 				return false;
+			// an anonymous class, which is never concrete
+			if (anonymous && EDITABLE_ON_CLASS.contains(uri))
+				return false;
 		}
 
 		// an association
@@ -138,7 +184,12 @@ public final class ProfileStereotypes {
 		// an attribute whose type is not a primitive; the enumeration stereotype
 		// on it shows that its type is an enumeration
 		if (isClass && attribute && (EDITABLE_ON_CLASS.contains(uri)
-				|| (enumeration && (EDITABLE_ON_ASSOCIATION.contains(uri) || EDITABLE_ON_ATTRIBUTE.contains(uri)))))
+				|| (enumeration && (EDITABLE_ON_ASSOCIATION.contains(uri) || EDITABLE_ON_ENUMERATION.contains(uri)))))
+			return false;
+
+		// an attribute whose type is a compound
+		if (isClass && attribute && compound && (EDITABLE_ON_ASSOCIATION.contains(uri)
+				|| EDITABLE_ON_ATTRIBUTE.contains(uri) || EDITABLE_ON_ENUMERATION.contains(uri)))
 			return false;
 
 		return true;

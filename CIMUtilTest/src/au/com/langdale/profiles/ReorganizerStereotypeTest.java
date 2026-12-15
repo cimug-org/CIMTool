@@ -1,6 +1,7 @@
 package au.com.langdale.profiles;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
@@ -174,6 +175,25 @@ public class ReorganizerStereotypeTest {
 		}
 	}
 
+	@Test
+	public void anAssociationIsStillAnAssociationToTheProfileEditorAfterAReorganize() {
+		// a reorganize rewrites the range of an association without the owl:unionOf
+		// the 'Add/Remove' tab gives it, and the profile editor must recognize both
+		// forms (issue #462)
+		Fixture f = new Fixture();
+		assertAssociation(f.associationRange(f.profile, "Child.Target"), "before a reorganize");
+		for (Option option : Option.values())
+			assertAssociation(f.associationRange(f.reorganize(option), "Child.Target"), option.toString());
+	}
+
+	private static void assertAssociation(OntResource range, String when) {
+		Set<String> none = Collections.<String>emptySet();
+		assertTrue(ProfileStereotypes.isEditable(range, UML.byreference.getURI(), none), when + ": ByReference");
+		for (FrontsNode stereotype : new FrontsNode[] { UML.concrete, UML.description, UML.xsdattributegroup })
+			assertFalse(ProfileStereotypes.isEditable(range, stereotype.asNode().getURI(), none),
+					when + ": " + stereotype.asNode().getLocalName());
+	}
+
 	// ------------------------------------------------------------------
 	// The simple OWL and legacy RDFS generators
 	// ------------------------------------------------------------------
@@ -293,6 +313,16 @@ public class ReorganizerStereotypeTest {
 			OntResource clss = model.createResource(namespace + name);
 			assertTrue(clss.isClass(), "the profile contains the class " + name);
 			return written(model, namespace + name, UML.hasStereotype);
+		}
+
+		/** The range of an association, the target of the restriction on it, as a profile records it. */
+		OntResource associationRange(OntModel model, String property) {
+			for (ResIterator it = model.listSubjectsWithProperty(OWL.onProperty, model.createResource(SCHEMA + property)); it.hasNext();) {
+				OntResource range = it.nextResource().getResource(OWL.allValuesFrom);
+				if (range != null)
+					return range;
+			}
+			throw new AssertionError("the profile restricts the range of " + property);
 		}
 
 		/** The stereotypes on the anonymous class that stands for a property within a profile class. */
