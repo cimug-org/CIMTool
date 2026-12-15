@@ -1,3 +1,7 @@
+/*
+ * Copyright (c) 2026 the CIMTool contributors
+ * SPDX-License-Identifier: LGPL-2.1-only
+ */
 package au.com.langdale.profiles;
 
 import java.util.Collections;
