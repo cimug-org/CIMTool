@@ -45,10 +45,13 @@
 				</xs:annotation>
 			</xsl:if>
 			<xsl:call-template name="annotate"/>
-			<!-- if the message declares root elements put them in an envelope -->
-			<xsl:apply-templates select="a:Root[a:Stereotype[contains(., '#xsdattributegroup')]]|a:ComplexType[a:Stereotype[contains(., '#xsdattributegroup')]]|a:CompoundType[a:Stereotype[contains(., '#xsdattributegroup')]]" mode="xsd-attribute-group"/>
+			<!-- the envelope extends a type in the Part 100 message namespace, imported before every definition as XML Schema requires -->
 			<xsl:if test="a:Root">
 				<xs:import namespace="http://iec.ch/TC57/2021/schema/message" schemaLocation="AbstractPayloadType.xsd"/>
+			</xsl:if>
+			<xsl:apply-templates select="a:Root[a:Stereotype[contains(., '#xsdattributegroup')]]|a:ComplexType[a:Stereotype[contains(., '#xsdattributegroup')]]|a:CompoundType[a:Stereotype[contains(., '#xsdattributegroup')]]" mode="xsd-attribute-group"/>
+			<!-- if the message declares root elements put them in an envelope -->
+			<xsl:if test="a:Root">
 				<xs:element name="{$envelope}" type="m:{$envelope}" substitutionGroup="part100:AbstractPayload">
 				</xs:element>
 				<xs:complexType name="{$envelope}">
@@ -74,7 +77,7 @@
 				<xs:sequence>
 					<xsl:apply-templates select="*[not(a:Stereotype[contains(., '#xsdattribute')])]"/>
 				</xs:sequence>
-				<xsl:apply-templates select="a:Domain[a:Stereotype[contains(., '#xsdattribute')]]|a:Simple[a:Stereotype[contains(., '#xsdattribute')]]|a:Enumerated[a:Stereotype[contains(., '#xsdattribute')]]" mode="xsd-attribute"/>
+				<xsl:apply-templates select="a:Domain[a:Stereotype[contains(., '#xsdattribute')]]|a:Simple[a:Stereotype[contains(., '#xsdattribute')]]|a:Enumerated[a:Stereotype[contains(., '#xsdattribute')]]|a:SimpleEnumerated[a:Stereotype[contains(., '#xsdattribute')]]" mode="xsd-attribute"/>
 			</xs:complexType>
 		</xs:element>
 	</xsl:template>
@@ -156,6 +159,19 @@
 		</xs:attribute>
 	</xsl:template>
 	
+	<!-- Here we expect that the elements passed have already been filtered so we do not specify filters in the match -->
+	<xsl:template match="a:SimpleEnumerated" mode="xsd-attribute">
+		<!-- generates an attribute with an anonymous enumerated type -->
+		<xs:attribute name="{@name}" use="{if (@minOccurs = 0) then 'optional' else 'required'}" sawsdl:modelReference="{@baseProperty}">
+			<xsl:call-template name="annotate"/>
+			<xs:simpleType sawsdl:modelReference="{@baseClass}">
+				<xs:restriction base="xs:string">
+					<xsl:apply-templates/>
+				</xs:restriction>
+			</xs:simpleType>
+		</xs:attribute>
+	</xsl:template>
+	
 	<xsl:template match="a:Reference">
 		<!-- generates a reference to an object in the model -->
 		<xs:element name="{@name}" minOccurs="{@minOccurs}" maxOccurs="{@maxOccurs}" sawsdl:modelReference="{@baseProperty}">
@@ -176,7 +192,7 @@
 						<xs:sequence>
 							<xsl:apply-templates select="*[not(a:Stereotype[contains(., '#xsdattribute')])]"/>
 						</xs:sequence>
-						<xsl:apply-templates select="a:Domain[a:Stereotype[contains(., '#xsdattribute')]]|a:Simple[a:Stereotype[contains(., '#xsdattribute')]]|a:Enumerated[a:Stereotype[contains(., '#xsdattribute')]]" mode="xsd-attribute"/>
+						<xsl:apply-templates select="a:Domain[a:Stereotype[contains(., '#xsdattribute')]]|a:Simple[a:Stereotype[contains(., '#xsdattribute')]]|a:Enumerated[a:Stereotype[contains(., '#xsdattribute')]]|a:SimpleEnumerated[a:Stereotype[contains(., '#xsdattribute')]]" mode="xsd-attribute"/>
 					</xs:extension>
 				</xs:complexContent>
 			</xsl:when>
@@ -184,7 +200,7 @@
 				<xs:sequence>
 					<xsl:apply-templates select="*[not(a:Stereotype[contains(., '#xsdattribute')])]"/>
 				</xs:sequence>
-				<xsl:apply-templates select="a:Domain[a:Stereotype[contains(., '#xsdattribute')]]|a:Simple[a:Stereotype[contains(., '#xsdattribute')]]|a:Enumerated[a:Stereotype[contains(., '#xsdattribute')]]" mode="xsd-attribute"/>
+				<xsl:apply-templates select="a:Domain[a:Stereotype[contains(., '#xsdattribute')]]|a:Simple[a:Stereotype[contains(., '#xsdattribute')]]|a:Enumerated[a:Stereotype[contains(., '#xsdattribute')]]|a:SimpleEnumerated[a:Stereotype[contains(., '#xsdattribute')]]" mode="xsd-attribute"/>
 			</xsl:otherwise>
 		</xsl:choose>
 	</xsl:template>
@@ -203,7 +219,7 @@
 			and therefore we don't use the '[a:Stereotype[contains(., '#xsdattribute']]' filter as the properties don't have to have
 			the stereotype defined on them. 
 			-->
-			<xsl:apply-templates select="a:Domain|a:Simple|a:Enumerated" mode="xsd-attribute"/>
+			<xsl:apply-templates select="a:Domain|a:Simple|a:Enumerated|a:SimpleEnumerated" mode="xsd-attribute"/>
 		</xs:attributeGroup>
 	</xsl:template>
 	
