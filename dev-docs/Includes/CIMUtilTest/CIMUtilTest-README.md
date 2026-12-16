@@ -52,7 +52,7 @@ CIMUtilTest/
 │       ├── cimutil/test/                    ← Shared test support
 │       │   ├── NoNetwork.java               ← Class annotation that runs a test class offline
 │       │   ├── NoNetworkExtension.java      ← JUnit 5 extension behind @NoNetwork
-│       │   └── TestProjects.java            ← The minimal and sample projects the tests run against
+│       │   └── TestProjects.java            ← The projects and profiles the tests run against
 │       ├── profiles/
 │       │   ├── CopyrightTemplatesTest.java
 │       │   ├── ProfileClassByReferenceTest.java
@@ -86,6 +86,10 @@ CIMUtilTest/
     ├── minimal-project/                     ← One profile class against a hand-written schema
     │   ├── Profiles/MinimalProfile.owl
     │   └── Schema/MinimalSchema.owl
+    ├── profile-p1/                          ← ProfileP1 as CIMTool 1.9.7, 2.3.1 and 2.4.0 saved it
+    │   ├── ProfileP1-1.9.7.owl
+    │   ├── ProfileP1-2.3.1.owl
+    │   └── ProfileP1-2.4.0.owl
     ├── sample-project/                      ← Sample profile against the CGMES CIM17 schema
     │   └── Profiles/SampleProfile.owl
     └── sample-project-unmerged/             ← The same profile with extensions left unmerged
@@ -135,13 +139,13 @@ The sample projects also read the CGMES CIM17 schema from
 | `TtlBuilderTest` | The `ttl` builder binds the empty prefix to the profile's namespace, so that profile classes and properties are written as `:Name`, writes a profile with no ontology header without it, and removes the binding after the write, so that later builders see the profile model unchanged. |
 | `XsdAttributeBuildersTest` | The `xsd` and `xsd-part100-ed2` builders write an attribute whose type is a named or local anonymous enumeration as an `xs:attribute` when it carries the xsdattribute stereotype, also within an attribute group, and keep an attribute without it as an element; `xsd-part100-ed2` writes its `xs:import` before every definition. |
 | `CopyrightTemplatesTest` | `CopyrightTemplates.fillYear()` replaces every `${year}` and `${YEAR}` with the current year, leaves text with no variable unchanged, gives the same text when applied twice, and returns null for null. |
-| `ProfileClassByReferenceTest` | The 'Add/Remove' tab's option to set associations by reference gives the byreference stereotype to an association and not to an attribute whose type is an enumeration or compound, whether the property is added on its own or with the class it refers to. |
+| `ProfileClassByReferenceTest` | The options to set properties by reference give the byreference stereotype to associations only, never to an attribute: the 'Add/Remove' tab's option on the CGMES CIM17 schema's 'EndDevice', whether a property is added on its own or with the class it refers to, and the Repair and Reorganize option 'Stereotype all associations as By Reference' on the ProfileP1 profiles of CIMTool 1.9.7, 2.3.1 and 2.4.0. |
 | `ProfileClassPropertyInfoTest` | `ProfileClass.getPropertyInfo` reports no range, rather than failing, for a property the profile class does not restrict, such as the inverse of an association whose inverse end is not profiled. |
 | `ProfileSerializerFactoryTest` | `ProfileSerializer` uses Saxon whatever the context class loader of the thread that creates it. |
-| `ProfileStereotypesTest` | Which stereotypes `ProfileStereotypes` reports as editable for each kind of profile element: the root of the profile, a top-level class, enumeration or compound, an association in either of the two forms its range can take, including one added without the classes it refers to, an anonymous class or enumeration, a named class that an earlier release left with the attribute stereotype, and an attribute, including one whose range lacks the attribute stereotype and one whose type is a compound, each checked against every stereotype CIMTool knows; a stereotype CIMTool does not know is not settable, a stereotype of the project's stereotype extensions file is settable on every element, and a stereotype a user can set that is already set where it does not belong can be cleared. |
+| `ProfileStereotypesTest` | Which stereotypes `ProfileStereotypes` reports as editable for each kind of profile element: the root of the profile, a top-level class, enumeration or compound, an anonymous class or enumeration, a named class that an earlier release left with the attribute stereotype, and the association and the enumeration, compound and primitive attributes of the ProfileP1 profiles as CIMTool 1.9.7, 2.3.1 and 2.4.0 saved them, which are classified from the schema whichever release wrote them, including an association added without the class it refers to and a property the schema no longer has; each is checked against every stereotype CIMTool knows. A stereotype CIMTool does not know is not settable, a stereotype of the project's stereotype extensions file is settable on every element, a stereotype of the schema cannot be cleared, and the byreference stereotype already set on an attribute can be cleared. |
 | `ProfilesAsciiDoctorConfigTemplateTest` | The template CIMTool copies to a project's `Profiles/.asciidoctorconfig.adoc`. |
 | `ReorganizerCardinalityTest` | The cardinalities written by the three Repair and Reorganize options. The schema option resets the minimum and maximum of each attribute and association to those of the schema, and keeps the profile's where the schema records none. The profile option keeps the profile's, and the plain option keeps only whether a property is required and single-valued. |
-| `ReorganizerStereotypeTest` | The stereotypes a profile class has after each of the three Repair and Reorganize options, and in the simple OWL and legacy RDFS generators' output: the stereotypes of an attribute or association stay on that property and do not reach the class of its type; a class keeps the stereotypes of its schema class, not those of its parent, and those a user can set on it; reorganizing removes any other stereotype an earlier reorganize left on a class; and an association is still treated as an association when its stereotypes are edited after a reorganize. |
+| `ReorganizerStereotypeTest` | The stereotypes a profile class has after each of the three Repair and Reorganize options, and in the simple OWL and legacy RDFS generators' output: the stereotypes of an attribute or association stay on that property and do not reach the class of its type; a class keeps the stereotypes of its schema class, not those of its parent, and those a user can set on it; reorganizing removes any other stereotype an earlier reorganize left on a class; and, in the ProfileP1 profiles of CIMTool 1.9.7, 2.3.1 and 2.4.0, an association is still treated as an association, and an enumeration attribute is not offered the byreference stereotype, when stereotypes are edited after a reorganize. |
 | `ReleaseVersionConsistencyTest` | The version declarations that must change together at each release agree. |
 | `NamespacePrefixesTest` | `NamespacePrefixes.addToModel()` adds a prefix only when neither the prefix nor its namespace is already bound in the model, changes nothing when called again or with no prefixes, and adds the prefixes loaded from a namespace prefixes file. |
 
@@ -154,14 +158,14 @@ in progress and are intentionally not tested.
 
 ## Test Projects
 
-`TestProjects` provides the projects the builder and command-line tests run
-against:
+`TestProjects` provides the projects the tests run against:
 
 | Project | Contents | Used for |
 | --- | --- | --- |
 | Minimal project | `test-resources/minimal-project`: one profile class and one attribute against a hand-written schema of the same size | Tests that only need a builder to run, since it loads in a fraction of a second |
 | Sample project | `test-resources/sample-project/Profiles/SampleProfile.owl` against the CGMES CIM17 schema | Tests that need real CIM classes, stereotypes and documentation |
 | Unmerged sample project | `test-resources/sample-project-unmerged/Profiles/SampleProfile.owl` against the same schema | Builders on a project whose shadow and mix-in extensions were left unmerged |
+| ProfileP1 | `test-resources/profile-p1`: one small profile as CIMTool 1.9.7, 2.3.1 and 2.4.0 saved it, against the sample project's CGMES CIM17 schema | Tests that must hold for every release's form of a profile, such as the stereotypes the profile editor offers |
 
 The sample projects are assembled in a temporary folder. The schema
 `CIM17-2_CGMES31v01_PROF-20v02_NC23v66_MS10v01_DES10v01.qea`, with its
