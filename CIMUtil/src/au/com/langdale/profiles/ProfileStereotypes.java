@@ -22,8 +22,9 @@ import au.com.langdale.xmi.UML;
  * Stereotypes that come from the schema, such as enumeration or attribute, are
  * never editable. The others are editable only on the kind of element they
  * apply to: a top-level class, an enumeration, an attribute, an association or
- * the root of the profile. Stereotypes defined in a project's stereotype
- * extensions file are editable on any element.
+ * the root of the profile. The hideondiagrams stereotype, which leaves an
+ * element out of diagrams, applies to every element. Stereotypes defined in a
+ * project's stereotype extensions file are editable on any element.
  * 
  * The range of a property in a profile is the target of an owl:allValuesFrom
  * restriction: an anonymous class, or a datatype for an attribute whose type is
@@ -49,6 +50,15 @@ import au.com.langdale.xmi.UML;
  * An anonymous class, such as one created beneath an association, is never
  * concrete, so the stereotypes of a top-level class are not editable on it.
  * 
+ * The base, union, extendedby and extension stereotypes describe the UML of
+ * the schema and are applied when it is imported: base and union make a class
+ * a datatype, and extendedby and extension turn an association into a
+ * generalization. They have no meaning in a profile, so they are never
+ * editable there. The preserve stereotype applies to an association: on one
+ * whose range offers a choice of classes, the XSD builders wrap the choice in
+ * an element named after the association. The xsdelement stereotype applies to
+ * an attribute, as the counterpart of xsdattribute.
+ * 
  * An attribute whose type is a compound takes none of the byreference,
  * codelist or xsdattribute stereotypes: a compound is always embedded in full,
  * is not an enumeration, and is not a simple type that an XML Schema attribute
@@ -67,11 +77,12 @@ public final class ProfileStereotypes {
 	/**
 	 * Stereotypes that come from the schema and are never set by a user: the
 	 * class-level, attribute-level and association-related stereotypes of the
-	 * CIM UML, which the import of an XMI file or EA project file assigns.
+	 * CIM UML, which the import of an XMI file or EA project file assigns, and
+	 * the stereotypes the import acts on to make datatypes and generalizations.
 	 */
 	public static final Set<String> NON_EDITABLE = uris(UML.primitive, UML.constrainedprimitive, UML.datatype,
 			UML.cimdatatype, UML.enumeration, UML.compound, UML.attribute, UML.enumliteral, UML.compositeOf,
-			UML.ofComposite, UML.aggregateOf, UML.ofAggregate);
+			UML.ofComposite, UML.aggregateOf, UML.ofAggregate, UML.base, UML.union, UML.extendedBy, UML.extension);
 
 	/** Stereotypes a user can set on a top-level class, but not on an enumeration or compound. */
 	public static final Set<String> EDITABLE_ON_CLASS = uris(UML.concrete, UML.description, UML.xsdattributegroup);
@@ -80,10 +91,10 @@ public final class ProfileStereotypes {
 	public static final Set<String> EDITABLE_ON_ENUMERATION = uris(UML.codelist);
 
 	/** Stereotypes a user can set on an attribute only. */
-	public static final Set<String> EDITABLE_ON_ATTRIBUTE = uris(UML.xsdattribute);
+	public static final Set<String> EDITABLE_ON_ATTRIBUTE = uris(UML.xsdattribute, UML.xmlelement);
 
 	/** Stereotypes a user can set on an association only. */
-	public static final Set<String> EDITABLE_ON_ASSOCIATION = uris(UML.byreference);
+	public static final Set<String> EDITABLE_ON_ASSOCIATION = uris(UML.byreference, UML.preserve);
 
 	/** Stereotypes a user can set on the root of the profile, which has no counterpart in the UML. */
 	public static final Set<String> EDITABLE_ON_ROOT = uris(UML.hideOnDiagrams);

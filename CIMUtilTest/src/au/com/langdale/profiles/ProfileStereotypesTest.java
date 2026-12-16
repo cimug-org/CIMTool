@@ -47,9 +47,12 @@ public class ProfileStereotypesTest {
 	private static final String EXTENSION = "http://example.com/extensions#Reviewed";
 	private static final Set<String> NO_EXTENSIONS = Collections.emptySet();
 
-	/** Settable on every kind of element except the root of the profile. */
-	private static final String[] COMMON = { "base", "extendedby", "extension", "hideondiagrams", "preserve", "union",
-			"xsdelement" };
+	/** Settable on every kind of element, the root of the profile included. */
+	private static final String[] COMMON = { "hideondiagrams" };
+
+	/** The stereotypes of the schema's UML that the import acts on, which a profile never takes. */
+	private static final com.hp.hpl.jena.graph.FrontsNode[] SCHEMA_ONLY = { UML.base, UML.union, UML.extendedBy,
+			UML.extension };
 
 	private final OntModel model = ModelFactory.createMem();
 
@@ -76,10 +79,11 @@ public class ProfileStereotypesTest {
 
 	@ParameterizedTest
 	@ValueSource(strings = { "1.9.7", "2.3.1", "2.4.0" })
-	public void anAssociationTakesByReference(String release) throws Exception {
+	public void anAssociationTakesByReferenceAndPreserve(String release) throws Exception {
 		// (issue #462)
 		OntModel profile = profileP1(release);
-		assertEquals(names(COMMON, "byreference"), editable(TestProjects.range(profile, "EndDevice", "EndDevice.EndDeviceInfo")));
+		assertEquals(names(COMMON, "byreference", "preserve"),
+				editable(TestProjects.range(profile, "EndDevice", "EndDevice.EndDeviceInfo")));
 	}
 
 	@Test
@@ -97,7 +101,7 @@ public class ProfileStereotypesTest {
 		OntResource range = endDevice.createAllValuesFrom(full.createResource(TestProjects.CIM100 + "EndDevice.EndDeviceInfo"),
 				new SelectionOptions());
 		assertFalse(range.hasProperty(OWL.unionOf), "the range has no owl:unionOf");
-		assertEquals(names(COMMON, "byreference"), editable(range));
+		assertEquals(names(COMMON, "byreference", "preserve"), editable(range));
 	}
 
 	@Test
@@ -125,7 +129,7 @@ public class ProfileStereotypesTest {
 		// range written by each release, with or without the attribute and
 		// enumeration stereotypes, gets the same answer (issue #462)
 		OntModel profile = profileP1(release);
-		assertEquals(names(COMMON, "xsdattribute"), editable(TestProjects.range(profile, "EndDevice", "Asset.kind")));
+		assertEquals(names(COMMON, "xsdattribute", "xsdelement"), editable(TestProjects.range(profile, "EndDevice", "Asset.kind")));
 	}
 
 	@ParameterizedTest
@@ -141,7 +145,7 @@ public class ProfileStereotypesTest {
 	@ValueSource(strings = { "2.3.1", "2.4.0" })
 	public void anAttributeWhoseTypeIsAPrimitive(String release) throws Exception {
 		OntModel profile = profileP1(release);
-		assertEquals(names(COMMON, "xsdattribute"),
+		assertEquals(names(COMMON, "xsdattribute", "xsdelement"),
 				editable(TestProjects.range(profile, "ElectronicAddress", "ElectronicAddress.email1")));
 	}
 
@@ -151,7 +155,7 @@ public class ProfileStereotypesTest {
 		// earlier releases let the byreference stereotype be set on an attribute;
 		// where it is set it stays editable, so that it can be cleared (issue #462)
 		OntModel profile = profileP1(release);
-		assertEquals(names(COMMON, "byreference", "xsdattribute"),
+		assertEquals(names(COMMON, "byreference", "xsdattribute", "xsdelement"),
 				editable(TestProjects.range(profile, "EndDevice1", "Asset.kind")));
 		assertEquals(names(COMMON, "byreference"), editable(compoundRange(profile, release, "1")));
 	}
@@ -176,8 +180,29 @@ public class ProfileStereotypesTest {
 		OntResource kind = TestProjects.range(profile, "EndDevice", "Asset.kind");
 		assertFalse(kind.getSubject(OWL.allValuesFrom).getResource(OWL.onProperty).isObjectProperty(),
 				"the schema does not have Asset.kind");
-		assertEquals(names(COMMON, "xsdattribute"), editable(kind));
-		assertEquals(names(COMMON, "byreference"), editable(TestProjects.range(profile, "EndDevice", "EndDevice.EndDeviceInfo")));
+		assertEquals(names(COMMON, "xsdattribute", "xsdelement"), editable(kind));
+		assertEquals(names(COMMON, "byreference", "preserve"),
+				editable(TestProjects.range(profile, "EndDevice", "EndDevice.EndDeviceInfo")));
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = { "1.9.7", "2.3.1", "2.4.0" })
+	public void theStereotypesTheSchemaImportActsOnCannotBeSetOrCleared(String release) throws Exception {
+		// base, union, extendedby and extension describe the schema's UML and have
+		// no meaning in a profile; one already set, as earlier releases allowed,
+		// cannot be cleared either, like any stereotype of the schema (issue #462)
+		OntModel profile = profileP1(release);
+		OntResource kind = TestProjects.range(profile, "EndDevice", "Asset.kind");
+		OntResource endDevice = kind.getSubject(OWL.allValuesFrom).getSubject(RDFS.subClassOf);
+		OntResource[] elements = { endDevice, kind,
+				TestProjects.range(profile, "EndDevice", "EndDevice.EndDeviceInfo"), compoundRange(profile, release, "") };
+		for (OntResource element : elements)
+			for (com.hp.hpl.jena.graph.FrontsNode stereotype : SCHEMA_ONLY) {
+				String uri = stereotype.asNode().getURI();
+				assertFalse(ProfileStereotypes.isEditable(element, uri, NO_EXTENSIONS), uri + " on " + element);
+				element.addProperty(UML.hasStereotype, stereotype);
+				assertFalse(ProfileStereotypes.isEditable(element, uri, NO_EXTENSIONS), uri + " already set on " + element);
+			}
 	}
 
 	@Test
