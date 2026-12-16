@@ -70,6 +70,7 @@ CIMUtilTest/
 │       │   ├── ProfileSerializerFactoryTest.java
 │       │   ├── ProfileStereotypesTest.java
 │       │   ├── ProfilesAsciiDoctorConfigTemplateTest.java
+│       │   ├── ReorganizerByReferenceTest.java
 │       │   ├── ReorganizerCardinalityTest.java
 │       │   ├── ReorganizerStereotypeTest.java
 │       │   └── cl/                          ← Builder and command-line tests
@@ -206,6 +207,9 @@ The sample projects also read the CGMES CIM17 schema from
 
 | `ProfilesAsciiDoctorConfigTemplateTest`
 | The template CIMTool copies to a project's `Profiles/.asciidoctorconfig.adoc`.
+
+| `ReorganizerByReferenceTest`
+| The byreference stereotype in the profile each of the three Repair and Reorganize options writes, on the ProfileP1 profiles of CIMTool 1.9.7, 2.3.1 and 2.4.0: with 'Stereotype all associations as By Reference' checked only associations are set by reference, and with it unchecked an association keeps the byreference stereotype it carries while an attribute whose type is an enumeration or compound loses one an earlier release left on it.
 
 | `ReorganizerCardinalityTest`
 | The cardinalities written by the three Repair and Reorganize options. The schema option resets the minimum and maximum of each attribute and association to those of the schema, and keeps the profile's where the schema records none. The profile option keeps the profile's, and the plain option keeps only whether a property is required and single-valued.
