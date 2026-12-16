@@ -8,8 +8,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
 
@@ -31,7 +33,8 @@ import au.com.langdale.xmi.UML;
  * Tests for ProfileStereotypes, which determines which stereotypes a user can
  * set on an element of a profile (issue #458). The profile editor and the
  * reorganizers both use it, so each kind of element the editor can select is
- * checked against every stereotype CIMTool knows.
+ * checked against every stereotype CIMTool knows. The rules under test are
+ * tabulated in the Javadoc of ProfileStereotypes.
  * 
  * The attributes and associations are those of the ProfileP1 profiles that
  * CIMTool 1.9.7, 2.3.1 and 2.4.0 saved, merged with the CGMES CIM17 schema
@@ -53,6 +56,25 @@ public class ProfileStereotypesTest {
 	/** The stereotypes of the schema's UML that the import acts on, which a profile never takes. */
 	private static final com.hp.hpl.jena.graph.FrontsNode[] SCHEMA_ONLY = { UML.base, UML.union, UML.extendedBy,
 			UML.extension };
+
+	/**
+	 * The second table in the Javadoc of ProfileStereotypes, row by row: for each
+	 * user stereotype, whether it can be set on the root of the profile, a
+	 * top-level class, enumeration and compound, an anonymous class beneath an
+	 * association, the local anonymous enumeration beneath an attribute, an
+	 * association, an attribute whose type is a primitive or an enumeration, and
+	 * an attribute whose type is a compound.
+	 */
+	private static final String[][] TABLE = {
+			{ "concrete",          ".Y......." },
+			{ "description",       ".Y......." },
+			{ "xsdattributegroup", ".Y......." },
+			{ "codelist",          "..Y..Y..." },
+			{ "byreference",       "......Y.." },
+			{ "preserve",          "......Y.." },
+			{ "xsdattribute",      ".......Y." },
+			{ "xsdelement",        ".......Y." },
+			{ "hideondiagrams",    "YYYYYYYYY" } };
 
 	private final OntModel model = ModelFactory.createMem();
 
@@ -203,6 +225,48 @@ public class ProfileStereotypesTest {
 				element.addProperty(UML.hasStereotype, stereotype);
 				assertFalse(ProfileStereotypes.isEditable(element, uri, NO_EXTENSIONS), uri + " already set on " + element);
 			}
+	}
+
+	@Test
+	public void theTablesInTheJavadocOfProfileStereotypesHold() throws Exception {
+		// each element of the second table is one of ProfileP1 as 2.4.0 saved it, or
+		// an anonymous class as the profile editor creates it (issue #462)
+		OntModel profile = profileP1("2.4.0");
+		String ns = "http://www.ucaiug.org/ProfileP1#";
+		OntResource anonymous = model.createClass();
+		anonymous.addSuperClass(model.createClass(NS + "Target"));
+		OntResource local = stereotyped(model.createClass(), UML.enumeration);
+		local.addSuperClass(model.createClass(NS + "Kind"));
+		OntResource[][] columns = { { profile.createResource("http://www.ucaiug.org/ProfileP1") },
+				{ profile.createResource(ns + "EndDevice") }, { profile.createResource(ns + "AssetKind") },
+				{ profile.createResource(ns + "ElectronicAddress") }, { anonymous }, { local },
+				{ TestProjects.range(profile, "EndDevice", "EndDevice.EndDeviceInfo") },
+				{ TestProjects.range(profile, "EndDevice", "Asset.kind"),
+						TestProjects.range(profile, "ElectronicAddress", "ElectronicAddress.email1") },
+				{ TestProjects.range(profile, "EndDevice", "Asset.electronicAddress") } };
+
+		Set<String> users = new TreeSet<String>();
+		for (String[] row : TABLE) {
+			users.add(row[0]);
+			for (int column = 0; column < columns.length; column++)
+				for (OntResource element : columns[column])
+					assertEquals(row[1].charAt(column) == 'Y',
+							ProfileStereotypes.isEditable(element, UML.stereotypes.get(row[0]).getURI(), NO_EXTENSIONS),
+							row[0] + " in column " + (column + 1) + " of the table");
+		}
+
+		// the first table: no other stereotype is settable anywhere, so one cannot
+		// become settable without a row in the second table
+		List<String> others = new ArrayList<String>();
+		for (String name : UML.stereotypes.keySet())
+			if (!users.contains(name))
+				others.add(UML.stereotypes.get(name).getURI());
+		others.addAll(Arrays.asList(UML.shadowextension.getURI(), UML.mixin.getURI(), UML.legacyCIMExtension.getURI(),
+				UML.NS + "european"));
+		for (String uri : others)
+			for (OntResource[] column : columns)
+				for (OntResource element : column)
+					assertFalse(ProfileStereotypes.isEditable(element, uri, NO_EXTENSIONS), uri + " on " + element);
 	}
 
 	@Test

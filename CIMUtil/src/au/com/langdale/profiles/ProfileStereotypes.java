@@ -19,6 +19,56 @@ import au.com.langdale.xmi.UML;
  * set them on, and determines whether a given stereotype is editable for a
  * given profile element.
  * 
+ * <h2>Stereotypes by category</h2>
+ * <pre>
+ * Category                Stereotypes                                 A user can set it
+ * ----------------------  ------------------------------------------  ------------------------
+ * Schema                  Primitive, ConstrainedPrimitive, Datatype,  Never, nor clear it
+ *                         CIMDatatype, Enumeration, enum (a literal),
+ *                         Compound, Attribute, AggregateOf,
+ *                         OfAggregate, CompositeOf, OfComposite
+ * Acted on by the import  Base, Union, ExtendedBy, Extension          Never, nor clear it
+ * Extension markers       ShadowExtension, MixIn, CIMExtension        Never (not recognized
+ *                                                                     as user stereotypes)
+ * User                    Concrete, Description, XSDattributeGroup,   Where the table below
+ *                         CodeList, ByReference, Preserve,            shows it
+ *                         XSDattribute, XSDelement, HideOnDiagrams
+ * Extensions file         Those defined in the project's              On every element
+ *                         stereotype extensions file
+ * Unknown                 Any other, such as a namespace stereotype   Never
+ *                         of the schema like European
+ * </pre>
+ * 
+ * <h2>Where a user can set each user stereotype</h2>
+ * <pre>
+ *                     Root  Class  Enum.  Comp.  Anon.  Local  Assoc.  Attr.  Comp.
+ *                                                class  enum.                 attr.
+ * Concrete             .     Y      .      .      .      .      .       .      .
+ * Description          .     Y      .      .      .      .      .       .      .
+ * XSDattributeGroup    .     Y      .      .      .      .      .       .      .
+ * CodeList             .     .      Y      .      .      Y      .       .      .
+ * ByReference          .     .      .      .      .      .      Y       .      .
+ * Preserve             .     .      .      .      .      .      Y       .      .
+ * XSDattribute         .     .      .      .      .      .      .       Y      .
+ * XSDelement           .     .      .      .      .      .      .       Y      .
+ * HideOnDiagrams       Y     Y      Y      Y      Y      Y      Y       Y      Y
+ *
+ * Y   settable.
+ * .   not settable; where already set, as an earlier release may have left it,
+ *     it can be cleared.
+ *
+ * Root    the root of the profile
+ * Class   a top-level class          Enum.  a top-level enumeration
+ * Comp.   a top-level compound       Anon.  an anonymous class beneath an association
+ * Local   the local anonymous enumeration beneath an attribute
+ * Assoc.  an association, whatever the form of its range
+ * Attr.   an attribute whose type is a primitive or an enumeration
+ * Comp. attr.  an attribute whose type is a compound
+ *
+ * Whether a property is an attribute or an association is taken from the
+ * schema; see below.
+ * </pre>
+ * 
  * Stereotypes that come from the schema, such as enumeration or attribute, are
  * never editable. The others are editable only on the kind of element they
  * apply to: a top-level class, an enumeration, an attribute, an association or
