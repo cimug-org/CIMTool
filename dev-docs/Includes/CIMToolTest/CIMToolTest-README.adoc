@@ -244,7 +244,7 @@ These tests run without a display and exercise the core CIMTool logic:
 | Creating and updating the `:profilesdir:` definition in the Profiles folder `.asciidoctorconfig.adoc` file
 
 | `UpgradeRegenerationTests`
-| The per-project version stamp, the rule that decides when a project needs regeneration, stamping by the builder, and regeneration of profile artifacts
+| The per-project version stamp, the rule that decides when a project needs regeneration, stamping by the builder, and regeneration of profile artifacts, including a project with an artifact that cannot be generated (https://github.com/cimug-org/CIMTool/issues/310[Issue #310], https://github.com/cimug-org/CIMTool/issues/452[Issue #452])
 
 | `UpgradeRegenerationVersionTests`
 | The version comparison that decides whether regeneration is needed; needs no workspace

@@ -243,7 +243,7 @@ desktop builders and in `cimtool-cli` alike.
 The `builder/` package implements CIMTool's incremental build system, which
 integrates with the Eclipse workspace build mechanism:
 
-- **`CIMBuilder`**: the Eclipse `IncrementalProjectBuilder` implementation. Registered via `org.eclipse.core.resources.builders` in `plugin.xml`. Determines which resources have changed and dispatches to the appropriate buildlets.
+- **`CIMBuilder`**: the Eclipse `IncrementalProjectBuilder` implementation. Registered via `org.eclipse.core.resources.builders` in `plugin.xml`. Determines which resources have changed and dispatches to the appropriate buildlets. An output that cannot be generated does not stop the others: every output is attempted, and the build then fails with one error that names each output that could not be generated.
 - **`Buildlet`**: abstract base class for all build steps. Each buildlet is responsible for one output artefact type.
 - **`ProfileBuildlets`**: orchestrates the full set of buildlets for a profile build, including consistency checks, all registered transform builders, and report generation.
 - **`ConsistencyChecks`**: validates the profile against the background model before building.
@@ -251,7 +251,7 @@ integrates with the Eclipse workspace build mechanism:
 - **`ValidationBaseBuildlet`**: shared base class for the validation buildlets.
 - **`SchemaBuildlet`**: handles schema-related build steps.
 - **`PlantUMLRealTimePreviewBuildlet`**: generates a hidden dot-prefixed `.puml` file in the `Profiles/` folder on every `.owl` profile save, triggering the Real-Time Preview pipeline. See the PlantUML Real-Time Preview section below.
-- **`UpgradeRegeneration`**: records which CIMTool version last regenerated each project's artifacts and regenerates them once after an upgrade. See Regeneration After an Upgrade below.
+- **`UpgradeRegeneration`**: records the CIMTool version whose builders were last run over each project and regenerates the project's profile artifacts once after an upgrade. See Regeneration After an Upgrade below.
 - **`UpgradeRegenerationStartup`**: the startup class and resource change listener that queue projects for `UpgradeRegeneration`.
 
 The build is triggered automatically by Eclipse whenever a relevant workspace
@@ -312,8 +312,8 @@ opened by a newer release.
 
 **The stamp.** Each project carries an Eclipse persistent property,
 `au.com.langdale.cimtoole:lastFullBuildVersion`, holding the CIMTool version
-(major.minor.micro, for example `2.3.1`) that last regenerated all of its
-artifacts. Persistent properties live in the workspace's `.metadata`, not in the
+(major.minor.micro, for example `2.3.1`) whose builders were last run over the
+whole project. Persistent properties live in the workspace's `.metadata`, not in the
 project folder, so the stamp never appears in Git and never travels with the
 project. It is intentionally not stored in `.cimtool-settings`, which is the
 project's portable configuration shared through Git and read by `cimtool-cli`: a
@@ -333,9 +333,10 @@ written with fewer components is completed with zeros, so 2.4 equals 2.4.0.
 
 - `CIMBuilder` writes it after a build that traversed the whole project (a full
   build, a first build with no prior build state, or a rebuild triggered by a
-  schema change) and completed without an exception. Incremental builds leave it
-  unchanged.
-- Regeneration writes it after regenerating a project.
+  schema change), whether or not every artifact could be generated. Incremental
+  builds and cancelled builds leave it unchanged.
+- Regeneration writes it once every profile artifact of the project has been
+  attempted.
 - `Task.createProject` writes it when a project is created, since a project
   created by the running release has no artifacts from an earlier one.
 
@@ -350,6 +351,15 @@ returned by `CIMBuilder`, run through the same worker as a build. Each output is
 built when its builder is enabled on the profile and removed otherwise, exactly as
 a full build does. The schema and instance validation are not rebuilt.
 
+**When an artifact cannot be generated.** The stamp records that the builders
+were run, not that every artifact was produced. An artifact can fail for a reason
+that belongs to the project, for example a profile whose Profile Real-Time
+Preview style names an imported builder that this installation does not have.
+The remaining artifacts are still generated, the project is stamped, and the
+failure is reported once, naming each artifact and its cause. Withholding the
+stamp would regenerate the whole project at every start without ever producing
+the missing artifact. Once the cause is removed, an ordinary build generates it.
+
 **Triggers.** All three queue projects through `UpgradeRegeneration.schedule`:
 
 | Trigger | Covers |
@@ -363,7 +373,8 @@ artifacts after upgrade to X.Y.Z"). The job first waits for any automatic build 
 progress, since the first build of a newly imported project already stamps it, and
 then re-checks each project's stamp under the workspace build rule, skipping those
 already current. It runs whether or not **Build Automatically** is enabled, and
-writes one INFO entry per regenerated project to the Error Log.
+writes one entry per project to the Error Log: an INFO entry when the project was
+regenerated, or an error entry naming the artifacts that could not be generated.
 
 > **Note:** Because the running version comes from CIMUtil's `Bundle-Version`, a
 > release that does not bump it never triggers regeneration in upgraded workspaces.

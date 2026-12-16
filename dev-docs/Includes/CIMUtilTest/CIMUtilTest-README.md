@@ -58,6 +58,7 @@ CIMUtilTest/
 │       │   ├── ProfileClassPropertyInfoTest.java
 │       │   ├── ProfileClassUnresolvedBaseTest.java
 │       │   ├── ProfileSerializerFactoryTest.java
+│       │   ├── ProfileSerializerStandardStylesheetTest.java
 │       │   ├── ProfilesAsciiDoctorConfigTemplateTest.java
 │       │   ├── SchemaMergerTest.java
 │       │   └── cl/                          ← Builder and command-line tests
@@ -163,6 +164,7 @@ The sample projects also read the CGMES CIM17 schema from
 | `ProfileClassPropertyInfoTest` | `ProfileClass.getPropertyInfo` reports no range, rather than failing, for a property the profile class does not restrict, such as the inverse of an association whose inverse end is not profiled ([Issue #342](https://github.com/cimug-org/CIMTool/issues/342)) |
 | `ProfileClassUnresolvedBaseTest` | `ProfileClass.getUnresolvedBase` reports the schema class a profile class names when the schema does not declare it, while `ProfileClass.getBaseClass` still returns `owl:Thing` ([Issue #387](https://github.com/cimug-org/CIMTool/issues/387)). |
 | `ProfileSerializerFactoryTest` | `ProfileSerializer` uses Saxon whatever the context class loader of the thread that creates it ([Issue #314](https://github.com/cimug-org/CIMTool/issues/314)). |
+| `ProfileSerializerStandardStylesheetTest` | `ProfileSerializer` names the builder when the standard set has no stylesheet for it, and still finds a stylesheet that exists ([Issue #452](https://github.com/cimug-org/CIMTool/issues/452)). |
 | `ProfilesAsciiDoctorConfigTemplateTest` | The template CIMTool copies to a project's `Profiles/.asciidoctorconfig.adoc` ([Issue #291](https://github.com/cimug-org/CIMTool/issues/291)). |
 | `SchemaMergerTest` | `SchemaMerger` chooses the base CIM schema (the Enterprise Architect project file, the file flagged as the base, the only file, or the one file with the Schema Namespace), reports each case in which there is none, including two Enterprise Architect project files, warns of a flag that an Enterprise Architect project file overrides, chooses the base from names and settings alone with `selectBase()`, has the base import every other schema file's ontology, hides the schema files' own `owl:imports`, and writes nothing to the files' models ([Issue #391](https://github.com/cimug-org/CIMTool/issues/391)). |
 | `ReleaseVersionConsistencyTest` | The version declarations that must change together at each release agree ([Issue #310](https://github.com/cimug-org/CIMTool/issues/310)). |

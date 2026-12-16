@@ -67,6 +67,7 @@ CIMUtilTest/
 │       │   ├── ProfileClassPropertyInfoTest.java
 │       │   ├── ProfileClassUnresolvedBaseTest.java
 │       │   ├── ProfileSerializerFactoryTest.java
+│       │   ├── ProfileSerializerStandardStylesheetTest.java
 │       │   ├── ProfilesAsciiDoctorConfigTemplateTest.java
 │       │   ├── SchemaMergerTest.java
 │       │   └── cl/                          ← Builder and command-line tests
@@ -219,6 +220,9 @@ The sample projects also read the CGMES CIM17 schema from
 
 | `ProfileSerializerFactoryTest`
 | `ProfileSerializer` uses Saxon whatever the context class loader of the thread that creates it (https://github.com/cimug-org/CIMTool/issues/314[Issue #314]).
+
+| `ProfileSerializerStandardStylesheetTest`
+| `ProfileSerializer` names the builder when the standard set has no stylesheet for it, and still finds a stylesheet that exists (https://github.com/cimug-org/CIMTool/issues/452[Issue #452]).
 
 | `ProfilesAsciiDoctorConfigTemplateTest`
 | The template CIMTool copies to a project's `Profiles/.asciidoctorconfig.adoc` (https://github.com/cimug-org/CIMTool/issues/291[Issue #291]).

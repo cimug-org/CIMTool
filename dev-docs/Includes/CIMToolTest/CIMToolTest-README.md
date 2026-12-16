@@ -188,7 +188,7 @@ These tests run without a display and exercise the core CIMTool logic:
 | `GlobalPreferencesRefreshTests` | The export that `GlobalPreferencesSynchronizer` runs for every open project when CIMTool starts: it refreshes an existing `.cimtool-global-preferences` file, creates a missing one, and leaves a file that already matches the workspace preferences untouched ([Issue #339](https://github.com/cimug-org/CIMTool/issues/339)) |
 | `NamespaceValidatorTest` | `Validators.NAMESPACE` in RCPUtil, which checks every namespace entered in the CIMTool user interface, accepts `http:` and `https:` hash and slash namespaces and agrees with `NamespaceUtils` in Kena; needs no workspace ([Issue #377](https://github.com/cimug-org/CIMTool/issues/377)) |
 | `ProfilesAsciiDoctorConfigTests` | Creating and updating the `:profilesdir:` definition in the Profiles folder `.asciidoctorconfig.adoc` file |
-| `UpgradeRegenerationTests` | The per-project version stamp, the rule that decides when a project needs regeneration, stamping by the builder, and regeneration of profile artifacts |
+| `UpgradeRegenerationTests` | The per-project version stamp, the rule that decides when a project needs regeneration, stamping by the builder, and regeneration of profile artifacts, including a project with an artifact that cannot be generated ([Issue #310](https://github.com/cimug-org/CIMTool/issues/310), [Issue #452](https://github.com/cimug-org/CIMTool/issues/452)) |
 | `UpgradeRegenerationVersionTests` | The version comparison that decides whether regeneration is needed; needs no workspace |
 
 ### UI Tests
