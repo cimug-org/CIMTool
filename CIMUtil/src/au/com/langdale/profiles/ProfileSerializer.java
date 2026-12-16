@@ -12,10 +12,12 @@ import au.com.langdale.profiles.ProfileClass.PropertyInfo;
 import au.com.langdale.profiles.ProfileModel.CatalogNode;
 import au.com.langdale.profiles.ProfileModel.EnvelopeNode;
 import au.com.langdale.profiles.ProfileModel.EnvelopeNode.MessageNode;
+import au.com.langdale.profiles.ProfileModel.NaturalNode;
 import au.com.langdale.profiles.ProfileModel.NaturalNode.ElementNode;
 import au.com.langdale.profiles.ProfileModel.NaturalNode.ElementNode.SubTypeNode;
 import au.com.langdale.profiles.ProfileModel.NaturalNode.EnumValueNode;
 import au.com.langdale.profiles.ProfileModel.NaturalNode.SuperTypeNode;
+import au.com.langdale.profiles.ProfileModel.ProfileNode;
 import au.com.langdale.profiles.ProfileModel.TypeNode;
 import au.com.langdale.sax.AbstractReader;
 import au.com.langdale.saxon.functions.NewUUIDFunction;
@@ -84,8 +86,8 @@ public class ProfileSerializer extends AbstractReader {
 	 * {@link TransformerFactory#newInstance()}, which locates an implementation
 	 * through the thread's context class loader. Under OSGi a thread can carry a
 	 * context class loader that cannot see the Saxon library bundled in CIMUtil,
-	 * and the JDK's own implementation would then be returned. Saxon is required
-	 * in every case, since its extension functions are registered on it.
+	 * and the JDK's own implementation would then be returned. Saxon is required in
+	 * every case, since its extension functions are registered on it.
 	 */
 	TransformerFactory factory = new net.sf.saxon.TransformerFactoryImpl();
 	private List<Templates> templates = new ArrayList();
@@ -242,7 +244,7 @@ public class ProfileSerializer extends AbstractReader {
 			templates.clear();
 			setStyleSheet(getClass().getResourceAsStream("indent-xml.xsl"), null);
 		} else {
-			setStyleSheet(getClass().getResourceAsStream(name + ".xsl"), null);
+			setStyleSheet(standardStyleSheet(name), null);
 		}
 	}
 
@@ -251,7 +253,21 @@ public class ProfileSerializer extends AbstractReader {
 	 */
 	public void addStyleSheet(String name) throws TransformerConfigurationException {
 		if (name != null)
-			addStyleSheet(getClass().getResourceAsStream(name + ".xsl"), "");
+			addStyleSheet(standardStyleSheet(name), "");
+	}
+
+	/**
+	 * Opens a stylesheet from the standard set.
+	 *
+	 * @throws TransformerConfigurationException naming the builder, if the
+	 *                                           standard set has no stylesheet of
+	 *                                           that name
+	 */
+	private InputStream standardStyleSheet(String name) throws TransformerConfigurationException {
+		InputStream stylesheet = getClass().getResourceAsStream(name + ".xsl");
+		if (stylesheet == null)
+			throw new TransformerConfigurationException("No stylesheet found for builder '" + name + "'");
+		return stylesheet;
 	}
 
 	/**
@@ -639,10 +655,59 @@ public class ProfileSerializer extends AbstractReader {
 		elem.close();
 	}
 
+	/**
+	 * Sets the {@code baseClass} attribute of an element that references a profile
+	 * class, together with the {@code unresolved} attribute that accompanies every
+	 * {@code baseClass} (issue #387). When the schema does not declare the class
+	 * the profile names, {@code baseClass} is that class rather than the
+	 * {@code owl:Thing} sentinel, and {@code unresolved} is {@code true}.
+	 */
+	private void setBaseClass(Element elem, ProfileNode node) throws SAXException {
+		OntResource unresolved = node.getProfile() != null ? node.getProfile().getUnresolvedBase() : null;
+		elem.set("baseClass", (unresolved != null ? unresolved : node.getBaseClass()).getURI());
+		elem.set("unresolved", Boolean.toString(unresolved != null));
+	}
+
+	/**
+	 * Sets the {@code baseClass} attribute from a class taken directly from the
+	 * schema, such as the range of a schema property, which is always resolved
+	 * (issue #387).
+	 */
+	private void setSchemaBaseClass(Element elem, OntResource schemaClass) throws SAXException {
+		elem.set("baseClass", schemaClass.getURI());
+		elem.set("unresolved", Boolean.FALSE.toString());
+	}
+
+	/**
+	 * Sets the {@code baseClass} attribute from a class URI that the serializer
+	 * builds itself rather than takes from the profile or the schema, such as the
+	 * {@code UnitSymbol} and {@code UnitMultiplier} classes referenced by the
+	 * {@code unit} and {@code multiplier} elements of a flattened CIMDatatype
+	 * (issue #387). Nothing guarantees that the schema declares such a class, so
+	 * {@code unresolved} is {@code true} unless it does.
+	 */
+	private void setDeclaredBaseClass(Element elem, String classURI) throws SAXException {
+		OntResource schemaClass = model.getOntModel() != null ? model.getOntModel().createResource(classURI) : null;
+		elem.set("baseClass", classURI);
+		elem.set("unresolved", Boolean.toString(schemaClass == null || !schemaClass.isClass()));
+	}
+
 	private void emit(SuperTypeNode node) throws SAXException {
+		/** 
+		 * A supertype whose own superclass chain leads back to the class being
+		 * written closes a cycle. It is left out so that no builder receives a
+		 * cyclic hierarchy. ProfileValidator reports the cycle (issue #387).
+		 */ 
+		Node parent = node.getParent();
+		if (parent instanceof NaturalNode) {
+			OntResource subClass = ((NaturalNode) parent).getSubject();
+			if (subClass != null && ProfileClass.superClassesLeadTo(node.getSubject(), subClass,
+					node.getProfile().getNamespace()))
+				return;
+		}
 		Element elem = new Element("SuperType");
 		elem.set("name", node.getName());
-		elem.set("baseClass", node.getBaseClass().getURI());
+		setBaseClass(elem, node);
 		boolean isShadowExtension = ShadowClassUtils.isShadowClass(ontologyURI + "#", node.getBaseClass());
 		elem.set("baseClassIsShadowExtension", Boolean.toString(isShadowExtension));
 		elem.close();
@@ -691,7 +756,7 @@ public class ProfileSerializer extends AbstractReader {
 			}
 		}
 
-		elem.set("baseClass", node.getBaseClass().getURI());
+		setBaseClass(elem, node);
 		if (!anon) {
 			elem.set("type", node.getName());
 		}
@@ -743,7 +808,7 @@ public class ProfileSerializer extends AbstractReader {
 				elem.set("name", node.getName());
 				if (range != null && range.isURIResource()) {
 					elem.set("type", range.getLocalName());
-					elem.set("baseClass", range.getURI());
+					setSchemaBaseClass(elem, range);
 				}
 				emit(node, elem);
 
@@ -805,7 +870,7 @@ public class ProfileSerializer extends AbstractReader {
 			elem.set("type", inverse.getRange().getLocalName());
 			if (inverse.hasProperty(UML.id))
 				elem.set("ea_guid", EAGuidUtils.fixEAGuid(inverse.getString(UML.id)));
-			elem.set("baseClass", inverse.getRange().getURI());
+			setSchemaBaseClass(elem, inverse.getRange());
 			if (inverse.getURI() != null)
 				elem.set("baseProperty", inverse.getURI());
 			if (inverse.getDomain() != null)
@@ -1113,7 +1178,7 @@ public class ProfileSerializer extends AbstractReader {
 		elem.set("name", node.getName());
 		if (node.getBaseClass().hasProperty(UML.id))
 			elem.set("ea_guid", EAGuidUtils.fixEAGuid(node.getBaseClass().getString(UML.id)));
-		elem.set("baseClass", node.getBaseClass().getURI());
+		setBaseClass(elem, node);
 		elem.set("package", node.getPackageName());
 		if (node.getPackage() != null) {
 			elem.set("packageURI", node.getPackage().getURI());
@@ -1136,7 +1201,7 @@ public class ProfileSerializer extends AbstractReader {
 		elem.set("name", node.getName());
 		if (node.getBaseClass().hasProperty(UML.id))
 			elem.set("ea_guid", EAGuidUtils.fixEAGuid(node.getBaseClass().getString(UML.id)));
-		elem.set("baseClass", node.getBaseClass().getURI());
+		setBaseClass(elem, node);
 
 		emitComment(node.getBaseClass().getComment(null));
 		emitNote(node);
@@ -1198,7 +1263,7 @@ public class ProfileSerializer extends AbstractReader {
 		unitElem.set("constant", unitConstant);
 		String unitEAGUID = type.hasProperty(UML.unitEAGUID) ? type.getString(UML.unitEAGUID) : "";
 		unitElem.set("ea_guid", unitEAGUID);
-		unitElem.set("baseClass", getOntologyURI() + "#UnitSymbol");
+		setDeclaredBaseClass(unitElem, getOntologyURI() + "#UnitSymbol");
 		unitElem.set("baseProperty", type.getURI() + ".unit");
 		unitElem.set("basePropertyClass", type.getURI());
 		unitElem.set("minOccurs", "0");
@@ -1223,7 +1288,7 @@ public class ProfileSerializer extends AbstractReader {
 		multiplierElem.set("constant", multiplierConstant);
 		String multiplierEAGUID = type.hasProperty(UML.multiplierEAGUID) ? type.getString(UML.multiplierEAGUID) : "";
 		multiplierElem.set("ea_guid", multiplierEAGUID);
-		multiplierElem.set("baseClass", getOntologyURI() + "#UnitMultiplier");
+		setDeclaredBaseClass(multiplierElem, getOntologyURI() + "#UnitMultiplier");
 		multiplierElem.set("baseProperty", type.getURI() + ".multiplier");
 		multiplierElem.set("basePropertyClass", type.getURI());
 		multiplierElem.set("minOccurs", "0");

@@ -1,7 +1,7 @@
 # CIMToolTest
 
 An Eclipse plugin fragment that provides the JUnit test suite for the CIMTool
-application. It tests the core build system, validation engine, Kena RDF layer,
+application. It tests the core build system, validation engine,
 profile transforms, topology processing, upgrade regeneration, and UI wizards.
 
 > **Note:** The unit tests in this project are currently in the process of being
@@ -22,12 +22,16 @@ test, giving them access to package-private and internal APIs.
 
 The test suite is divided into two main categories:
 
-- **Headless tests**: run without a UI, exercising the core model, validation, schema processing, Kena RDF layer, profile transforms, and incremental build and upgrade regeneration logic
+- **Headless tests**: run without a UI, exercising the core model, validation, schema processing, profile transforms, and incremental build and upgrade regeneration logic
 - **UI tests**: exercise the Eclipse wizard and workbench UI components using the Eclipse workbench testing infrastructure
 
 The tests read their input data from ZIP archives in `CIMToolTestFiles/`,
-which `ProjectTest` extracts at the start of each test, and from the
-`ABB40BusIOP10_rev7/` split model folder at the project root.
+which `ProjectTest` extracts at the start of each test, and from the small files
+in `CIMToolTestFiles/BaseSchema/`.
+
+The tests of Kena's own code, including the split model reader and the
+rule-based extractor, are in KenaTest, which runs as plain JUnit 5 tests
+without the Eclipse platform.
 
 
 
@@ -38,8 +42,6 @@ CIMToolTest/
 ├── META-INF/
 │   └── MANIFEST.MF                          ← Fragment manifest: declares Fragment-Host
 ├── build.properties                         ← Source and bin.includes configuration
-├── ABB40BusIOP10_rev7/                      ← Split model (128 Part*.ttl files) read by
-│                                               SplitReaderTest and ExtractorTest
 ├── builders/
 │   ├── builders.json                        ← Registers the junit-test builder (type TRANSFORM,
 │   │                                           extension junit-ext)
@@ -48,6 +50,11 @@ CIMToolTest/
 │   └── junit-test2.xsl                      ← Identical copy of junit-test.xsl, used as a second
 │                                               custom builder
 ├── CIMToolTestFiles/                        ← Test data ZIPs loaded at runtime by the test framework
+│   ├── BaseSchema/                          ← Two small XMI schemas and a profile, read by
+│   │   │                                       BaseSchemaTests
+│   │   ├── Base.xmi                         ← Base CIM schema (http://iec.ch/TC57/CIM100#)
+│   │   ├── European.xmi                     ← Extension schema (http://iec.ch/TC57/CIM100-European#)
+│   │   └── MultiSchemaProfile.owl           ← Profile with one class from each schema
 │   ├── CIMToolTestFiles.zip                 ← Primary test fixture archive: extracted on setUp()
 │   │                                           by ProjectTest.setUpTestData() via the OSGi
 │   │                                           classloader; contains the SmallCases/ validation
@@ -111,20 +118,20 @@ CIMToolTest/
         │   │                                   builds the project and checks the diagnostics file
         │   ├── WorkbenchTest.java           ← Base class for UI tests: opens and drives wizard
         │   │                                   dialogs
-        │   ├── SplitModelTest.java          ← Base class holding the split model location and
-        │   │                                   namespaces
         │   ├── headless/                    ← Headless test classes (no UI required)
-        │   │   ├── KenaTests.java           ← Tests for the Kena RDF/OWL layer
         │   │   ├── SchemaTests.java         ← Validation tests using CPSM profile (no topology)
         │   │   ├── TopologyTests.java       ← Validation tests using CPSM profile (with topology)
         │   │   ├── IncrementalTests.java    ← Tests for incremental model change handling
-        │   │   ├── SplitReaderTest.java     ← Tests for the split model reader
-        │   │   ├── ExtractorTest.java       ← Tests for the rule-based Extractor
         │   │   ├── ProfileBuildletConfigUtilsTest.java ← Tests for the custom builder registry
         │   │   ├── ProfileTasks.java        ← Tests for creating and importing profiles
         │   │   ├── TransformTasks.java      ← Tests for XSD, AsciiDoc, simple OWL and legacy RDFS generation
         │   │   ├── CreateProject.java       ← Tests for creating a CIMTool project
         │   │   ├── FullModelProfileModelTest.java ← Tests for the full schema profile pipeline
+        │   │   ├── BaseSchemaTests.java     ← Tests for the base CIM schema of a project with
+        │   │   │                               several schema files
+        │   │   ├── GlobalPreferencesRefreshTests.java ← Tests for refreshing .cimtool-global-preferences
+        │   │   │                                   at startup
+        │   │   ├── NamespaceValidatorTest.java ← Tests for the namespace validator in the user interface
         │   │   ├── ProfilesAsciiDoctorConfigTests.java ← Tests for the Profiles folder
         │   │   │                                   .asciidoctorconfig.adoc file
         │   │   ├── UpgradeRegenerationTests.java ← Tests for regeneration after an upgrade
@@ -137,6 +144,10 @@ CIMToolTest/
         │       ├── SchemaWizards.java       ← Tests for the Import Schema wizard
         │       ├── RuleWizards.java         ← Tests for the rules wizards
         │       └── CustomBuildersWizards.java ← Opens the Import Transform Builder wizard
+        └── wizards/
+            └── BaseSchemaChoiceTest.java    ← Tests for the import wizard's base CIM schema
+                                                checkbox; in the wizard's package because the
+                                                class is private to it
 ```
 
 
@@ -149,8 +160,8 @@ dependencies on:
 
 | Bundle | Role in tests |
 | --- | --- |
-| `org.junit` (4.x) | Provides the JUnit 3 API the tests are written in: every test class extends `junit.framework.TestCase` (through `TestUtility`, apart from `UpgradeRegenerationVersionTests`, which extends it directly) and names its test methods `test*` |
-| `au.com.langdale.kena` | Used directly in `KenaTests` to test the RDF/OWL graph API independently |
+| `org.junit` (4.x) | Provides the JUnit 3 API the tests are written in: every test class extends `junit.framework.TestCase` (through `TestUtility`, apart from `NamespaceValidatorTest` and `UpgradeRegenerationVersionTests`, which extend it directly) and names its test methods `test*` |
+| `au.com.langdale.kena` | Kena's model, inference and split model APIs, used directly by the base classes `TestUtility`, `ProjectTest` and `ValidationTest` and by several tests, such as `FullModelProfileModelTest` and `NamespaceValidatorTest` |
 | `au.com.langdale.rcputil` | Eclipse UI utilities: `WorkbenchTest` and the UI tests fill in wizard pages through its `Assembly` and `FurnishedWizardPage` classes |
 | `org.eclipse.core.resources` | Workspace and project resource APIs used to set up test projects and assert the presence or absence of problem markers |
 | `org.eclipse.core.runtime` | OSGi runtime utilities: `IProgressMonitor`, `CoreException`, `IPath` |
@@ -166,21 +177,22 @@ These tests run without a display and exercise the core CIMTool logic:
 
 | Test Class | What it tests |
 | --- | --- |
-| `KenaTests` | Kena RDF/OWL model creation, reading and writing RDF/XML, resource lookup, and inference |
 | `SchemaTests` | CIM/XML validation against the CPSM profile without topology constraints: exercises cardinality, type, range, and domain checks across the validation fixture cases |
 | `TopologyTests` | CIM/XML validation against the CPSM profile with topology constraints: exercises terminal connectivity, isolated node, and loop detection cases |
 | `IncrementalTests` | Incremental model validation: add, remove, duplicate property, missing property, failed precondition, undefined property and undefined class cases applied to `topology_case.xml` |
-| `SplitReaderTest` | Reading the `ABB40BusIOP10_rev7` split model: the number of parts and triple lookups |
-| `ExtractorTest` | `au.com.langdale.inference.Extractor` rules (queries, axioms, same-as and any) run over the `ABB40BusIOP10_rev7` split model |
 | `ProfileBuildletConfigUtilsTest` | Listing, adding and removing custom builders through `ProfileBuildletConfigUtils` |
 | `ProfileTasks` | Creating a new profile and importing `cpsm2007.owl` |
-| `TransformTasks` | XSD generation, XSD generation with custom rules, AsciiDoc generation (which also creates the Profiles folder `.asciidoctorconfig.adoc`), and the simple OWL and legacy RDFS output (its `xml:base`, XML declaration and project copyright, and the prefixes of a namespace prefixes file), using the `MeterReadings.owl` profile from `Part9/` on the CIM100 `.qea` schema |
+| `TransformTasks` | XSD generation, XSD generation with custom rules, AsciiDoc generation (which also creates the Profiles folder `.asciidoctorconfig.adoc`), and the simple OWL and legacy RDFS output (its `xml:base`, XML declaration and project copyright, and the prefixes of a namespace prefixes file), using the `MeterReadings.owl` profile from `Part9/` on the CIM100 `.qea` schema ([Issue #423](https://github.com/cimug-org/CIMTool/issues/423), [Issue #424](https://github.com/cimug-org/CIMTool/issues/424)) |
 | `CreateProject` | Creating a CIMTool project |
+| `BaseSchemaTests` | Choosing the base CIM schema of a project with two XMI schema files: the Schema Namespace preference or the base CIM schema flag chooses the base, and `Info.getSchemaNamespace(IProject)` returns its namespace; two flagged files are marked as errors, and the markers disappear when one flag is cleared; a profile is not built while there is no base, and is built once the problem is resolved; `Task.setBaseSchema()` moves the flag and clears stray flags, also in the same operation as an import, and `Task.removeSchema()` removes a schema file with its companion files and settings ([Issue #391](https://github.com/cimug-org/CIMTool/issues/391)) |
+| `BaseSchemaChoiceTest` | The import wizard's "base CIM schema" checkbox (`BaseSchemaChoice`) for each row of the design, W1 to W9 (first file, new file, re-import of the base or of another file, with and without a base), two flagged files, a base chosen by the Schema Namespace preference, the Enterprise Architect project file rules, the hint shown under the checkbox in each case, and the replacement of the project's Enterprise Architect project file by a differently named one. It is in the `au.com.langdale.cimtoole.wizards` package because the class is private to that package, and it needs no workspace ([Issue #391](https://github.com/cimug-org/CIMTool/issues/391)) |
 | `FullModelProfileModelTest` | Importing the CGMES CIM17 `.qea` schema and serializing the resulting full schema profile with `FullModelProfileModel` and `ProfileSerializer` |
-| `ProfilesAsciiDoctorConfigTests` | Creating and updating the `:profilesdir:` definition in the Profiles folder `.asciidoctorconfig.adoc` file |
-| `UpgradeRegenerationTests` | The per-project version stamp, the rule that decides when a project needs regeneration, stamping by the builder, and regeneration of profile artifacts |
-| `UpgradeRegenerationVersionTests` | The version comparison that decides whether regeneration is needed; needs no workspace |
-| `NamespacePrefixesTests` | The prefixes of a namespace prefixes file added to a profile model when the profile is created, loaded and saved, with a prefix the profile already binds kept; loads the prefixes directly, so needs no schema |
+| `GlobalPreferencesRefreshTests` | The export that `GlobalPreferencesSynchronizer` runs for every open project when CIMTool starts: it refreshes an existing `.cimtool-global-preferences` file, creates a missing one, and leaves a file that already matches the workspace preferences untouched ([Issue #339](https://github.com/cimug-org/CIMTool/issues/339)) |
+| `NamespaceValidatorTest` | `Validators.NAMESPACE` in RCPUtil, which checks every namespace entered in the CIMTool user interface, accepts `http:` and `https:` hash and slash namespaces and agrees with `NamespaceUtils` in Kena; needs no workspace ([Issue #377](https://github.com/cimug-org/CIMTool/issues/377)) |
+| `ProfilesAsciiDoctorConfigTests` | Creating and updating the `:profilesdir:` definition in the Profiles folder `.asciidoctorconfig.adoc` file ([Issue #291](https://github.com/cimug-org/CIMTool/issues/291)) |
+| `UpgradeRegenerationTests` | The per-project version stamp, the rule that decides when a project needs regeneration, stamping by the builder, and regeneration of profile artifacts, including a project with an artifact that cannot be generated ([Issue #310](https://github.com/cimug-org/CIMTool/issues/310), [Issue #452](https://github.com/cimug-org/CIMTool/issues/452)) |
+| `UpgradeRegenerationVersionTests` | The version comparison that decides whether regeneration is needed; needs no workspace ([Issue #310](https://github.com/cimug-org/CIMTool/issues/310)) |
+| `NamespacePrefixesTests` | The prefixes of a namespace prefixes file added to a profile model when the profile is created, loaded and saved, with a prefix the profile already binds kept; loads the prefixes directly, so needs no schema ([Issue #421](https://github.com/cimug-org/CIMTool/issues/421)) |
 
 ### UI Tests
 
@@ -222,6 +234,14 @@ Two OWL profile files drive the validation:
 - `cpsm2007.owl`: the CPSM profile including topology constraints, used by `TopologyTests` and `IncrementalTests`
 - `cpsm2007_no_topol.owl`: the CPSM profile without topology, used by `SchemaTests`
 
+Since CIMTool 1.3.3, validation treats a class as abstract unless it carries
+the `concrete` stereotype. The fixtures were written before that change, so
+both profiles mark their leaf classes concrete (`uml:hasStereotype
+uml:concrete`) in a block at the end of the file, as the profile editor's
+"Stereotype leaf classes as Concrete" operation does
+([Issue #395](https://github.com/cimug-org/CIMTool/issues/395)). Without the markings every class validates as
+abstract, and most validation cases fail.
+
 The `build.sh` script regenerates each `.xml` file from its `.ttl` file by
 running `Convert` through `run.sh`. `run.sh` builds its classpath from a
 hard-coded workspace path (`/home/projects/CIMTool`) and must be edited
@@ -231,9 +251,8 @@ before use.
 
 ## Test Data
 
-The `CIMToolTest` project holds its test data in three ZIP archives in the
-`CIMToolTestFiles/` folder and in the `ABB40BusIOP10_rev7/` folder at the
-project root.
+The `CIMToolTest` project holds its test data in three ZIP archives and the
+`BaseSchema/` folder in the `CIMToolTestFiles/` folder.
 
 ### CIMToolTestFiles.zip and CIMToolTestFiles-CGMES.zip
 
@@ -267,19 +286,6 @@ root. `CIMToolTestFiles.zip` contains:
 All tests that extend `ProjectTest` (the majority of the test suite) depend on
 both ZIPs being present and correctly bundled.
 
-### The ABB40BusIOP10_rev7 Split Model
-
-`SplitReaderTest` and `ExtractorTest` read the `ABB40BusIOP10_rev7/` folder of
-128 split `Part*.ttl` files, which is committed at the root of the
-`CIMToolTest` project. They open it through a path relative to the working
-directory of the test launch:
-
-```java
-reader = new SplitReader(SAMPLE_FILES + SPLIT_MODEL);  // SAMPLE_FILES = "./"
-```
-
-so the working directory must be the `CIMToolTest` project folder.
-
 ### IOP10Kit.zip
 
 `IOP10Kit.zip` holds an `IOP10Kit/` folder with four CIM/XML models from an
@@ -287,7 +293,17 @@ interoperability test (`ABB40BusIOP10_rev7.xml`,
 `areva60_cpsm4_20070913_rev6.xml`, `SNC-IEEE-RTS96-CPSM4-v4.xml` and
 `GE_wapa262_IOP10.xml`), the CIM 11 schema (`cim11v09combined.xmi` and
 `.mdl`) and the `CPSM2007-CIMTool-Profile.owl` profile. As of CIMTool 2.3.1, no
-test reads it.
+test reads it. The `ABB40BusIOP10_rev7` split model in KenaTest holds the
+first of these models in split model form.
+
+### BaseSchema
+
+`BaseSchema/` holds the files that `BaseSchemaTests` imports into its project:
+`Base.xmi`, a base CIM schema whose namespace is the Schema Namespace
+preference; `European.xmi`, an extension schema; and `MultiSchemaProfile.owl`,
+a profile with one class from each. They are copies of the multi-schema project
+in CIMUtilTest, and are read directly through the classloader rather than from
+a ZIP.
 
 
 

@@ -11,12 +11,14 @@ import au.com.langdale.kena.ResIterator;
 import au.com.langdale.kena.Resource;
 
 import java.util.ArrayList;
+import java.util.Iterator;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.hp.hpl.jena.graph.FrontsNode;
 import com.hp.hpl.jena.graph.Node;
+import com.hp.hpl.jena.graph.Triple;
 import com.hp.hpl.jena.vocabulary.OWL;
 import com.hp.hpl.jena.vocabulary.RDF;
 import com.hp.hpl.jena.vocabulary.RDFS;
@@ -59,12 +61,14 @@ public class LegacyCIMInterpreterImpl extends UMLInterpreter implements CIMInter
 		log.debug("Raw XMI model size: {}", getModel().size());
 
 		UML.loadOntology(getModel());
+		// read before pruneIncomplete(), which removes the global package
+		String rootBaseURI = findRootBaseURI(getModel());
 		pruneIncomplete();
 		labelRoles();
 
 		log.debug("Stage 1 XMI model size: {}", getModel().size());
 
-		LegacyTranslator translator = new LegacyTranslator(getModel(), baseURI, usePackageNames);
+		LegacyTranslator translator = new LegacyTranslator(getModel(), baseURI, usePackageNames, rootBaseURI);
 		translator.run();
 		setModel(translator.getModel());
 
@@ -82,8 +86,30 @@ public class LegacyCIMInterpreterImpl extends UMLInterpreter implements CIMInter
 		return new CIMInterpreterResult(getModel(), new ArrayList<>());
 	}
 
+	/**
+	 * Find the baseuri tagged on the XMI root. Sparx EA writes the package that was
+	 * exported as the root of the XMI file, and the parser records the root's
+	 * tagged values on the global package, keyed by the tag definitions it read.
+	 * 
+	 * @return the baseuri of the XMI root, or null if it has none.
+	 */
+	private static String findRootBaseURI(OntModel raw) {
+		Iterator<Triple> it = raw.getGraph().find(UML.global_package.asNode(), Node.ANY, Node.ANY);
+		while (it.hasNext()) {
+			Triple t = it.next();
+			if (!t.getObject().isLiteral())
+				continue;
+			Node predicate = t.getPredicate();
+			String tag = raw.createResource(predicate).getString(RDFS.label);
+			if (predicate.equals(UML.baseuri.asNode())
+					|| (tag != null && UML.baseuri.equals(LegacyTranslator.annotationResource(tag))))
+				return t.getObject().getLiteralLexicalForm().trim();
+		}
+		return null;
+	}
+
 	private void createOntologyHeader(String baseURI) {
-		model.createIndividual(Translator.stripHash(baseURI), OWL.Ontology);
+		model.createIndividual(Translator.schemaOntologyUri(baseURI), OWL.Ontology);
 		model.setNsPrefix("", baseURI);
 	}
 

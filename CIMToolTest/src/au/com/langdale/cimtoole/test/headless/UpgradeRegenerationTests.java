@@ -15,14 +15,17 @@ import org.eclipse.core.resources.IResourceDelta;
 import org.eclipse.core.resources.IWorkspaceDescription;
 import org.eclipse.core.resources.IncrementalProjectBuilder;
 import org.eclipse.core.runtime.CoreException;
+import org.eclipse.core.runtime.IStatus;
 import org.eclipse.core.runtime.jobs.Job;
 import org.osgi.framework.Version;
 
 import au.com.langdale.cimtoole.builder.ProfileBuildlets.CopyBuildlet;
 import au.com.langdale.cimtoole.builder.ProfileBuildlets.XSDBuildlet;
 import au.com.langdale.cimtoole.CIMNature;
+import au.com.langdale.cimtoole.CIMToolPlugin;
 import au.com.langdale.cimtoole.builder.UpgradeRegeneration;
 import au.com.langdale.cimtoole.builder.UpgradeRegenerationStartup;
+import au.com.langdale.cimtoole.project.Info;
 import au.com.langdale.cimtoole.project.Task;
 import au.com.langdale.cimtoole.test.ProjectTest;
 import au.com.langdale.kena.Format;
@@ -31,7 +34,9 @@ import au.com.langdale.kena.OntModel;
 /**
  * Tests for {@link UpgradeRegeneration}: the per-project version stamp, the
  * rule deciding when a project needs regeneration, stamping by the builder,
- * and regeneration of profile artifacts (issue #310).
+ * and regeneration of profile artifacts (issue #310). The last three tests
+ * cover an artifact that cannot be generated: the artifacts after it are still
+ * generated and the project is still stamped (issue #452).
  *
  * <p>
  * Automatic building is turned off for these tests so that only the builds
@@ -42,6 +47,9 @@ public class UpgradeRegenerationTests extends ProjectTest {
 
 	private static final Version OLDER = new Version(2, 3, 0);
 	private static final Version NEWER = new Version(99, 0, 0);
+
+	/** A Profile Real-Time Preview style for which no stylesheet exists. */
+	private static final String MISSING_STYLE = "no-such-builder";
 
 	private static final XSDBuildlet xsdBuildlet = new XSDBuildlet("xsd", "xsd");
 	private static final CopyBuildlet turtleBuildlet = new CopyBuildlet(Format.TURTLE.toFormat(), "ttl");
@@ -191,6 +199,50 @@ public class UpgradeRegenerationTests extends ProjectTest {
 		assertFalse("output of a builder not enabled on the profile removed", ttl.exists());
 	}
 
+	public final void testRegenerationContinuesPastAnArtifactThatFails() throws Exception {
+		enableXSDBuilder();
+		usePreviewStyleWithNoStylesheet();
+		UpgradeRegeneration.setStamp(project, OLDER);
+		IFile xsd = getRelated("xsd");
+		assertFalse("no XSD before regeneration", xsd.exists());
+
+		CoreException reported = regenerateExpectingFailure();
+
+		assertTrue("the artifact that failed is named: " + reported.getStatus(),
+				describe(reported).contains(MISSING_STYLE));
+		assertTrue("XSD generated after the preview failed", xsd.exists());
+	}
+
+	public final void testRegenerationStampsDespiteAnArtifactThatFails() throws Exception {
+		usePreviewStyleWithNoStylesheet();
+		UpgradeRegeneration.setStamp(project, OLDER);
+
+		regenerateExpectingFailure();
+
+		assertEquals("stamped although an artifact could not be generated", UpgradeRegeneration.getRunningVersion(),
+				UpgradeRegeneration.getStamp(project));
+		assertFalse("not regenerated again at the next start", UpgradeRegeneration.needsUpgradeRebuild(project));
+	}
+
+	public final void testFullBuildContinuesPastAnArtifactThatFailsAndStamps() throws Exception {
+		enableXSDBuilder();
+		usePreviewStyleWithNoStylesheet();
+		UpgradeRegeneration.setStamp(project, OLDER);
+		IFile xsd = getRelated("xsd");
+		if (xsd.exists())
+			xsd.delete(true, monitor);
+
+		try {
+			project.build(IncrementalProjectBuilder.FULL_BUILD, monitor);
+		} catch (CoreException reported) {
+			// The build reports the artifact that could not be generated.
+		}
+
+		assertTrue("XSD generated after the preview failed", xsd.exists());
+		assertEquals("stamped although an artifact could not be generated", UpgradeRegeneration.getRunningVersion(),
+				UpgradeRegeneration.getStamp(project));
+	}
+
 	public final void testScheduleRegeneratesAndStamps() throws Exception {
 		enableXSDBuilder();
 		UpgradeRegeneration.setStamp(project, OLDER);
@@ -296,6 +348,36 @@ public class UpgradeRegenerationTests extends ProjectTest {
 				return;
 			Thread.sleep(100);
 		}
+	}
+
+	/**
+	 * Gives the profile a Profile Real-Time Preview style that has no stylesheet,
+	 * as when a project uses an imported builder that this installation lacks.
+	 * The preview is generated before the XSD, so it is the first to fail.
+	 */
+	private void usePreviewStyleWithNoStylesheet() {
+		CIMToolPlugin.getBuilderPreferences().putPreference(profile, Info.CURRENT_PROFILE_PREVIEW_STYLE, MISSING_STYLE);
+	}
+
+	private CoreException regenerateExpectingFailure() throws Exception {
+		try {
+			workspace.run(m -> UpgradeRegeneration.regenerate(project, m), monitor);
+		} catch (CoreException reported) {
+			return reported;
+		}
+		fail("the artifact that could not be generated was not reported");
+		return null;
+	}
+
+	/** The message of a status and of each status within it. */
+	private static String describe(CoreException reported) {
+		StringBuilder text = new StringBuilder(reported.getStatus().getMessage());
+		for (IStatus child : reported.getStatus().getChildren()) {
+			text.append('\n').append(child.getMessage());
+			if (child.getException() != null && child.getException().getCause() != null)
+				text.append('\n').append(child.getException().getCause().getMessage());
+		}
+		return text.toString();
 	}
 
 	private void enableXSDBuilder() throws CoreException {

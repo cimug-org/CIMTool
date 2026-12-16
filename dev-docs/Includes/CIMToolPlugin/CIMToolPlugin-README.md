@@ -157,7 +157,7 @@ CIMToolPlugin contributes to the following Eclipse platform extension points via
 | --- | --- |
 | `org.eclipse.core.resources.builders` | Registers `CIMBuilder` as an incremental project builder that runs automatically on workspace resource changes to produce all configured CIM profile output artefacts |
 | `org.eclipse.core.resources.natures` | Registers `CIMNature` as the Eclipse project nature that marks a project as a CIMTool project and associates it with `CIMBuilder` |
-| `org.eclipse.core.resources.markers` | Defines CIMTool-specific problem markers used to display build errors and validation warnings in the Eclipse Problems view and editor gutter |
+| `org.eclipse.core.resources.markers` | Defines CIMTool-specific problem markers used to display build errors and validation warnings in the Eclipse Problems view and editor gutter, including the base CIM schema problems on schema files (see The Base CIM Schema below) |
 | `org.eclipse.core.contenttype.contentTypes` | Defines the "CIMTool Profile" content type (XML-based, for `.owl` files) to which the Profile Editor is bound, and associates `.xml-log` files with plain text and `.rdfs` files with XML |
 | `org.eclipse.ui.perspectives` | Registers the CIMTool Perspective, CIMTool Browsing Perspective, and Validation Perspective, defining the initial layout of views, editors, and toolbars for each |
 | `org.eclipse.ui.editors` | Registers the Model Browser (`.xmi`, `.simple-owl`, `.merged-owl`, and the EA project files `.eap`, `.eapx`, `.qea`, `.qeax`, `.feap`), Profile Editor (`.owl`), Diagnostic Browser (`.diagnostic`), Profile Repair Editor (`.repair`) and Mapping Editor (`.mapping-ttl`, `.mapping-owl`) |
@@ -243,7 +243,7 @@ desktop builders and in `cimtool-cli` alike.
 The `builder/` package implements CIMTool's incremental build system, which
 integrates with the Eclipse workspace build mechanism:
 
-- **`CIMBuilder`**: the Eclipse `IncrementalProjectBuilder` implementation. Registered via `org.eclipse.core.resources.builders` in `plugin.xml`. Determines which resources have changed and dispatches to the appropriate buildlets.
+- **`CIMBuilder`**: the Eclipse `IncrementalProjectBuilder` implementation. Registered via `org.eclipse.core.resources.builders` in `plugin.xml`. Determines which resources have changed and dispatches to the appropriate buildlets. An output that cannot be generated does not stop the others: every output is attempted, and the build then fails with one error that names each output that could not be generated.
 - **`Buildlet`**: abstract base class for all build steps. Each buildlet is responsible for one output artefact type.
 - **`ProfileBuildlets`**: orchestrates the full set of buildlets for a profile build, including consistency checks, all registered transform builders, and report generation.
 - **`ConsistencyChecks`**: validates the profile against the background model before building.
@@ -251,11 +251,56 @@ integrates with the Eclipse workspace build mechanism:
 - **`ValidationBaseBuildlet`**: shared base class for the validation buildlets.
 - **`SchemaBuildlet`**: handles schema-related build steps.
 - **`PlantUMLRealTimePreviewBuildlet`**: generates a hidden dot-prefixed `.puml` file in the `Profiles/` folder on every `.owl` profile save, triggering the Real-Time Preview pipeline. See the PlantUML Real-Time Preview section below.
-- **`UpgradeRegeneration`**: records which CIMTool version last regenerated each project's artifacts and regenerates them once after an upgrade. See Regeneration After an Upgrade below.
+- **`UpgradeRegeneration`**: records the CIMTool version whose builders were last run over each project and regenerates the project's profile artifacts once after an upgrade. See Regeneration After an Upgrade below.
 - **`UpgradeRegenerationStartup`**: the startup class and resource change listener that queue projects for `UpgradeRegeneration`.
 
 The build is triggered automatically by Eclipse whenever a relevant workspace
 resource changes. It can also be triggered manually via **Project > Build Project**.
+
+### The Base CIM Schema
+
+`Cache` merges each project's schema files with `SchemaMerger` (see the
+CIMUtil documentation), so that profiles are built against the project's base
+CIM schema (([Issue #391](https://github.com/cimug-org/CIMTool/issues/391))). The base is the project's Enterprise Architect project
+file, otherwise the schema file checked as the base CIM schema, otherwise the
+only schema file, otherwise the one schema file whose namespace is the Schema
+Namespace preference. `Info.getSchemaNamespace(IProject)` returns the base's
+namespace, or the preference when there is no base. The files are merged again
+when one is added or removed, when `.cimtool-settings` changes, and when the
+Schema Namespace preference changes; they are parsed again only when their
+content changes.
+
+`SchemaMergeMarkers` shows each problem found choosing the base as a marker of
+type `au.com.langdale.cimtoole.schemaproblem` (a kind of CIMTool problem) on
+the schema files involved. The marker states what is wrong and how to resolve
+it. The markers are written in a background job after each merge, and are
+replaced each time, so they disappear once the problem is resolved.
+
+When the problem is an error, there is no usable base, and output built now
+would have no ontology URI. `ProfileBuildlet.run()` therefore builds none of the
+project's profile outputs, and leaves the existing outputs as they are. Cleaning
+a profile's outputs is not affected. A project with no schema files builds as
+before.
+
+The `Import Schema` and `New Project` wizards (`SchemaWizardPage`) have a
+"Make this schema the project's base CIM schema (canonical CIM)" checkbox. Its
+state comes from `BaseSchemaChoice`, which is private to the `wizards` package
+since the wizard is its only user, and is loaded only when the target project
+or file changes, so the user's choice survives re-validation. A line under the
+checkbox explains its state: why it cannot be changed (the first schema file,
+a re-import of the base, an Enterprise Architect project file), or what
+ticking it does. When finishing would make the imported file the base in place
+of another, `BaseSchemaFinish` asks the user to confirm, with the option to
+remove the previous base and its companion files. A project can have only one
+Enterprise Architect project file, so importing a differently named one, such
+as a later CIM release, replaces it: after the user confirms, the old file and
+its companion files are always removed. The import, `Task.setBaseSchema()` and, if chosen, `Task.removeSchema()`
+then run as one workspace operation. `Task.setBaseSchema()` sets the flag on
+the new base and removes it from every other file through
+`Settings.putSettings()`, a single change to the project's settings, so the
+project never has two bases or none. Every import leaves the project with an
+explicit base. Since the import changes a schema file, `CIMBuilder` rebuilds the
+project's profiles, including any skipped while there was no base.
 
 ### Regeneration After an Upgrade
 
@@ -267,8 +312,8 @@ opened by a newer release.
 
 **The stamp.** Each project carries an Eclipse persistent property,
 `au.com.langdale.cimtoole:lastFullBuildVersion`, holding the CIMTool version
-(major.minor.micro, for example `2.3.1`) that last regenerated all of its
-artifacts. Persistent properties live in the workspace's `.metadata`, not in the
+(major.minor.micro, for example `2.3.1`) whose builders were last run over the
+whole project. Persistent properties live in the workspace's `.metadata`, not in the
 project folder, so the stamp never appears in Git and never travels with the
 project. It is intentionally not stored in `.cimtool-settings`, which is the
 project's portable configuration shared through Git and read by `cimtool-cli`: a
@@ -288,9 +333,10 @@ written with fewer components is completed with zeros, so 2.4 equals 2.4.0.
 
 - `CIMBuilder` writes it after a build that traversed the whole project (a full
   build, a first build with no prior build state, or a rebuild triggered by a
-  schema change) and completed without an exception. Incremental builds leave it
-  unchanged.
-- Regeneration writes it after regenerating a project.
+  schema change), whether or not every artifact could be generated. Incremental
+  builds and cancelled builds leave it unchanged.
+- Regeneration writes it once every profile artifact of the project has been
+  attempted.
 - `Task.createProject` writes it when a project is created, since a project
   created by the running release has no artifacts from an earlier one.
 
@@ -305,6 +351,15 @@ returned by `CIMBuilder`, run through the same worker as a build. Each output is
 built when its builder is enabled on the profile and removed otherwise, exactly as
 a full build does. The schema and instance validation are not rebuilt.
 
+**When an artifact cannot be generated.** The stamp records that the builders
+were run, not that every artifact was produced. An artifact can fail for a reason
+that belongs to the project, for example a profile whose Profile Real-Time
+Preview style names an imported builder that this installation does not have.
+The remaining artifacts are still generated, the project is stamped, and the
+failure is reported once, naming each artifact and its cause. Withholding the
+stamp would regenerate the whole project at every start without ever producing
+the missing artifact. Once the cause is removed, an ordinary build generates it.
+
 **Triggers.** All three queue projects through `UpgradeRegeneration.schedule`:
 
 | Trigger | Covers |
@@ -318,7 +373,8 @@ artifacts after upgrade to X.Y.Z"). The job first waits for any automatic build 
 progress, since the first build of a newly imported project already stamps it, and
 then re-checks each project's stamp under the workspace build rule, skipping those
 already current. It runs whether or not **Build Automatically** is enabled, and
-writes one INFO entry per regenerated project to the Error Log.
+writes one entry per project to the Error Log: an INFO entry when the project was
+regenerated, or an error entry naming the artifacts that could not be generated.
 
 > **Note:** Because the running version comes from CIMUtil's `Bundle-Version`, a
 > release that does not bump it never triggers regeneration in upgraded workspaces.

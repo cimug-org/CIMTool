@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A minimal CIMTool profile of one enumeration, defined against
+     EnumerationSchema.owl. Used by CIMUtilTest to run builders headlessly. -->
+<rdf:RDF
+    xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+    xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+    xmlns:owl="http://www.w3.org/2002/07/owl#"
+    xmlns:msg="http://langdale.com.au/2005/Message#"
+    xmlns:uml="http://langdale.com.au/2005/UML#"
+    xml:base="http://example.com/EnumerationProfile">
+  <owl:Ontology rdf:about="">
+    <rdfs:label>EnumerationProfile</rdfs:label>
+  </owl:Ontology>
+  <owl:Class rdf:about="#UnitMultiplier">
+    <rdfs:label>UnitMultiplier</rdfs:label>
+    <rdfs:subClassOf rdf:resource="http://iec.ch/TC57/CIM100#UnitMultiplier"/>
+  </owl:Class>
+</rdf:RDF>

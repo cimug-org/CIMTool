@@ -9,6 +9,7 @@ import au.com.langdale.kena.OntModel;
 import au.com.langdale.kena.OntResource;
 import au.com.langdale.kena.ResIterator;
 import au.com.langdale.kena.Resource;
+import au.com.langdale.util.NamespaceUtils;
 
 import java.util.HashMap;
 import java.util.Iterator;
@@ -37,7 +38,7 @@ public class Translator implements Runnable {
 	private OntModel result;
 	private String defaultNamespace;
 	private boolean extraDecoration;
-	private boolean uniqueNamespaces;
+	private boolean uniqueNamespaces; // carries the "Add package names to default schema namespace" preference
 	private StereotypedNamespaces stereotypedNamespaces;
 
 	/**
@@ -185,7 +186,7 @@ public class Translator implements Runnable {
 				OntResource aPackage = p;
 				while (aPackage != null) {
 					if (stereotypedNamespaces.hasNamespaces()) {
-						b = stereotypedNamespaces.getNamespace(p);
+						b = stereotypedNamespaces.getNamespace(aPackage);
 					} else {
 						b = aPackage.getString(baseuri);
 					}
@@ -201,15 +202,30 @@ public class Translator implements Runnable {
 						}
 					}
 				}
-				// "Fall through" processing is to utilize the namespace of the immediate
-				// package containing the resource...
-				if (uniqueNamespaces)
-					if (extraDecoration)
-						return p.getNameSpace();
-					else
-						return stripHash(p.getNameSpace()) + "/" + p.getLocalName() + "#";
+				// "Fall through" processing when no namespace is found on the resource
+				// or any of its ancestor packages...
+				return fallbackNamespace(p);
 			}
 
+			return defaultNamespace;
+		}
+
+		/**
+		 * Returns the namespace for a resource when no baseuri, stereotype namespace
+		 * or baseprefix is found on the resource or any of its ancestor packages.
+		 * With package names enabled it is the namespace of the package containing
+		 * the resource, which must already be translated. Otherwise, and for the
+		 * global package, it is the schema namespace.
+		 * 
+		 * @param p the package containing the resource
+		 * @return the namespace
+		 */
+		protected String fallbackNamespace(OntResource p) {
+			if (uniqueNamespaces && !p.equals(UML.global_package))
+				if (extraDecoration)
+					return p.getNameSpace();
+				else
+					return packageNamespace(p.getNameSpace(), "/" + p.getLocalName());
 			return defaultNamespace;
 		}
 
@@ -263,6 +279,17 @@ public class Translator implements Runnable {
 	Runnable pass1 = new Pass() {
 
 		/**
+		 * Package URIs are built from the full package path (see pathName()), so a
+		 * package with no namespace of its own or from an ancestor is based on the
+		 * schema namespace, never on its parent's namespace. In this pass the parent
+		 * is still untranslated and its namespace is internal (issue #385).
+		 */
+		@Override
+		protected String fallbackNamespace(OntResource p) {
+			return defaultNamespace;
+		}
+
+		/**
 		 * During pass 1 we must preprocess baseuri, baseprefix, and hasBasePrefix
 		 * annotations as they are used in the findBaseURI() method. Without this step
 		 * packages are not mapped to their proper namespaces and extension packages
@@ -309,9 +336,9 @@ public class Translator implements Runnable {
 				if (uniqueNamespaces) {
 					if (extraDecoration)
 						return result.createResource(
-								stripHash(packageNamespace) + "/Global" + pathName(r) + "#Package_" + l);
+								packageNamespace(packageNamespace, "/Global" + pathName(r)) + "Package_" + l);
 					else
-						return result.createResource(stripHash(packageNamespace) + prefixPath(r) + "#" + l);
+						return result.createResource(packageNamespace(packageNamespace, prefixPath(r)) + l);
 				} else
 					return result.createResource(packageNamespace + "Package_" + l);
 			} else
@@ -324,6 +351,39 @@ public class Translator implements Runnable {
 		while (uri.endsWith("#") || uri.endsWith("/"))
 			uri = uri.substring(0, uri.length() - 1);
 		return uri;
+	}
+
+	/**
+	 * Returns the namespace for a package path such as "/Global/Base/Wires" under
+	 * a base namespace, following the base's convention (issue #377). A valid
+	 * http: or https: slash base gives http://x/y/Global/Base/Wires/ and any
+	 * other base keeps the historical form http://x/y/Global/Base/Wires# built
+	 * with {@link #stripHash(String)}.
+	 * 
+	 * @param base the base namespace
+	 * @param path the package path, empty or beginning with '/'
+	 * @return the package namespace
+	 */
+	public static String packageNamespace(String base, String path) {
+		if (NamespaceUtils.isValidNamespace(base) && NamespaceUtils.isSlashNamespace(base)) {
+			String segments = path.startsWith("/") ? path.substring(1) : path;
+			return segments.isEmpty() ? base : base + segments + "/";
+		}
+		return stripHash(base) + path + "#";
+	}
+
+	/**
+	 * Returns the IRI of the schema ontology for a schema namespace (issue #377).
+	 * A valid http: or https: slash namespace is its own ontology IRI. Any other
+	 * namespace keeps the historical {@link #stripHash(String)} form.
+	 * 
+	 * @param namespace the schema namespace
+	 * @return the ontology IRI
+	 */
+	public static String schemaOntologyUri(String namespace) {
+		if (NamespaceUtils.isValidNamespace(namespace) && NamespaceUtils.isSlashNamespace(namespace))
+			return namespace;
+		return stripHash(namespace);
 	}
 
 	public static boolean powercc = true;;
@@ -397,7 +457,7 @@ public class Translator implements Runnable {
 		}
 	}
 
-	private static String pathName(OntResource r) {
+	static String pathName(OntResource r) {
 		String prefix = prefixPath(r);
 		String ls = r.getString(RDFS.label);
 		if (ls == null)
