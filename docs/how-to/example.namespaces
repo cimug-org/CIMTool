@@ -1,8 +1,10 @@
 #
-# This is a stereotype to namespace mappings file. By convention
-# a namespace mapping file must be named the same as the schema
-# file used for the project under the ..\Schema directory but with
-# the *.namespaces file extension. For example:
+# This is a stereotype-to-namespace mappings file. It must have the
+# same name as the EA project file it belongs to, with the extension
+# *.namespaces in place of .eap, .eapx, .qea or .qeax, and be kept
+# in the same folder as that file. When CIMTool imports or re-imports
+# the EA project file, it copies this file into the project's Schema
+# folder along with it. For example:
 #
 # C:\
 # ├── CDPSM-CIM17
@@ -17,7 +19,7 @@
 # │   ├── Profiles
 # │   └── Schema
 # │       ├── CDPSM-68968-13-ed2.qea   
-# │       └── CDPSM-68968-13-ed2.namespaces  (manually drop the file from within the CIMTool UI)
+# │       └── CDPSM-68968-13-ed2.namespaces  (copied in when the .qea is imported)
 # ├── .asciidoctorconfig.adoc 
 # ├── .cimtool-settings        
 # ├── .copyright-multi-line  
@@ -25,19 +27,24 @@
 # ├── .project  
 # └── ...
 #
-# These mapping files are intended to be used with EA project files
-# such as .eap, .qea, and .feap files. They are particularly useful 
-# for European/CGMES UML models where specific stereotypes are used
-# represent different namespaced extensions. In such cases (or if 
-# using this approach for your own extensions modeling) including
-# this simple file along with your model will require no changes 
-# made to your UML model.
+# Mappings files are used with EA project files only (.eap, .eapx,
+# .qea and .qeax), not with XMI. They are particularly useful for
+# European/CGMES UML models, where stereotypes are used to represent
+# the different namespaced extensions. In such cases, or if you use
+# this approach for your own extensions modeling, including this file
+# with your model requires little to no change to your UML model.
 # 
-# If present, this file will override any baseuri tagged values 
-# that may have been specified on the model. Simply deleting this 
-# file and "refreshing" your CIMTool project folder will result in 
-# CIMTool reverting back to using baseuri tags which is the historical 
-# method for specifying namespaces.
+# While this file is in the project's Schema folder, every baseuri
+# tagged value in the model is ignored. Changes to this file take
+# effect only when the EA project file is re-imported, and a re-import
+# replaces the project's copy with this one, so always edit the file
+# beside the EA project file. To go back to baseuri tagged values,
+# which is the historical method for specifying namespaces, delete
+# this file from the project's Schema folder and from beside the EA
+# project file, then re-import the EA project file.
+#
+# Each mapping is one line, written <stereotype>=<namespace URI>.
+# Lines that start with # are comments, and blank lines are ignored.
 #
 # Order of precedence is as follows:
 #
@@ -54,9 +61,9 @@
 #    for a stereotype on the package containing the class.
 #
 # 4. Finally, if a stereotype is not specified on the containing
-#    package than CIMTool will walk up the package hierarchy until 
-#    it finds a stereotype. If one is not found then the class will
-#    be assigned the namespace of CIM schema used by the project 
+#    package then CIMTool will walk up the package hierarchy until 
+#    it finds a stereotype. If one is not found then the attribute
+#    will be assigned the schema's default namespace, 
 #    e.g. http://iec.ch/TC57/CIM100#
 #
 #
@@ -70,9 +77,9 @@
 #    containing the class.
 #
 # 3. Finally, if a stereotype is not specified on the containing
-#    package than CIMTool will walk up the package hierarchy until 
+#    package then CIMTool will walk up the package hierarchy until 
 #    it finds a stereotype. If one is not found then the class will
-#    be assigned the namespace of CIM schema used by the project 
+#    be assigned the schema's default namespace, 
 #    e.g. http://iec.ch/TC57/CIM100#
 #
 #
