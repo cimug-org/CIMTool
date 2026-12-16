@@ -170,7 +170,7 @@ An example file with inline documentation and a comprehensive set of mappings ca
 The `.namespaces` file uses a simple `<stereotype>=<namespace URI>` format with one mapping per line. Lines that start with `#` are comments, and blank lines are ignored, so you can document the file and group its mappings. For example:
 
 ```
-# Stereotype-to-namespace mappings for CDPSM-68968-13-ed2.qea.
+# Stereotype-to-namespace mappings for CIM17-2_CGMES31v01_PROF-20v02_NC23v66_MS10v01_DES10v01.qea.
 # One mapping per line: <stereotype>=<namespace URI>.
 # Lines that start with # are comments.
 
