@@ -169,7 +169,7 @@ public class Refactory extends ProfileUtility {
 		Iterator it = profile.getProperties();
 		while (it.hasNext()) {
 			OntResource prop = (OntResource) it.next();
-			if (prop.isObjectProperty()) {
+			if (ProfileStereotypes.isAssociation(prop)) {
 				PropertyInfo info = profile.getPropertyInfo(prop);
 				info.createProfileClass().setReference(true);
 			}

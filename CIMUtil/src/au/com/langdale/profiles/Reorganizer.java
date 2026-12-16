@@ -212,8 +212,20 @@ public class Reorganizer extends SchemaGenerator {
 		if(functional)
 			info.setMaxCardinality(1);
 		
-		ProfileClass range_profile = (ProfileClass) classes.get(range);
-		if(useRefs && ! range_profile.isEnumerated())
+		addByReference(proxy, profileProp);
+	}
+	
+	/**
+	 * Give a property the byreference stereotype when the option to set
+	 * associations by reference is checked. Only an association takes it; an
+	 * attribute whose type is an enumeration or compound never does (#462).
+	 * 
+	 * @param proxy The class that represents the property within the profile class.
+	 * @param prop  The schema property, as the merged profile and schema model
+	 *              defines it.
+	 */
+	protected void addByReference(OntResource proxy, OntResource prop) {
+		if (useRefs && ProfileStereotypes.isAssociation(prop))
 			proxy.addProperty(UML.hasStereotype, UML.byreference);
 	}
 

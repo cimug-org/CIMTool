@@ -41,9 +41,7 @@ public class SchemaReorganizer extends Reorganizer {
 		proxy.addSuperClass(model.createResource(range));
 		proxies.put(uri, proxy);
 		
-		ProfileClass range_profile = (ProfileClass) classes.get(range);
-		if(useRefs && ! range_profile.isEnumerated())
-			proxy.addProperty(UML.hasStereotype, UML.byreference);
+		addByReference(proxy, profileProp);
 	}
 
 	@Override

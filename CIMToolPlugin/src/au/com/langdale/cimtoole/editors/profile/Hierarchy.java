@@ -15,6 +15,7 @@ import static au.com.langdale.ui.builder.Templates.Row;
 import static au.com.langdale.ui.builder.Templates.Span;
 import static au.com.langdale.ui.builder.Templates.Stack;
 
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.Set;
@@ -37,6 +38,7 @@ import au.com.langdale.profiles.ProfileModel.GeneralTypeNode;
 import au.com.langdale.profiles.ProfileModel.NaturalNode;
 import au.com.langdale.profiles.ProfileModel.NaturalNode.ElementNode;
 import au.com.langdale.profiles.ProfileModel.TypeNode;
+import au.com.langdale.profiles.ProfileStereotypes;
 import au.com.langdale.profiles.Refactory;
 import au.com.langdale.ui.builder.FurnishedEditor;
 import au.com.langdale.ui.builder.Template;
@@ -330,7 +332,10 @@ public class Hierarchy extends FurnishedEditor {
 					else {
 					    showStackLayer("assoc");
 					}
-					setButtonValue("reference", enode.isReference()).setEnabled(! enode.isDatatype());
+					// by reference only where the Stereotypes tab allows it, or to clear it where it is set
+					setButtonValue("reference", enode.isReference()).setEnabled(! enode.isDatatype()
+							&& ProfileStereotypes.isEditable(enode.getSubject(), UML.byreference.getURI(),
+									Collections.<String>emptySet()));
 					refreshCardinality(enode);
 				}
 				else if( node instanceof GeneralTypeNode ) {

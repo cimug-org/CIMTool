@@ -1,3 +1,7 @@
+/*
+ * Copyright (c) 2026 the CIMTool contributors
+ * SPDX-License-Identifier: LGPL-2.1-only
+ */
 package au.com.langdale.profiles;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

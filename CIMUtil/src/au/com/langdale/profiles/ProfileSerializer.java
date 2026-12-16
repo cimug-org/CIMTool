@@ -765,6 +765,8 @@ public class ProfileSerializer extends AbstractReader {
 				elem.set("name", node.getName());
 				emit(node, elem);
 				if (child.getSubject().isAnon()) {
+					if (child.isEnumerated())
+						emitCodeList(node, child);
 					emitChildren(child);
 				} else if (!child.isRestrictedClass()) {
 					// If child is not an enumeration and not anonymous it indicates it is an
@@ -946,6 +948,24 @@ public class ProfileSerializer extends AbstractReader {
 				return true;
 		}
 		return isHidden;
+	}
+
+	/**
+	 * An attribute whose type is a local anonymous enumeration is written as one
+	 * element carrying the attribute's stereotypes. The codelist stereotype
+	 * describes the enumeration, and is set there, so it is carried onto that
+	 * element too, unless the attribute already carries it, as in profiles made
+	 * before the stereotype was set on the enumeration.
+	 */
+	private void emitCodeList(ElementNode node, SubTypeNode child) throws SAXException {
+		if (node.getSubject() != null && node.getSubject().hasProperty(UML.hasStereotype, UML.codelist))
+			return;
+		ResIterator it = child.getSubject().listProperties(UML.hasStereotype);
+		while (it.hasNext()) {
+			OntResource stereotype = it.nextResource();
+			if (stereotype.asNode().equals(UML.codelist.asNode()))
+				emitStereotype(stereotype);
+		}
 	}
 
 	private void emitStereotypes(OntResource subject) throws SAXException {

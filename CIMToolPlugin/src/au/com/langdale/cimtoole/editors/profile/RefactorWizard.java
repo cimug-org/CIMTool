@@ -46,7 +46,7 @@ public class RefactorWizard extends Wizard  {
         dialog.open();
 	}
 	
-	BooleanValue refs = new BooleanValue("Stereotype all properties as By Reference");
+	BooleanValue refs = new BooleanValue("Stereotype all associations as By Reference");
 	BooleanValue concrete = new BooleanValue("Stereotype leaf classes as Concrete");
 	BooleanValue remap = new BooleanValue("Repair and remap profile to schema");
 	BooleanValue reorg = new BooleanValue("Reorganise profile per RDFS rules");
