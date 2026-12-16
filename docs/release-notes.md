@@ -41,6 +41,18 @@ Defect [Issue #423](https://github.com/cimug-org/CIMTool/issues/423):
 Defect [Issue #427](https://github.com/cimug-org/CIMTool/issues/427):
 The AsciiDoc builders no longer write a stray `##` before every member of the schema's own namespace when the project's `*.namespace-prefixes` file binds a prefix to it, such as `cim=`.
 
+Defect [Issue #450](https://github.com/cimug-org/CIMTool/issues/450):
+When a project's schema was an `.eap` file in the Jet 3.5 format, every non-ASCII character in the descriptions read from it, such as `²`, the degree sign, the micro sign and typographic quotation marks, was replaced by the Unicode replacement character (U+FFFD) in the profile's generated artifacts. **CIMTool** and `cimtool-cli` now read the text of these files as Windows-1252, so descriptions appear as they are stored in the model. A model saved under a different code page can be read by setting the Java system property `com.healthmarketscience.jackcess.charset.VERSION_3` to that character set.
+
+Defect [Issue #451](https://github.com/cimug-org/CIMTool/issues/451):
+The `rdfs-2020` builder wrote the wrong `rdf:type` for some enumeration literals. A literal whose name, preceded by a dot, also occurs in the namespace was given a truncated type, so `UnitMultiplier.c` in `http://iec.ch/TC57/CIM100#` was typed `http://iec`. A literal that an extension adds to an existing enumeration was typed in the extension's namespace, naming an enumeration that does not exist. Every enumeration literal is now given the enumeration that owns it as its type.
+
+Defect [Issue #452](https://github.com/cimug-org/CIMTool/issues/452):
+One artifact that could not be generated ended the build of its project, leaving every later artifact out of date, and after an upgrade caused the whole project to be regenerated, and the same error logged, at every start. **CIMTool** now generates every artifact that can be generated and reports each one that cannot, once, with its cause. A project is marked as regenerated once every artifact has been attempted. When a builder's stylesheet cannot be found, the error names the builder.
+
+Defect [Issue #462](https://github.com/cimug-org/CIMTool/issues/462):
+The **Stereotypes** tab offered stereotypes on elements they do not apply to, such as «ByReference» on attributes, and the wrong ones for reorganized associations and anonymous classes. **CIMTool** now offers each stereotype only on the kind of element it applies to, deciding whether a property is an attribute or an association from the schema, so profiles written by any release are handled alike. Stereotypes that come from the schema, or that the schema import acts on, are shown as [Not Modifiable], and a stereotype an earlier release left where it does not belong can still be cleared. «ByReference» now applies to associations only, on the **Stereotypes** tab, for the **By Reference** checkbox on the **Restriction** tab, for the **Add/Remove** option, and for the **Repair and Reorganize** option, now labelled **Stereotype all associations as By Reference**, which also removes a «ByReference» left on an attribute. An attribute still carrying «ByReference» no longer shows the Reference icon, and the legacy RDFS builder no longer writes it. «Preserve» can be set only on associations and «XSDelement» only on attributes. «CodeList» set on an attribute's local anonymous enumeration is now carried onto the attribute in the profile XML, the XSD builders write an attribute restricted to such an enumeration and stereotyped «XSDattribute» as an `xs:attribute`, and `xsd-part100-ed2` writes its `xs:import` statements in the corrected order.
+
 
 ### Release 2.3.1 [09-Nov-2026]
 
