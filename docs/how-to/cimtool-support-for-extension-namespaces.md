@@ -4,7 +4,7 @@
 
 ## Information Model Namespaces
 
-The information model can be supplied to **CIMTool** either as an XMI file (`.xmi` or `.owl`) or directly as a Sparx EA project file (`.eap`, `.eapx`, `.qea`, or `.qeax`). The schema format chosen for import determines which mechanisms are available for defining extension namespaces in your project. What follows outlines those options based on which schema format is in use.
+The information model can be supplied to **CIMTool** as an XMI file (`.xmi`) exported from Sparx EA, directly as a Sparx EA project file (`.eap`, `.eapx`, `.qea`, or `.qeax`), or as an OWL file (`.owl`). The schema format chosen for import determines which mechanisms are available for defining extension namespaces in your project. What follows outlines those options for XMI and EA project files. An OWL file needs neither, because each class and property in it is written with its full URI.
 
 ### Default Namespace (Common to Both Formats)
 
@@ -16,7 +16,7 @@ The default namespace is used as follows:
 
 ## Option 1: Using an XMI Schema
 
-When your project uses an XMI file (`.xmi` or `.owl`) as its schema, the `baseuri` tagged value is the mechanism for assigning URI namespaces to extension elements.
+When your project uses an XMI file (`.xmi`) as its schema, the `baseuri` tagged value is the mechanism for assigning URI namespaces to extension elements.
 
 ### UML Tag: `baseuri`
 
@@ -35,29 +35,30 @@ An example of a `baseuri` tag on a class in Sparx EA:
 
 In the edge case where you are working with an XMI file provided by an external party that lacks `baseuri` tagged values, **CIMTool** provides a stopgap mechanism via an annotation file. There is no editor or other GUI for managing namespace information in the annotation file, which is intended solely for situations where you do not control the XMI file and cannot add `baseuri` tags to it directly.
 
-The annotation file should be placed in the project's `Schema` folder where the XMI file is located. It must have the same base name as the XMI file with a `.annotation` extension instead of `.xmi`.
+Keep the annotation file in the same folder as the XMI file, with the same name and the extension `.annotation` in place of `.xmi`. For example, `European_Extensions.xmi` pairs with `European_Extensions.annotation`. When you import or re-import the XMI file, **CIMTool** copies the annotation file into the project's `Schema` folder along with it. If the XMI file name contains spaces, **CIMTool** replaces them with underscores in both file names, so the two names still match.
 
-The file can be edited with the Eclipse text editor. If an external text editor is used, the workspace must be manually refreshed afterwards.
+A re-import replaces the project's copy of the annotation file, so make your changes to the original beside the XMI file; changes made only to the project's copy are lost on re-import. Edit the file with the Eclipse text editor, or, if you use another editor, refresh the project (F5) afterwards.
 
 An example file that can be used as a template can be found here:
 
 [example.annotation](example.annotation)
 
-The file contains `baseuri` statements in the RDF TURTLE language. For example, the line:
+The file is written in RDF Turtle. Start it with these two lines, then add one statement for each package:
 
 ```
-package:Extensions     uml:baseuri "http://www.ucaiug.org/CIM100/2024/extension#"
+@prefix uml: <http://langdale.com.au/2005/UML#> .
+@prefix package: <#Package_> .
+
+package:Extensions     uml:baseuri "http://www.ucaiug.org/CIM100/extensions#" .
 ```
 
-Has the same effect as attaching a `baseuri` tag to the Extensions package with the given URI as its value.
+Each statement has the same effect as a `baseuri` tagged value on that package. Write the two prefix lines exactly as shown. A statement that names a package **CIMTool** can't match is ignored without any message.
 
 !!! note
 
-    The `baseuri` statements are merged with any `baseuri` tags in the XMI file.
+    Only packages can be given namespaces this way. The namespace applies to everything in the package and its sub-packages. A sub-package, class, attribute or association with its own `baseuri` tagged value keeps that value.
 
-    The effect of assigning two different `baseuri` values to the same package is undefined.
-
-    Only packages can be given `baseuri` values via the annotation file.
+    These statements are combined with any `baseuri` tagged values already in the XMI file. The result of giving one package two different namespaces is undefined.
 
 ## Option 2: Using a Sparx EA Project File Schema
 
@@ -108,9 +109,9 @@ The screenshot below shows an example of both files as they appear in the **CIMT
 
 !!! warning "Naming convention and file location are required for correct import"
 
-    The `.namespaces` file must be manually created, not created or managed by **CIMTool**. It must be named exactly the same as the EA project file it defines mappings for (with a `.namespaces` extension in place of `.qea`, `.eap`, etc.) and co-located with that EA project file on the file system prior to import. When **CIMTool** imports a schema, whether importing a new schema or re-importing an existing one, it automatically detects any co-located `.namespaces` file and imports it into the project's `Schema` folder alongside the EA project file.
+    The `.namespaces` file must be created manually; **CIMTool** doesn't create or manage it. It must be named exactly the same as the EA project file it defines mappings for (with a `.namespaces` extension in place of `.qea`, `.eap`, etc.) and kept in the same folder as that EA project file before import. When **CIMTool** imports a schema, whether importing a new schema or re-importing an existing one, it automatically detects that file and copies it into the project's `Schema` folder alongside the EA project file.
 
-    When present in the project's `Schema` folder, all `baseuri` tagged values defined in the UML are ignored and the stereotype-to-namespace mappings in the file take effect instead. Deleting the `.namespaces` file from the `Schema` folder causes **CIMTool** to revert to honoring `baseuri` tagged values in the UML when present.
+    When present in the project's `Schema` folder, all `baseuri` tagged values defined in the UML are ignored and the stereotype-to-namespace mappings in the file take effect instead. **CIMTool** reads the file when it loads the project's schema, so adding, changing or deleting it takes effect only when the schema is next loaded: when you re-import the EA project file, or when you restart **CIMTool**, which reloads every project's schema. Refreshing the project (F5) is not enough. Make your changes to the original beside the EA project file and re-import, because a re-import replaces the project's copy. To go back to honoring `baseuri` tagged values, delete the `.namespaces` file from the `Schema` folder and from beside the EA project file, then re-import the EA project file or restart **CIMTool**.
 
 #### Namespace Resolution Precedence
 
@@ -121,13 +122,13 @@ When a `.namespaces` file is in effect, **CIMTool** resolves the namespace for e
 1. A stereotype specified directly on the attribute takes precedence over all others at any level.
 2. If the attribute has no stereotype, **CIMTool** honors any stereotype defined on the class containing the attribute.
 3. If the class has no stereotype, **CIMTool** checks for a stereotype on the package containing the class.
-4. If no stereotype is found on the containing package, **CIMTool** walks up the package hierarchy until it finds one. If none is found, the attribute is assigned the namespace of the CIM schema used by the project (e.g. `http://iec.ch/TC57/CIM100#`).
+4. If no stereotype is found on the containing package, **CIMTool** walks up the package hierarchy until it finds one. If none is found, the attribute is assigned the schema file's default namespace (e.g. `http://iec.ch/TC57/CIM100#`).
 
 **For classes:**
 
 1. A stereotype specified directly on the class takes precedence over all others at any level.
 2. If the class has no stereotype, **CIMTool** honors any stereotype defined on the package containing the class.
-3. If no stereotype is found on the containing package, **CIMTool** walks up the package hierarchy until it finds one. If none is found, the class is assigned the namespace of the CIM schema used by the project (e.g. `http://iec.ch/TC57/CIM100#`).
+3. If no stereotype is found on the containing package, **CIMTool** walks up the package hierarchy until it finds one. If none is found, the class is assigned the schema file's default namespace (e.g. `http://iec.ch/TC57/CIM100#`).
 
 **For associations:**
 
@@ -136,13 +137,13 @@ When a `.namespaces` file is in effect, **CIMTool** resolves the namespace for e
     - If one class is a normative CIM class and the other is a stereotyped extension class, the extension namespace takes precedence for the association.
     - If both classes are extension classes each in a distinct namespace, the association is considered unresolvable without an explicit stereotype. Because extensions to the CIM are always framed as relative to the CIM, the recommended approach is to declare an explicit stereotype on the association reflecting its intended namespace.
 
-!!! tip "Best practice: model extension associations between two `<<ShadowExtension>>` classes"
+!!! tip "Best practice: model extension associations between two shadow classes"
 
-    When using the `<<ShadowExtension>>` or `<<MixIn>>` extension patterns, it is safest practice to always model extension associations between **two** `<<ShadowExtension>>` classes rather than between a `<<ShadowExtension>>` class and a normative CIM class directly.
+    When your model uses the `<<ShadowExtension>>` stereotype on a class, or the `<<MixIn>>` stereotype on its generalization, to mark it as a shadow class, it is safest practice to model extension associations between **two** shadow classes rather than between a shadow class and a normative CIM class directly.
 
-    Modeling an association from a `<<ShadowExtension>>` class to a normative CIM class is technically valid, and **CIMTool** will process and namespace it correctly. However, the direction of the association determines which package owns it. An association drawn *from* an extension class *to* a normative class is implicitly owned by the extension package and exports correctly. If that direction is inadvertently reversed, ownership shifts to the normative side and the association will be silently dropped when exporting the extensions package.
+    An association between a shadow class and a normative CIM class is not invalid, and **CIMTool** processes and namespaces it correctly. When you model one, always draw it from the shadow class to the normative CIM class. In Sparx EA, an association belongs to the package of the class it is drawn from. Drawn from the shadow class, it belongs to the extension package, with the rest of your extensions. Drawn the other way, it belongs to the normative CIM package, so it is left out whenever the extension package is exported or moved on its own, for example as XMI or when the extensions are carried forward to a new CIM version, and nothing reports that it is missing.
 
-    When both endpoints are `<<ShadowExtension>>` classes, the association is unambiguously owned by the extensions package regardless of the direction in which it was drawn, completely eliminating the risk of silent loss on export. This is especially important in model upgrade and migration scenarios, where a dropped association may not be discovered until after the migration to a new CIM version is complete.
+    Drawing the association between two shadow classes removes that risk. Both ends are in the extension package, so it owns the association whichever way it is drawn, and the normative CIM package is never touched. This matters most in model upgrades and migrations, where a dropped association may not come to light until the migration to a new CIM version is complete.
 
     The [CIM Modeling Guide Section 6.1.2](https://cim-mg.ucaiug.io/latest/section6-cim-uml-extension-rules-and-recommendations/#custom-cim-extensions) addresses this directly:
 
@@ -166,30 +167,19 @@ An example file with inline documentation and a comprehensive set of mappings ca
 
 [example.namespaces](example.namespaces)
 
-The `.namespaces` file uses a simple `<stereotype>=<namespace URI>` format with one mapping per line:
+The `.namespaces` file uses a simple `<stereotype>=<namespace URI>` format with one mapping per line. Lines that start with `#` are comments, and blank lines are ignored, so you can document the file and group its mappings. For example:
 
 ```
-adms=http://www.w3.org/ns/adms#
+# Stereotype-to-namespace mappings for CDPSM-68968-13-ed2.qea.
+# One mapping per line: <stereotype>=<namespace URI>.
+# Lines that start with # are comments.
+
+# CGMES European extensions
 European=http://iec.ch/TC57/CIM100-European#
-euvoc=http://publications.europa.eu/ontology/euvoc#
-dc=http://purl.org/dc/elements/1.1/#
-dcat=http://www.w3.org/ns/dcat#
-dct=http://purl.org/dc/terms/#
-dcterms=http://purl.org/dc/terms/#
-dm=http://iec.ch/TC57/61970-552/DifferenceModel/1#
-eumd=http://entsoe.eu/ns/Metadata-European#
-GB=http://GB/placeholder/ext#
-md=http://iec.ch/TC57/61970-552/ModelDescription/1#
+
+# ENTSO-E Network Codes and their metadata
 NC=http://entsoe.eu/ns/nc#
-owl=http://www.w3.org/2002/07/owl#
-prof=http://www.w3.org/ns/dx/prof/#
-profcim=http://iec.ch/TC57/ns/CIM/prof-cim#
-prov=http://www.w3.org/ns/prov#
-rdf=http://www.w3.org/1999/02/22-rdf-syntax-ns#
-rdfs=http://www.w3.org/2000/01/rdf-schema#
-skos=http://www.w3.org/2004/02/skos/core#
-sh=http://www.w3.org/ns/shacl#
-xsd=http://www.w3.org/2001/XMLSchema#
+eumd=http://entsoe.eu/ns/Metadata-European#
 ```
 
 ## Profile Namespaces

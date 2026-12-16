@@ -24,8 +24,7 @@
 #					'uri'  is the namespace URI for classes and properties defined therein 
 #
 # A statement that names a package CIMTool cannot match is ignored without any
-# message. This file assumes the "Add package names to default schema namespace"
-# option is turned off.
+# message.
 #
  
 package:Extensions     uml:baseuri "http://www.ucaiug.org/CIM100/extensions#" .
