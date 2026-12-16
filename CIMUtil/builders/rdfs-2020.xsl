@@ -275,7 +275,7 @@
 		<rdf:Description rdf:about="{if (starts-with(@baseResource, concat($ontologyURI, '#'))) then concat('#', substring-after(@baseResource, '#')) else @baseResource }">
 			<cims:stereotype>enum</cims:stereotype>
 			<xsl:call-template name="stereotypes"/>	
-			<xsl:variable name="type" select="substring-before(@baseResource, concat('.', @name))"/>
+			<xsl:variable name="type" select="../@baseClass"/>
 			<rdf:type rdf:resource="{if (starts-with($type, concat($ontologyURI, '#'))) then concat('#', substring-after($type, '#')) else $type }"/>
 			<xsl:if test="a:Comment|a:Note"><rdfs:comment rdf:datatype="http://www.w3.org/2001/XMLSchema#string"><xsl:apply-templates select="." mode="comments"/></rdfs:comment></xsl:if>
 			<rdfs:label xml:lang="en"><xsl:value-of select="@name"/></rdfs:label>

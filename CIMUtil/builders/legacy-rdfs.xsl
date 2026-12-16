@@ -224,7 +224,7 @@
 				<xsl:variable name="stereotype" select="."/>
 				<cims:stereotype rdf:resource="{$stereotype}"/>
 			</xsl:for-each>	
-			<xsl:variable name="type" select="substring-before(@baseResource, concat('.', @name))"/>
+			<xsl:variable name="type" select="../@baseClass"/>
 			<rdf:type rdf:resource="{if (starts-with($type, concat($ontologyURI, '#'))) then concat('#', substring-after($type, '#')) else $type }"/>
 			<xsl:if test="a:Comment|a:Note"><rdfs:comment><xsl:apply-templates select="." mode="comments"/></rdfs:comment></xsl:if>
 			<rdfs:label><xsl:value-of select="@name"/></rdfs:label>

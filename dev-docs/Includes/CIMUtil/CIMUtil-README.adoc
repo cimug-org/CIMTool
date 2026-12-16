@@ -109,6 +109,7 @@ CIMUtil/
         │   ├── OWLGenerator.java     ← OWL/RDF output generator
         │   ├── RDFSGenerator.java    ← RDFS output generator
         │   ├── SchemaGenerator.java  ← XSD schema generator base
+        │   ├── SchemaMerger.java     ← Chooses the base CIM schema and merges the schema files
         │   ├── ProfileSerializer.java ← Profile serialization
         │   ├── CopyrightTemplates.java ← Copyright template year substitution
         │   ├── ProfileReorganizer.java / Reorganizer.java ← Profile structure operations
@@ -136,8 +137,10 @@ CIMUtil/
         │   └── ValidatorUtil.java    ← Shared validation helpers
         └── xmi/                      ← XMI and EA project import
             ├── EAPParser.java        ← Sparx EA .eap / .eapx file parser (via UCanAccess JDBC)
+            ├── EAPJackcessOpener.java ← Opens an .eap / .eapx file for UCanAccess; reads Jet 3.5 text as Windows-1252
             ├── QEAParser.java        ← Sparx EA .qea / .qeax (SQLite) file parser
-            ├── EAProjectParser.java / EAProjectParserFactory.java ← EA project parser facade
+            ├── EAProjectParser.java / EAProjectParserFactory.java ← EA project parser facade; the one list of
+            │                         EA project file extensions (EXTENSIONS, isEAProject)
             ├── XMIParser.java / XMIModel.java ← XMI file parser
             ├── CIMInterpreter*.java  ← CIM-specific XMI interpretation
             ├── UMLInterpreter.java   ← Generic UML XMI interpretation
@@ -455,6 +458,39 @@ results are written as an AsciiDoc report named after the schema file
 (`<schema>.adoc`) beside the schema in the project's `Schema/` folder. The
 includes, styles, themes and images that the report uses are copied from
 `import-reports/` into `Schema/.import-reports/`.
+
+
+
+=== Merging Schema Files
+
+`SchemaMerger` in `profiles/` merges a project's schema files into the single
+schema that profiles are built against, and makes the project's base CIM schema
+its ontology (https://github.com/cimug-org/CIMTool/issues/391[Issue #391]). Both the `cimtool-cli` merge and the CIMTool
+plug-in's schema cache use it.
+
+The base CIM schema is the project's Enterprise Architect project file (`.eap`,
+`.eapx`, `.qea` or `.qeax`), since a project can have only one and it is always
+the base; otherwise the one schema file flagged with `tool:canonical_schema` in
+`.cimtool-settings`; otherwise the only schema file; otherwise the one schema
+file whose `tool:schema_namespace` equals the Schema Namespace preference
+(`http://iec.ch/TC57/CIM100#` by default). Two Enterprise Architect project files
+are an error. A flag on another file beside an Enterprise Architect project file
+is ignored with a warning. When there is no base, or the base's ontology header
+cannot be used, `SchemaMerger` reports the problem with the files involved, and
+the merged schema has no ontology.
+
+`SchemaMerger.selectBase()` makes the same choice from the files' names and
+settings alone, without their models, for callers that need only the base's
+namespace.
+
+The merged schema combines every schema file's model with one additional graph,
+in which the base's ontology header imports the header of every other schema
+file. `OntModel.getValidOntology()`, which returns the one header that no other
+header imports, therefore returns the base. The schema files' own `owl:imports`
+statements are hidden from the merged schema: in OWL a dependent ontology
+imports the one it depends on, so an extension file that imports the base would
+otherwise point the opposite way to the imports added for the merge. Nothing is
+written to the schema files' models, which are cached and shared.
 
 
 

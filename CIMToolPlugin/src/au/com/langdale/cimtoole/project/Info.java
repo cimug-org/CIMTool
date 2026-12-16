@@ -11,6 +11,9 @@ import java.io.InputStreamReader;
 import java.net.URI;
 import java.net.URL;
 import java.nio.charset.Charset;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
 import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
@@ -40,7 +43,9 @@ import au.com.langdale.cimtoole.CIMToolPlugin;
 import au.com.langdale.cimtoole.registries.ModelParserRegistry;
 import au.com.langdale.colors.util.ColorUtils;
 import au.com.langdale.profiles.CopyrightTemplates;
+import au.com.langdale.profiles.SchemaMerger;
 import au.com.langdale.util.Jobs;
+import au.com.langdale.xmi.EAProjectParserFactory;
 
 /**
  * A set of utilities that define the file locations, file types, properties and
@@ -160,21 +165,21 @@ public class Info implements QualifiedNames {
 				&& !hasExt(resource, "merged-owl") && isParseable((IFile) resource);
 	}
 
+	/**
+	 * Returns true if the resource is an Enterprise Architect project file in the
+	 * project's Schema folder. The extensions are those of
+	 * {@link EAProjectParserFactory#EXTENSIONS}.
+	 */
 	public static boolean isEAProject(IResource resource) {
-		return isFile(resource, "Schema", "eap", "eapx", "qea", "qeax");
+		return isFile(resource, "Schema", EAProjectParserFactory.EXTENSIONS.toArray(new String[0]));
 	}
 
+	/**
+	 * Returns true if the file is an Enterprise Architect project file, judged by
+	 * its extension ({@link EAProjectParserFactory#isEAProject(String)}).
+	 */
 	public static boolean isEAProject(IFile file) {
-		String[] eaExts = new String[] { "eap", "eapx", "qea", "qeax" };
-		String ext = file.getFileExtension();
-		if (ext == null)
-			return false;
-		ext = ext.toLowerCase();
-		for (String anExt : eaExts) {
-			if (ext.equals(anExt))
-				return true;
-		}
-		return false;
+		return EAProjectParserFactory.isEAProject(file.getName());
 	}
 
 	public static boolean isSettings(IResource resource) {
@@ -890,18 +895,60 @@ public class Info implements QualifiedNames {
 		return CIMToolPlugin.getBuilderPreferences().getPreference(resource, CURRENT_PROFILE_PREVIEW_STYLE);
 	}
 
+	/**
+	 * Returns the namespace of the project's base CIM schema (issue #391), or the
+	 * Schema Namespace preference when the project has no base CIM schema. The base
+	 * is chosen from the schema files' names and settings alone, without parsing
+	 * them.
+	 */
 	public static String getSchemaNamespace(IProject project) throws CoreException {
-		IResource[] schemas = getSchemaFolder(project.getProject()).members();
+		SchemaMerger.SchemaFile base = selectBaseSchema(project).getBase();
+		if (base != null && base.getNamespace() != null)
+			return base.getNamespace();
+		return getPreference(SCHEMA_NAMESPACE);
+	}
+
+	/**
+	 * Chooses the project's base CIM schema from its schema files' names and
+	 * settings alone, without parsing them (issue #391). The selection's problems
+	 * are those of the choice itself; problems with the base's ontology header are
+	 * found only when the files are merged.
+	 */
+	public static SchemaMerger.Selection selectBaseSchema(IProject project) throws CoreException {
+		return SchemaMerger.selectBase(getSchemaFiles(project), getPreference(SCHEMA_NAMESPACE));
+	}
+
+	/**
+	 * Lists the project's schema files, sorted by name, with their namespaces and
+	 * base CIM schema flags but without their models (issue #391).
+	 */
+	public static List<SchemaMerger.SchemaFile> getSchemaFiles(IProject project) throws CoreException {
+		IFolder folder = getSchemaFolder(project.getProject());
+		if (!folder.exists())
+			return new ArrayList<SchemaMerger.SchemaFile>();
+		IResource[] schemas = folder.members();
+		Arrays.sort(schemas, new Comparator<IResource>() {
+			public int compare(IResource a, IResource b) {
+				return a.getName().compareTo(b.getName());
+			}
+		});
+		Settings settings = CIMToolPlugin.getSettings();
+		List<SchemaMerger.SchemaFile> files = new ArrayList<SchemaMerger.SchemaFile>();
 		for (int ix = 0; ix < schemas.length; ix++) {
 			IResource schema = schemas[ix];
-			if (isSchema(schema)) {
-				Settings settings = CIMToolPlugin.getSettings();
-				String ns = settings.getSetting(schema, SCHEMA_NAMESPACE);
-				if (ns != null)
-					return ns;
-			}
+			if (isSchema(schema))
+				files.add(new SchemaMerger.SchemaFile(schema.getName(), null,
+						settings.getSetting(schema, SCHEMA_NAMESPACE), isFlaggedAsBaseSchema(schema)));
 		}
-		return getPreference(SCHEMA_NAMESPACE);
+		return files;
+	}
+
+	/**
+	 * Returns true if the schema file is flagged as the project's base CIM schema
+	 * ({@code tool:canonical_schema}).
+	 */
+	public static boolean isFlaggedAsBaseSchema(IResource schema) {
+		return "true".equalsIgnoreCase(CIMToolPlugin.getSettings().getSetting(schema, CANONICAL_SCHEMA));
 	}
 
 	public static String getSchemaNamespace(IResource schemaFile) throws CoreException {
