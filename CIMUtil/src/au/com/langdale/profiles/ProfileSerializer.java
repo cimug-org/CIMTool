@@ -275,7 +275,7 @@ public class ProfileSerializer extends AbstractReader {
 			templates.clear();
 			setStyleSheet(getClass().getResourceAsStream("indent-xml.xsl"), null);
 		} else {
-			setStyleSheet(getClass().getResourceAsStream(name + ".xsl"), null);
+			setStyleSheet(standardStyleSheet(name), null);
 		}
 	}
 
@@ -284,7 +284,21 @@ public class ProfileSerializer extends AbstractReader {
 	 */
 	public void addStyleSheet(String name) throws TransformerConfigurationException {
 		if (name != null)
-			addStyleSheet(getClass().getResourceAsStream(name + ".xsl"), "");
+			addStyleSheet(standardStyleSheet(name), "");
+	}
+
+	/**
+	 * Opens a stylesheet from the standard set.
+	 *
+	 * @throws TransformerConfigurationException naming the builder, if the
+	 *                                           standard set has no stylesheet of
+	 *                                           that name
+	 */
+	private InputStream standardStyleSheet(String name) throws TransformerConfigurationException {
+		InputStream stylesheet = getClass().getResourceAsStream(name + ".xsl");
+		if (stylesheet == null)
+			throw new TransformerConfigurationException("No stylesheet found for builder '" + name + "'");
+		return stylesheet;
 	}
 
 	/**

@@ -29,10 +29,17 @@ import au.com.langdale.cimtoole.CIMToolPlugin;
  * newer CIMTool release (issue #310).
  *
  * <p>
- * Each project carries a stamp recording the CIMTool version that last
- * regenerated all of its artifacts. A project whose stamp is missing or older
- * than the running version has its profile artifacts regenerated once, in a
- * background job, after which it is stamped with the running version.
+ * Each project carries a stamp recording the CIMTool version whose builders
+ * were last run over the whole project. A project whose stamp is missing or
+ * older than the running version has its profile artifacts regenerated once, in
+ * a background job, after which it is stamped with the running version.
+ * </p>
+ *
+ * <p>
+ * The stamp records that the builders were run, not that every artifact could
+ * be generated. An artifact that cannot be generated, for example because its
+ * builder is not installed, is reported and does not hold the stamp back, since
+ * regenerating the project again at every start would not generate it either.
  * </p>
  *
  * <p>
@@ -47,7 +54,7 @@ public final class UpgradeRegeneration {
 
 	/**
 	 * The persistent property holding the CIMTool version, as major.minor.micro,
-	 * that last regenerated all of the project's artifacts.
+	 * whose builders were last run over the whole project.
 	 */
 	public static final QualifiedName LAST_FULL_BUILD_VERSION = new QualifiedName(CIMToolPlugin.PLUGIN_ID,
 			"lastFullBuildVersion");
@@ -151,11 +158,19 @@ public final class UpgradeRegeneration {
 
 	/**
 	 * Regenerates the project's profile artifacts and stamps it with the running
-	 * version.
+	 * version. The project is stamped once every artifact has been attempted, so
+	 * an artifact that cannot be generated does not cause the regeneration to be
+	 * repeated at the next start.
+	 *
+	 * @throws CoreException naming each artifact that could not be generated, after
+	 *                       the project has been stamped, or if the project could
+	 *                       not be read, in which case it is not stamped
 	 */
 	public static void regenerate(IProject project, IProgressMonitor monitor) throws CoreException {
-		CIMBuilder.regenerateProfileArtifacts(project, monitor);
+		IStatus result = CIMBuilder.regenerateProfileArtifacts(project, monitor);
 		stampRunningVersion(project);
+		if (!result.isOK())
+			throw new CoreException(result);
 	}
 
 	/**
@@ -222,9 +237,13 @@ public final class UpgradeRegeneration {
 							regenerate(project, progress.split(1));
 							CIMToolPlugin.getDefault().getLog().info("Regenerated CIMTool artifacts in project "
 									+ project.getName() + " after upgrade to " + getRunningVersion());
+						} catch (OperationCanceledException e) {
+							throw e;
 						} catch (CoreException | RuntimeException e) {
-							// The project keeps its older stamp, so it is retried at the next startup
-							// or when it is next opened. The remaining projects are still regenerated.
+							// The artifacts that could not be generated are named in the error. The
+							// project has been stamped unless it could not be read at all, in which
+							// case it is retried at the next startup or when it is next opened. The
+							// remaining projects are still regenerated.
 							CIMToolPlugin.getDefault().getLog().error("Could not regenerate CIMTool artifacts in project "
 									+ project.getName() + " after upgrade to " + getRunningVersion(), e);
 						}
