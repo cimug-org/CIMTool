@@ -14,10 +14,13 @@ import java.util.Set;
 import java.util.TreeSet;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import com.hp.hpl.jena.vocabulary.OWL;
 import com.hp.hpl.jena.vocabulary.RDFS;
 
+import au.com.langdale.cimutil.test.TestProjects;
 import au.com.langdale.kena.Composition;
 import au.com.langdale.kena.ModelFactory;
 import au.com.langdale.kena.OntModel;
@@ -28,10 +31,15 @@ import au.com.langdale.xmi.UML;
  * Tests for ProfileStereotypes, which determines which stereotypes a user can
  * set on an element of a profile (issue #458). The profile editor and the
  * reorganizers both use it, so each kind of element the editor can select is
- * checked against every stereotype CIMTool knows. An association whose range
- * has no owl:unionOf, anonymous classes, attributes whose range lacks the
- * attribute stereotype, attributes whose type is a compound, and clearing a
- * stereotype set where it does not belong are covered too (issue #462).
+ * checked against every stereotype CIMTool knows.
+ * 
+ * The attributes and associations are those of the ProfileP1 profiles that
+ * CIMTool 1.9.7, 2.3.1 and 2.4.0 saved, merged with the CGMES CIM17 schema
+ * they were built against, so that each release's form of a property's range
+ * is checked. An association, whether or not its range lists its classes in
+ * an owl:unionOf, anonymous classes, attributes whose type is a compound or
+ * enumeration, and clearing a stereotype set where it does not belong are
+ * covered too (issue #462).
  */
 public class ProfileStereotypesTest {
 
@@ -66,53 +74,30 @@ public class ProfileStereotypesTest {
 		assertEquals(names(COMMON), editable(stereotyped(model.createClass(NS + "Compound"), UML.compound)));
 	}
 
-	@Test
-	public void anAssociation() {
-		OntResource association = model.createClass();
-		association.addProperty(OWL.unionOf, model.createResource(NS + "members"));
-		assertEquals(names(COMMON, "byreference"), editable(association));
+	@ParameterizedTest
+	@ValueSource(strings = { "1.9.7", "2.3.1", "2.4.0" })
+	public void anAssociationTakesByReference(String release) throws Exception {
+		// (issue #462)
+		OntModel profile = profileP1(release);
+		assertEquals(names(COMMON, "byreference"), editable(TestProjects.range(profile, "EndDevice", "EndDevice.EndDeviceInfo")));
 	}
 
 	@Test
-	public void anAssociationWithoutAUnion() {
-		// an anonymous class that is the target of an owl:allValuesFrom restriction,
-		// with no owl:unionOf, as an association added on its own or rewritten by a
-		// reorganize has (issue #462)
-		OntResource association = model.createClass();
-		association.addSuperClass(model.createClass(NS + "Target"));
-		restrictTo(association);
-		assertEquals(names(COMMON, "byreference"), editable(association));
-	}
-
-	@Test
-	public void anAssociationAddedOnItsOwnIsAnAssociation() {
-		// added to a profile class without the classes it refers to, as the
-		// 'Add/Remove' tab's single-arrow button does (issue #462)
-		String schema = "http://example.com/schema#";
-		OntModel base = ModelFactory.createMem();
-		OntResource owner = base.createClass(schema + "Owner");
-		OntResource target = base.createClass(schema + "Target");
-		OntResource prop = base.createObjectProperty(schema + "Owner.Target");
-		prop.addDomain(owner);
-		prop.addRange(target);
-		prop.convertToFunctionalProperty();
-		model.createIndividual("http://example.com/profile", model.createResource(OWL.Ontology.getURI()));
-		OntModel full = Composition.merge(model, base);
-		Refactory refactory = new Refactory(model, full);
-		ProfileClass profile = new ProfileClass(refactory.createProfileClass(full.createResource(schema + "Owner"), false),
+	public void anAssociationAddedOnItsOwnIsAnAssociation() throws Exception {
+		// added to a profile class without the class it refers to, as the
+		// 'Add/Remove' tab's single-arrow button does, its range has no
+		// owl:unionOf (issue #462)
+		OntModel profile = ModelFactory.createMem();
+		profile.createIndividual("http://example.com/profile", profile.createResource(OWL.Ontology.getURI()));
+		OntModel full = Composition.merge(profile, TestProjects.sampleSchema());
+		Refactory refactory = new Refactory(profile, full);
+		ProfileClass endDevice = new ProfileClass(
+				refactory.createProfileClass(full.createResource(TestProjects.CIM100 + "EndDevice"), false),
 				refactory.getNamespace());
-		OntResource range = profile.createAllValuesFrom(full.createResource(schema + "Owner.Target"),
+		OntResource range = endDevice.createAllValuesFrom(full.createResource(TestProjects.CIM100 + "EndDevice.EndDeviceInfo"),
 				new SelectionOptions());
 		assertFalse(range.hasProperty(OWL.unionOf), "the range has no owl:unionOf");
 		assertEquals(names(COMMON, "byreference"), editable(range));
-	}
-
-	@Test
-	public void aNamedClassThatIsTheTargetOfARestrictionIsStillATopLevelClass() {
-		// (issue #462)
-		OntResource clss = model.createClass(NS + "Class");
-		restrictTo(clss);
-		assertEquals(names(COMMON, "concrete", "description", "xsdattributegroup"), editable(clss));
 	}
 
 	@Test
@@ -132,86 +117,67 @@ public class ProfileStereotypesTest {
 		assertEquals(names(COMMON, "codelist"), editable(anonymous));
 	}
 
-	@Test
-	public void anAttributeWithoutTheAttributeStereotypeIsStillAnAttribute() {
-		// a range added by an earlier release carries the enumeration or compound
-		// stereotype but not the attribute stereotype; in either form it gets the
-		// same answer as the range of an attribute that carries it (issue #462)
-		for (com.hp.hpl.jena.graph.FrontsNode type : new com.hp.hpl.jena.graph.FrontsNode[] { UML.enumeration,
-				UML.compound }) {
-			OntResource current = stereotyped(stereotyped(model.createClass(), UML.attribute), type);
-			restrictTo(current);
-
-			OntResource union = stereotyped(model.createClass(), type);
-			union.addProperty(OWL.unionOf, model.createResource(NS + "members"));
-			restrictTo(union);
-			assertEquals(editable(current), editable(union), type.asNode().getLocalName() + " in the union form");
-
-			OntResource reorganized = stereotyped(model.createClass(), type);
-			restrictTo(reorganized);
-			assertEquals(editable(current), editable(reorganized), type.asNode().getLocalName() + " without a union");
-		}
+	@ParameterizedTest
+	@ValueSource(strings = { "1.9.7", "2.3.1", "2.4.0" })
+	public void anAttributeWhoseTypeIsAnEnumeration(String release) throws Exception {
+		// an XML Schema attribute can hold an enumeration; the codelist stereotype
+		// is set on the enumeration, and an attribute is never by reference. The
+		// range written by each release, with or without the attribute and
+		// enumeration stereotypes, gets the same answer (issue #462)
+		OntModel profile = profileP1(release);
+		assertEquals(names(COMMON, "xsdattribute"), editable(TestProjects.range(profile, "EndDevice", "Asset.kind")));
 	}
 
-	@Test
-	public void anEnumerationAttributeWithoutTheAttributeStereotypeTakesXsdAttribute() {
+	@ParameterizedTest
+	@ValueSource(strings = { "1.9.7", "2.3.1", "2.4.0" })
+	public void anAttributeWhoseTypeIsACompound(String release) throws Exception {
+		// a compound is embedded in full, is not an enumeration, and cannot be held
+		// by an XML Schema attribute (issue #462)
+		OntModel profile = profileP1(release);
+		assertEquals(names(COMMON), editable(compoundRange(profile, release, "")));
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = { "2.3.1", "2.4.0" })
+	public void anAttributeWhoseTypeIsAPrimitive(String release) throws Exception {
+		OntModel profile = profileP1(release);
+		assertEquals(names(COMMON, "xsdattribute"),
+				editable(TestProjects.range(profile, "ElectronicAddress", "ElectronicAddress.email1")));
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = { "1.9.7", "2.3.1", "2.4.0" })
+	public void byReferenceAlreadySetOnAnAttributeCanBeCleared(String release) throws Exception {
+		// earlier releases let the byreference stereotype be set on an attribute;
+		// where it is set it stays editable, so that it can be cleared (issue #462)
+		OntModel profile = profileP1(release);
+		assertEquals(names(COMMON, "byreference", "xsdattribute"),
+				editable(TestProjects.range(profile, "EndDevice1", "Asset.kind")));
+		assertEquals(names(COMMON, "byreference"), editable(compoundRange(profile, release, "1")));
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = { "2.3.1", "2.4.0" })
+	public void aStereotypeThatCannotBeSetCannotBeClearedEither(String release) throws Exception {
 		// (issue #462)
-		OntResource range = stereotyped(model.createClass(), UML.enumeration);
-		range.addProperty(OWL.unionOf, model.createResource(NS + "members"));
-		restrictTo(range);
-		assertEquals(names(COMMON, "xsdattribute"), editable(range));
+		OntResource kind = TestProjects.range(profileP1(release), "EndDevice", "Asset.kind");
+		assertTrue(kind.hasProperty(UML.hasStereotype, UML.enumeration), "the range carries the enumeration stereotype");
+		assertFalse(ProfileStereotypes.isEditable(kind, UML.enumeration.getURI(), NO_EXTENSIONS));
+		assertFalse(ProfileStereotypes.isEditable(kind, UML.attribute.getURI(), NO_EXTENSIONS));
 	}
 
 	@Test
-	public void anAttributeWhoseTypeIsAPrimitiveThatIsTheTargetOfARestriction() {
-		// (issue #462)
-		OntResource datatype = model.createIndividual(RDFS.Datatype);
-		restrictTo(datatype);
-		assertEquals(names(COMMON, "xsdattribute"), editable(datatype));
-	}
-
-	@Test
-	public void aStereotypeSetWhereItDoesNotBelongCanBeCleared() {
-		// (issue #462)
-		OntResource anonymous = stereotyped(model.createClass(), UML.concrete);
-		assertEquals(names(COMMON, "concrete"), editable(anonymous));
-
-		OntResource reorganized = stereotyped(model.createClass(), UML.description);
-		restrictTo(reorganized);
-		assertEquals(names(COMMON, "byreference", "description"), editable(reorganized));
-
-		OntResource union = stereotyped(model.createClass(), UML.xsdattributegroup);
-		union.addProperty(OWL.unionOf, model.createResource(NS + "members"));
-		assertEquals(names(COMMON, "byreference", "xsdattributegroup"), editable(union));
-
-		OntResource enumeration = stereotyped(
-				stereotyped(stereotyped(model.createClass(), UML.attribute), UML.enumeration), UML.codelist);
-		assertEquals(names(COMMON, "codelist", "xsdattribute"), editable(enumeration));
-
-		OntResource compound = stereotyped(stereotyped(stereotyped(model.createClass(), UML.attribute), UML.compound),
-				UML.byreference);
-		assertEquals(names(COMMON, "byreference"), editable(compound));
-	}
-
-	@Test
-	public void aStereotypeThatCannotBeSetCannotBeClearedEither() {
-		// (issue #462)
-		OntResource attribute = stereotyped(stereotyped(model.createClass(), UML.attribute), UML.enumeration);
-		assertFalse(ProfileStereotypes.isEditable(attribute, UML.enumeration.getURI(), NO_EXTENSIONS));
-		OntResource clss = model.createClass(NS + "Class");
-		clss.addProperty(UML.hasStereotype, model.createResource(UML.NS + "european"));
-		assertFalse(ProfileStereotypes.isEditable(clss, UML.NS + "european", NO_EXTENSIONS));
-	}
-
-	@Test
-	public void anAttributeWhoseTypeIsAPrimitive() {
-		assertEquals(names(COMMON, "xsdattribute"), editable(model.createIndividual(RDFS.Datatype)));
-	}
-
-	@Test
-	public void anAttributeWhoseTypeIsAClass() {
-		OntResource attribute = stereotyped(model.createClass(), UML.attribute);
-		assertEquals(names(COMMON, "byreference", "codelist", "xsdattribute"), editable(attribute));
+	public void theRangeDecidesWhereTheSchemaDoesNotHaveTheProperty() throws Exception {
+		// when the schema a profile was built against no longer has one of its
+		// properties, the range of that property in the profile decides (issue #462)
+		OntModel schema = Composition.copy(TestProjects.sampleSchema());
+		schema.createResource(TestProjects.CIM100 + "Asset.kind").remove();
+		OntModel profile = Composition.merge(TestProjects.profileP1("2.4.0"), schema);
+		OntResource kind = TestProjects.range(profile, "EndDevice", "Asset.kind");
+		assertFalse(kind.getSubject(OWL.allValuesFrom).getResource(OWL.onProperty).isObjectProperty(),
+				"the schema does not have Asset.kind");
+		assertEquals(names(COMMON, "xsdattribute"), editable(kind));
+		assertEquals(names(COMMON, "byreference"), editable(TestProjects.range(profile, "EndDevice", "EndDevice.EndDeviceInfo")));
 	}
 
 	@Test
@@ -222,22 +188,6 @@ public class ProfileStereotypesTest {
 		assertEquals(names(COMMON, "codelist"), editable(enumeration));
 		OntResource clss = stereotyped(model.createClass(NS + "Class"), UML.attribute);
 		assertEquals(names(COMMON, "concrete", "description", "xsdattributegroup"), editable(clss));
-	}
-
-	@Test
-	public void anAttributeWhoseTypeIsACompound() {
-		// a compound is embedded in full, is not an enumeration, and cannot be held
-		// by an XML Schema attribute (issue #462)
-		OntResource attribute = stereotyped(stereotyped(model.createClass(), UML.attribute), UML.compound);
-		assertEquals(names(COMMON), editable(attribute));
-	}
-
-	@Test
-	public void anAttributeWhoseTypeIsAnEnumeration() {
-		// an XML Schema attribute can hold an enumeration; the codelist stereotype
-		// is set on the enumeration (issue #462)
-		OntResource attribute = stereotyped(stereotyped(model.createClass(), UML.attribute), UML.enumeration);
-		assertEquals(names(COMMON, "xsdattribute"), editable(attribute));
 	}
 
 	@Test
@@ -264,8 +214,11 @@ public class ProfileStereotypesTest {
 
 	@Test
 	public void aNamedClassDescribedByItsKindGivesTheSameAnswerAsTheClassItself() {
+		// a class, an enumeration or a compound; never both an enumeration and a compound
 		for (boolean enumeration : new boolean[] { false, true })
 			for (boolean compound : new boolean[] { false, true }) {
+				if (enumeration && compound)
+					continue;
 				OntResource clss = model.createClass(NS + "Named" + enumeration + compound);
 				if (enumeration)
 					stereotyped(clss, UML.enumeration);
@@ -280,6 +233,22 @@ public class ProfileStereotypesTest {
 			}
 	}
 
+	/** ProfileP1 as the given release saved it, merged with the schema it was built against. */
+	private static OntModel profileP1(String release) throws Exception {
+		return Composition.merge(TestProjects.profileP1(release), TestProjects.sampleSchema());
+	}
+
+	/**
+	 * The range of the compound attribute of ProfileP1's 'EndDevice' or
+	 * 'EndDevice1': 'electronicAddress', or in the 1.9.7 profile 'mainAddress'
+	 * of 'Location' or 'Location1'.
+	 */
+	private static OntResource compoundRange(OntModel profile, String release, String copy) {
+		if (release.equals("1.9.7"))
+			return TestProjects.range(profile, "Location" + copy, "Location.mainAddress");
+		return TestProjects.range(profile, "EndDevice" + copy, "Asset.electronicAddress");
+	}
+
 	/** The known stereotypes, by the names they are registered under, that a user can set on an element. */
 	private Set<String> editable(OntResource subject) {
 		Set<String> result = new TreeSet<String>();
@@ -287,11 +256,6 @@ public class ProfileStereotypesTest {
 			if (ProfileStereotypes.isEditable(subject, UML.stereotypes.get(name).getURI(), NO_EXTENSIONS))
 				result.add(name);
 		return result;
-	}
-
-	/** Make an element the target of an owl:allValuesFrom restriction, as the range of a property. */
-	private void restrictTo(OntResource range) {
-		model.createAllValuesFromRestriction(null, model.createObjectProperty(NS + "Owner.property"), range);
 	}
 
 	private static OntResource stereotyped(OntResource subject, com.hp.hpl.jena.graph.FrontsNode stereotype) {

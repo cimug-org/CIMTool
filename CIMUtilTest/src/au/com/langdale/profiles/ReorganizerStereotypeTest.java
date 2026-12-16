@@ -16,11 +16,14 @@ import java.util.Set;
 import java.util.TreeSet;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import com.hp.hpl.jena.graph.FrontsNode;
 import com.hp.hpl.jena.vocabulary.OWL;
 
 import au.com.langdale.cim.CIMS;
+import au.com.langdale.cimutil.test.TestProjects;
 import au.com.langdale.kena.Composition;
 import au.com.langdale.kena.ModelFactory;
 import au.com.langdale.kena.OntModel;
@@ -179,15 +182,20 @@ public class ReorganizerStereotypeTest {
 		}
 	}
 
-	@Test
-	public void anAssociationIsStillAnAssociationToTheProfileEditorAfterAReorganize() {
+	@ParameterizedTest
+	@ValueSource(strings = { "1.9.7", "2.3.1", "2.4.0" })
+	public void anAssociationIsStillAnAssociationToTheProfileEditorAfterAReorganize(String release) throws Exception {
 		// a reorganize rewrites the range of an association without the owl:unionOf
-		// the 'Add/Remove' tab gives it, and the profile editor must recognize both
-		// forms (issue #462)
-		Fixture f = new Fixture();
-		assertAssociation(f.associationRange(f.profile, "Child.Target"), "before a reorganize");
-		for (Option option : Option.values())
-			assertAssociation(f.associationRange(f.reorganize(option), "Child.Target"), option.toString());
+		// the 'Add/Remove' tab gives it; the profile editor, which sees the profile
+		// together with its schema, must still recognize the association and the
+		// enumeration attribute in ProfileP1 as each release saved it (issue #462)
+		OntModel schema = TestProjects.sampleSchema();
+		for (Option option : Option.values()) {
+			OntModel full = Composition.merge(reorganized(option, TestProjects.profileP1(release), schema), schema);
+			String when = release + ", " + option;
+			assertAssociation(TestProjects.range(full, "EndDevice", "EndDevice.EndDeviceInfo"), when);
+			assertNotByReference(TestProjects.range(full, "EndDevice", "Asset.kind"), when);
+		}
 	}
 
 	private static void assertAssociation(OntResource range, String when) {
@@ -196,6 +204,35 @@ public class ReorganizerStereotypeTest {
 		for (FrontsNode stereotype : new FrontsNode[] { UML.concrete, UML.description, UML.xsdattributegroup })
 			assertFalse(ProfileStereotypes.isEditable(range, stereotype.asNode().getURI(), none),
 					when + ": " + stereotype.asNode().getLocalName());
+	}
+
+	/**
+	 * ByReference cannot be set on an attribute, and is editable only where it is
+	 * already set, so that it can be cleared. A reorganize merges the profile
+	 * classes of a schema class, so 'kind' can carry it from 'EndDevice1'.
+	 */
+	private static void assertNotByReference(OntResource range, String when) {
+		Set<String> none = Collections.<String>emptySet();
+		assertEquals(range.hasProperty(UML.hasStereotype, UML.byreference),
+				ProfileStereotypes.isEditable(range, UML.byreference.getURI(), none), when + ": ByReference");
+		assertTrue(ProfileStereotypes.isEditable(range, UML.xsdattribute.getURI(), none), when + ": XSDattribute");
+	}
+
+	/** A profile reorganized against a schema with one of the reorganize options. */
+	private static OntModel reorganized(Option option, OntModel source, OntModel schema) {
+		Reorganizer reorganizer;
+		switch (option) {
+		case SCHEMA:
+			reorganizer = new SchemaReorganizer(source, schema, false);
+			break;
+		case PROFILE:
+			reorganizer = new ProfileReorganizer(source, schema, false);
+			break;
+		default:
+			reorganizer = new Reorganizer(source, schema, false);
+		}
+		reorganizer.run();
+		return reorganizer.getResult();
 	}
 
 	// ------------------------------------------------------------------
@@ -317,16 +354,6 @@ public class ReorganizerStereotypeTest {
 			OntResource clss = model.createResource(namespace + name);
 			assertTrue(clss.isClass(), "the profile contains the class " + name);
 			return written(model, namespace + name, UML.hasStereotype);
-		}
-
-		/** The range of an association, the target of the restriction on it, as a profile records it. */
-		OntResource associationRange(OntModel model, String property) {
-			for (ResIterator it = model.listSubjectsWithProperty(OWL.onProperty, model.createResource(SCHEMA + property)); it.hasNext();) {
-				OntResource range = it.nextResource().getResource(OWL.allValuesFrom);
-				if (range != null)
-					return range;
-			}
-			throw new AssertionError("the profile restricts the range of " + property);
 		}
 
 		/** The stereotypes on the anonymous class that stands for a property within a profile class. */

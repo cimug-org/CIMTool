@@ -25,19 +25,22 @@ import au.com.langdale.xmi.UML;
  * the root of the profile. Stereotypes defined in a project's stereotype
  * extensions file are editable on any element.
  * 
- * The range of an association is an anonymous class that is the target of an
- * owl:allValuesFrom restriction. When the association is added together with
- * the classes it refers to, the range also lists them in an owl:unionOf. When
- * it is added on its own, or rewritten by a reorganize, the range has no
- * owl:unionOf. Both forms are treated as an association.
+ * The range of a property in a profile is the target of an owl:allValuesFrom
+ * restriction: an anonymous class, or a datatype for an attribute whose type is
+ * a primitive. Whether the property is an attribute or an association is taken
+ * from the property in the schema, not from the stereotypes or the form of its
+ * range in the profile, which differ with the release that wrote the profile.
+ * An object property whose type in the schema is an enumeration or compound is
+ * an attribute, and any other object property is an association. Where the
+ * schema does not have the property, the range decides: it is the range of an
+ * attribute if it carries the attribute, enumeration or compound stereotype,
+ * and of an association otherwise.
  * 
- * The range of an attribute carries the attribute stereotype. A range that
- * carries the enumeration or compound stereotype but not the attribute
- * stereotype, as in profiles whose attributes were added by earlier releases,
- * is treated as the range of an attribute too. An attribute whose type is an
- * enumeration takes the xsdattribute stereotype, but not the byreference or
- * codelist stereotypes. A named class is never the range of an attribute, even
- * where an earlier release left the attribute stereotype on it.
+ * Only an association takes the byreference stereotype; an attribute never
+ * does, whatever its type. An attribute whose type is an enumeration takes the
+ * xsdattribute stereotype, but not the codelist stereotype. A named class is
+ * never the range of an attribute, even where an earlier release left the
+ * attribute stereotype on it.
  * 
  * The codelist stereotype describes an enumeration, and is set on it: on a
  * top-level enumeration, or on the local anonymous enumeration created beneath
@@ -108,16 +111,50 @@ public final class ProfileStereotypes {
 		boolean enumeration = subject.hasProperty(UML.hasStereotype, UML.enumeration);
 		boolean compound = subject.hasProperty(UML.hasStereotype, UML.compound);
 		boolean anonymous = subject.isAnon();
-		boolean range = anonymous && subject.getSubject(OWL.allValuesFrom) != null;
-		boolean attribute = (anonymous && subject.hasProperty(UML.hasStereotype, UML.attribute))
-				|| (range && (enumeration || compound));
-		boolean association = !attribute && (range || subject.hasProperty(OWL.unionOf));
+		OntResource restriction = anonymous ? subject.getSubject(OWL.allValuesFrom) : null;
+		boolean range = restriction != null;
+		OntResource property = range ? restriction.getResource(OWL.onProperty) : null;
+		boolean attribute;
+		boolean association;
+		if (isSchemaProperty(property)) {
+			// the schema says what the property is, whichever release wrote the profile
+			OntResource type = property.getRange();
+			association = isAssociation(property);
+			attribute = !association;
+			enumeration = type != null && type.hasProperty(UML.hasStereotype, UML.enumeration);
+			compound = type != null && type.hasProperty(UML.hasStereotype, UML.compound);
+		} else {
+			attribute = (anonymous && subject.hasProperty(UML.hasStereotype, UML.attribute))
+					|| (range && (enumeration || compound));
+			association = !attribute && (range || subject.hasProperty(OWL.unionOf));
+		}
 		if (isEditable(subject.isClass(), subject.isDatatype(), attribute, association, enumeration, compound,
 				anonymous, stereotypeUri))
 			return true;
 		// a stereotype a user can set somewhere, set where it does not belong, can still be cleared
 		return isUserSettable(stereotypeUri)
 				&& subject.hasProperty(UML.hasStereotype, ResourceFactory.createResource(stereotypeUri));
+	}
+
+	/**
+	 * Whether a property of the schema is an association: an object property
+	 * whose type is not an enumeration or compound. Only an association takes
+	 * the byreference stereotype.
+	 * 
+	 * @param property The property, as defined in the schema.
+	 * @return true if the property is an association.
+	 */
+	public static boolean isAssociation(OntResource property) {
+		if (property == null || !property.isObjectProperty())
+			return false;
+		OntResource type = property.getRange();
+		return type == null || !(type.hasProperty(UML.hasStereotype, UML.enumeration)
+				|| type.hasProperty(UML.hasStereotype, UML.compound));
+	}
+
+	/** Whether a property is defined in the model, as a property of the schema is. */
+	private static boolean isSchemaProperty(OntResource property) {
+		return property != null && (property.isObjectProperty() || property.isDatatypeProperty());
 	}
 
 	/**
@@ -185,10 +222,10 @@ public final class ProfileStereotypes {
 				&& !EDITABLE_ON_ASSOCIATION.contains(uri))
 			return false;
 
-		// an attribute whose type is not a primitive; the enumeration stereotype
-		// on it shows that its type is an enumeration
-		if (isClass && attribute && (EDITABLE_ON_CLASS.contains(uri)
-				|| (enumeration && (EDITABLE_ON_ASSOCIATION.contains(uri) || EDITABLE_ON_ENUMERATION.contains(uri)))))
+		// an attribute whose type is not a primitive: never by reference, and the
+		// codelist stereotype is set on its enumeration instead
+		if (isClass && attribute && (EDITABLE_ON_CLASS.contains(uri) || EDITABLE_ON_ASSOCIATION.contains(uri)
+				|| EDITABLE_ON_ENUMERATION.contains(uri)))
 			return false;
 
 		// an attribute whose type is a compound

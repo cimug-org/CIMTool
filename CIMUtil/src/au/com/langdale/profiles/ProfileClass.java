@@ -358,17 +358,6 @@ public class ProfileClass {
 		return child;
 	}
 
-	/**
-	 * Whether a property is an association, the only kind of property the
-	 * byreference stereotype applies to. An attribute whose type is an
-	 * enumeration or compound is an object property too, but carries the
-	 * attribute stereotype.
-	 */
-	private static boolean isAssociation(OntResource prop, OntResource range) {
-		return !prop.hasProperty(UML.hasStereotype, UML.attribute) && !range.hasProperty(UML.hasStereotype, UML.enumeration)
-				&& !range.hasProperty(UML.hasStereotype, UML.compound);
-	}
-
 	public OntResource createAllValuesFrom(OntResource prop, SelectionOptions selectionOptions) {
 		boolean required = selectionOptions.isPropertyRequired();
 		boolean byReference = selectionOptions.isByReference();
@@ -385,7 +374,7 @@ public class ProfileClass {
 			child = model.createClass();
 			if (range != null) {
 				child.addSuperClass(range);
-				if (byReference && isAssociation(prop, range)) {
+				if (byReference && ProfileStereotypes.isAssociation(prop)) {
 					child.addProperty(UML.hasStereotype, UML.byreference);
 				}
 			}
