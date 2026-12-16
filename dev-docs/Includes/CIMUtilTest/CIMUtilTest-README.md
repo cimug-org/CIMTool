@@ -54,6 +54,7 @@ CIMUtilTest/
 │       │   ├── NoNetworkExtension.java      ← JUnit 5 extension behind @NoNetwork
 │       │   └── TestProjects.java            ← The projects and profiles the tests run against
 │       ├── profiles/
+│       │   ├── ByReferenceOnAttributesTest.java
 │       │   ├── CopyrightTemplatesTest.java
 │       │   ├── ProfileClassByReferenceTest.java
 │       │   ├── ProfileClassPropertyInfoTest.java
@@ -138,6 +139,7 @@ The sample projects also read the CGMES CIM17 schema from
 | `StereotypeLabelTest` | The documentation builders label a property row with user stereotypes such as «European», and with none of the structural stereotypes such as «attribute» or «byreference». |
 | `TtlBuilderTest` | The `ttl` builder binds the empty prefix to the profile's namespace, so that profile classes and properties are written as `:Name`, writes a profile with no ontology header without it, and removes the binding after the write, so that later builders see the profile model unchanged. |
 | `XsdAttributeBuildersTest` | The `xsd` and `xsd-part100-ed2` builders write an attribute whose type is a named or local anonymous enumeration as an `xs:attribute` when it carries the xsdattribute stereotype, also within an attribute group, and keep an attribute without it as an element; `xsd-part100-ed2` writes its `xs:import` before every definition. |
+| `ByReferenceOnAttributesTest` | A byreference stereotype left on an attribute whose type is an enumeration or compound does not make the attribute a reference: on the ProfileP1 profiles of CIMTool 1.9.7, 2.3.1 and 2.4.0, only the association 'EndDeviceInfo' shows the reference icon in the profile editor's outline and carries the byreference stereotype in the legacy RDFS output. |
 | `CopyrightTemplatesTest` | `CopyrightTemplates.fillYear()` replaces every `${year}` and `${YEAR}` with the current year, leaves text with no variable unchanged, gives the same text when applied twice, and returns null for null. |
 | `ProfileClassByReferenceTest` | The options to set properties by reference give the byreference stereotype to associations only, never to an attribute: the 'Add/Remove' tab's option on the CGMES CIM17 schema's 'EndDevice', whether a property is added on its own or with the class it refers to, and the Repair and Reorganize option 'Stereotype all associations as By Reference' on the ProfileP1 profiles of CIMTool 1.9.7, 2.3.1 and 2.4.0. |
 | `ProfileClassPropertyInfoTest` | `ProfileClass.getPropertyInfo` reports no range, rather than failing, for a property the profile class does not restrict, such as the inverse of an association whose inverse end is not profiled. |
