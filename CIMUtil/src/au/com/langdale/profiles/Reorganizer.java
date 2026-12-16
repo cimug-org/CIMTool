@@ -13,8 +13,10 @@ import au.com.langdale.kena.ResourceFactory;
 import au.com.langdale.profiles.ProfileClass.PropertyInfo;
 import au.com.langdale.xmi.UML;
 
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 
 import com.hp.hpl.jena.vocabulary.OWL;
 import com.hp.hpl.jena.vocabulary.RDF;
@@ -35,6 +37,16 @@ public class Reorganizer extends SchemaGenerator {
 	protected boolean useRefs;
 	protected OntResource ontNode;
 	
+	/**
+	 * The summary of the property that {@link #generateProperty} is generating,
+	 * or null outside of that method. It carries the minimum and maximum
+	 * cardinality that the profile defines for the property, which
+	 * {@link #emitDatatypeProperty} does not receive as arguments.
+	 */
+	protected PropertySpec currentProperty;
+	
+	private Set<String> stereotypeExtensions = Collections.emptySet();
+	
 	public Reorganizer(OntModel profile, OntModel background, boolean useRefs) {
 		super(profile, background);
 		result = ModelFactory.createMem();
@@ -44,6 +56,17 @@ public class Reorganizer extends SchemaGenerator {
 	
 	public OntModel getResult() {
 		return result;
+	}
+	
+	/**
+	 * Name the stereotypes defined in the project's stereotype extensions file.
+	 * A user can set these on any profile class, so the reorganized profile
+	 * keeps them. Without this call none are recognized.
+	 * 
+	 * @param uris The URIs of the stereotypes.
+	 */
+	public void setStereotypeExtensions(Set<String> uris) {
+		stereotypeExtensions = uris != null ? uris : Collections.<String>emptySet();
 	}
 	
 	@Override
@@ -63,6 +86,36 @@ public class Reorganizer extends SchemaGenerator {
 			if (thingResource.getURI().equals(thingURI))
 				thingResource.remove();
 		}
+	}
+	
+	@Override
+	protected void generateProperty(PropertyGroup group) {
+		currentProperty = group.getSummary();
+		try {
+			super.generateProperty(group);
+		} finally {
+			currentProperty = null;
+		}
+	}
+	
+	/**
+	 * Restrict a property of a profile class to the given cardinality.
+	 * 
+	 * An attribute whose schema property is functional gets no explicit maximum
+	 * of 1, because the schema property already limits it to one value and the
+	 * reorganizers have never written one for it. Every other finite maximum is
+	 * written, including a maximum of 1 on an association.
+	 * 
+	 * @param profile The profile class that restricts the property.
+	 * @param prop    The schema property.
+	 * @param min     The minimum cardinality.
+	 * @param max     The maximum cardinality, or Integer.MAX_VALUE for unbounded.
+	 * @return The class that represents the property within the profile class.
+	 */
+	protected OntResource createCardinalityProxy(ProfileClass profile, OntResource prop, int min, int max) {
+		if (max == 1 && prop.isDatatypeProperty() && prop.isFunctionalProperty())
+			max = Integer.MAX_VALUE; // tells createAllValuesFrom to write no maximum
+		return profile.createAllValuesFrom(prop, min, max);
 	}
 	
 	@Override
@@ -159,8 +212,20 @@ public class Reorganizer extends SchemaGenerator {
 		if(functional)
 			info.setMaxCardinality(1);
 		
-		ProfileClass range_profile = (ProfileClass) classes.get(range);
-		if(useRefs && ! range_profile.isEnumerated())
+		addByReference(proxy, profileProp);
+	}
+	
+	/**
+	 * Give a property the byreference stereotype when the option to set
+	 * associations by reference is checked. Only an association takes it; an
+	 * attribute whose type is an enumeration or compound never does (#462).
+	 * 
+	 * @param proxy The class that represents the property within the profile class.
+	 * @param prop  The schema property, as the merged profile and schema model
+	 *              defines it.
+	 */
+	protected void addByReference(OntResource proxy, OntResource prop) {
+		if (useRefs && ProfileStereotypes.isAssociation(prop))
 			proxy.addProperty(UML.hasStereotype, UML.byreference);
 	}
 
@@ -178,9 +243,30 @@ public class Reorganizer extends SchemaGenerator {
 
 	@Override
 	protected void emitStereotype(String uri, String stereo) {
+		ProfileClass profile = (ProfileClass) classes.get(uri);
+		if( profile != null && ! belongsOnProfileClass(profile, stereo))
+			return;
+		
 		OntResource subject = getResultResource(uri);
 		if( subject != null)
 			subject.addProperty(UML.hasStereotype, ResourceFactory.createResource(stereo));
+	}
+	
+	/**
+	 * A profile class keeps a stereotype that its schema class carries, or that
+	 * a user can set on it. Any other stereotype was left on it in error, for
+	 * example the stereotype of an attribute or association whose type is the
+	 * class, and is dropped.
+	 */
+	private boolean belongsOnProfileClass(ProfileClass profile, String stereo) {
+		OntResource base = profile.getBaseClass();
+		if( base.hasProperty(UML.hasStereotype, ResourceFactory.createResource(stereo)))
+			return true;
+		
+		return ProfileStereotypes.isEditableOnNamedClass(
+				base.hasProperty(UML.hasStereotype, UML.enumeration),
+				base.hasProperty(UML.hasStereotype, UML.compound),
+				stereo, stereotypeExtensions);
 	}
 
 	@Override

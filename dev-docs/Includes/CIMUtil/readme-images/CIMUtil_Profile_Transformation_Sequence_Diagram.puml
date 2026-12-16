@@ -193,7 +193,8 @@ note over ORCH, PC
             generateProperty() — emits OWL property triples
             generateLattice() — emits rdfs:subClassOf triples
 
-    The resulting OntModel is then serialized to RDF/XML directly, bypassing
+    The resulting OntModel, with the schema's namespace prefixes added, is then
+    written with ModelWriter, the writer CIMTool also uses, bypassing
     ProfileSerializer entirely. Reorganizer and its subclasses (ProfileReorganizer,
     SchemaReorganizer) are not part of either path: they run from the profile
     editor's Repair and Reorganize wizard to make a profile conform to the

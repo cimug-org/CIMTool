@@ -15,6 +15,8 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import com.hp.hpl.jena.graph.Node;
 
@@ -132,6 +134,24 @@ class CIMToolCLIEndToEndTest {
 		OntModel model = new CLISchemaParser(settings, remapped.toFile()).parse(settings.getSchemaFiles().get(0));
 		assertTrue(defines(model, testNamespace + attribute), attribute + " follows the remapped namespace");
 		assertFalse(defines(model, TestProjects.CIM100_EUROPEAN + attribute), attribute + " leaves the original namespace");
+	}
+
+	/**
+	 * The {@code .namespace-prefixes} file beside the schema binds {@code eu} to
+	 * the European namespace, and the CLI applies it to the profile in both
+	 * project mode and single-profile mode, so that the AsciiDoc builders label
+	 * the European extension attribute with its prefix (issue #421).
+	 */
+	@ParameterizedTest
+	@ValueSource(booleans = { false, true })
+	void theNamespacePrefixesFileBesideTheSchemaIsApplied(boolean singleProfile) throws IOException {
+		String[] options = singleProfile
+				? new String[] { "--builder", "adoc-inline-rdfs", "--profile",
+						project.resolve("Profiles/" + TestProjects.SAMPLE_PROFILE + ".owl").toString() }
+				: new String[] { "--builder", "adoc-inline-rdfs" };
+		String adoc = run(options);
+		assertTrue(adoc.contains("[.extension-prefix]##eu:​##[.extension (.European) ]##energyIdentCodeEic##"),
+				"the European extension attribute is labelled eu");
 	}
 
 	private static boolean defines(OntModel model, String uri) {

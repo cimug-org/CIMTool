@@ -11,11 +11,9 @@ import java.io.InputStreamReader;
 import java.net.URI;
 import java.net.URL;
 import java.nio.charset.Charset;
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
-import java.util.Date;
 import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
@@ -44,6 +42,7 @@ import au.com.langdale.cimtoole.CIMNature;
 import au.com.langdale.cimtoole.CIMToolPlugin;
 import au.com.langdale.cimtoole.registries.ModelParserRegistry;
 import au.com.langdale.colors.util.ColorUtils;
+import au.com.langdale.profiles.CopyrightTemplates;
 import au.com.langdale.profiles.SchemaMerger;
 import au.com.langdale.util.Jobs;
 import au.com.langdale.xmi.EAProjectParserFactory;
@@ -55,8 +54,6 @@ import au.com.langdale.xmi.EAProjectParserFactory;
 public class Info implements QualifiedNames {
 
 	protected static final String CIMUTIL_PLUGIN_ID = "au.com.langdale.cimutil";
-
-	private static final SimpleDateFormat YEAR_FORMAT = new SimpleDateFormat("yyyy");
 
 	public static final List<String> themes = new LinkedList<String>();
 	static {
@@ -500,10 +497,7 @@ public class Info implements QualifiedNames {
 	 * specified project and populates it with the current year.
 	 */
 	public static String getMultiLineCopyrightText(IProject project) throws CoreException {
-		String currentYear = YEAR_FORMAT.format(new Date());
-		String copyright = getMultiLineCopyrightTemplate(project);
-		copyright = copyright.replace("${year}", currentYear).replace("${YEAR}", currentYear);
-		return copyright;
+		return CopyrightTemplates.fillYear(getMultiLineCopyrightTemplate(project));
 	}
 
 	/**
@@ -602,10 +596,7 @@ public class Info implements QualifiedNames {
 	 * it with the current year.
 	 */
 	public static String getSingleLineCopyrightText(IProject project) throws CoreException {
-		String currentYear = YEAR_FORMAT.format(new Date());
-		String copyright = getSingleLineCopyrightTemplate(project);
-		copyright = copyright.replace("${year}", currentYear).replace("${YEAR}", currentYear);
-		return copyright;
+		return CopyrightTemplates.fillYear(getSingleLineCopyrightTemplate(project));
 	}
 
 	/**

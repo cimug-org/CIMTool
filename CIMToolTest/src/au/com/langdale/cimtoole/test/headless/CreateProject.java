@@ -11,6 +11,11 @@ public class CreateProject extends WorkspaceTest {
 		assertTrue("project folders created", project.getFolder("Profiles").exists());
 		assertTrue("project folders created", project.getFolder("Instances").exists());
 		assertTrue("project folders created", project.getFolder("Incremental").exists());
+		assertTrue("project folders created", project.getFolder("Documentation").exists());
+		assertTrue("project folders created", project.getFolder("Documentation").getFolder("Images").exists());
+		assertTrue("project folders created", project.getFolder("Documentation").getFolder("Includes").exists());
+		assertTrue("project folders created", project.getFolder("Documentation").getFolder("Styles").exists());
+		assertTrue("project folders created", project.getFolder("Documentation").getFolder("Themes").exists());
 	}
 
 }

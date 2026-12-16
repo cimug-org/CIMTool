@@ -7,7 +7,6 @@ package au.com.langdale.profiles;
 import au.com.langdale.kena.OntModel;
 import au.com.langdale.kena.OntResource;
 import au.com.langdale.profiles.ProfileClass.PropertyInfo;
-import au.com.langdale.xmi.UML;
 
 import java.util.Iterator;
 
@@ -46,9 +45,17 @@ public class ProfileReorganizer extends Reorganizer {
 		if(functional)
 			info.setMaxCardinality(1);
 		
-		ProfileClass range_profile = (ProfileClass) classes.get(range);
-		if(useRefs && ! range_profile.isEnumerated())
-			proxy.addProperty(UML.hasStereotype, UML.byreference);
+		addByReference(proxy, profileProp);
+	}
+	
+	@Override
+	protected void emitDatatypeProperty(String uri, OntResource baseProp, String domain,
+			String type, String xsdtype, boolean required) {
+		OntResource prop = model.createResource(baseProp.getURI());
+		ProfileClass profile = (ProfileClass) classes.get(domain);
+		
+		OntResource proxy = createCardinalityProxy(profile, prop, currentProperty.min, currentProperty.max);
+		proxies.put(uri, proxy);
 	}
 	
 	protected boolean scanProperties(ProfileClass profile) {

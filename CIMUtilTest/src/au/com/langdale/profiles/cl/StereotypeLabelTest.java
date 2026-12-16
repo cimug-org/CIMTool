@@ -62,11 +62,12 @@ class StereotypeLabelTest {
 
 	/**
 	 * The first cell of an AsciiDoc table row naming a property: an optional
+	 * namespace prefix such as {@code [.extension-prefix]##nc:##}, an optional
 	 * role such as {@code [.extension (.NC) ]##}, the name, an optional
 	 * multiplicity or {@code (@ref)}, and an optional label in parentheses.
 	 */
 	private static final Pattern ASCIIDOC_ROW = Pattern.compile(
-			"^\\|(?<role>\\[[^\\]]*\\]##)?(?<name>\\w+)(?: \\[[0-9]+\\.\\.(?:[0-9]+|\\*)\\]| \\(@ref\\))?(?:##)?(?: \\((?<label>[^)]*)\\))?\\s*$");
+			"^\\|(?<prefix>\\[\\.extension-prefix\\]##[^#]*##)?(?<role>\\[[^\\]]*\\]##)?(?<name>\\w+)(?: \\[[0-9]+\\.\\.(?:[0-9]+|\\*)\\]| \\(@ref\\))?(?:##)?(?: \\((?<label>[^)]*)\\))?\\s*$");
 
 	/** The first cell of an RTF table row naming a property, with an optional label. */
 	private static final Pattern RTF_ROW = Pattern
@@ -107,8 +108,10 @@ class StereotypeLabelTest {
 			seen.add(name);
 			if (expected.isEmpty()) {
 				assertNull(row.group("label"), builder + " labels " + name + ": " + line);
-				if (!rtf)
+				if (!rtf) {
 					assertNull(row.group("role"), builder + " gives " + name + " a role: " + line);
+					assertNull(row.group("prefix"), builder + " gives " + name + " a prefix: " + line);
+				}
 			} else {
 				assertEquals(expected, row.group("label"), builder + " label on " + name + ": " + line);
 			}

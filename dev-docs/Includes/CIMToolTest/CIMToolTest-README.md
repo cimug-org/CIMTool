@@ -124,7 +124,7 @@ CIMToolTest/
         │   │   ├── IncrementalTests.java    ← Tests for incremental model change handling
         │   │   ├── ProfileBuildletConfigUtilsTest.java ← Tests for the custom builder registry
         │   │   ├── ProfileTasks.java        ← Tests for creating and importing profiles
-        │   │   ├── TransformTasks.java      ← Tests for XSD and AsciiDoc generation
+        │   │   ├── TransformTasks.java      ← Tests for XSD, AsciiDoc, simple OWL and legacy RDFS generation
         │   │   ├── CreateProject.java       ← Tests for creating a CIMTool project
         │   │   ├── FullModelProfileModelTest.java ← Tests for the full schema profile pipeline
         │   │   ├── BaseSchemaTests.java     ← Tests for the base CIM schema of a project with
@@ -135,7 +135,9 @@ CIMToolTest/
         │   │   ├── ProfilesAsciiDoctorConfigTests.java ← Tests for the Profiles folder
         │   │   │                                   .asciidoctorconfig.adoc file
         │   │   ├── UpgradeRegenerationTests.java ← Tests for regeneration after an upgrade
-        │   │   └── UpgradeRegenerationVersionTests.java ← Tests for the version comparison
+        │   │   ├── UpgradeRegenerationVersionTests.java ← Tests for the version comparison
+        │   │   └── NamespacePrefixesTests.java ← Tests for the namespace prefixes added to
+        │   │                                   profiles
         │   └── ui/                          ← UI test classes (require Eclipse workbench)
         │       ├── ModelWizards.java        ← Tests for the Import Model wizard
         │       ├── ProfileWizards.java      ← Tests for the Import Profile and New Profile wizards
@@ -180,7 +182,7 @@ These tests run without a display and exercise the core CIMTool logic:
 | `IncrementalTests` | Incremental model validation: add, remove, duplicate property, missing property, failed precondition, undefined property and undefined class cases applied to `topology_case.xml` |
 | `ProfileBuildletConfigUtilsTest` | Listing, adding and removing custom builders through `ProfileBuildletConfigUtils` |
 | `ProfileTasks` | Creating a new profile and importing `cpsm2007.owl` |
-| `TransformTasks` | XSD generation, XSD generation with custom rules, and AsciiDoc generation (which also creates the Profiles folder `.asciidoctorconfig.adoc`), using the `MeterReadings.owl` profile from `Part9/` on the CIM100 `.qea` schema |
+| `TransformTasks` | XSD generation, XSD generation with custom rules, AsciiDoc generation (which also creates the Profiles folder `.asciidoctorconfig.adoc`), and the simple OWL and legacy RDFS output (its `xml:base`, XML declaration and project copyright, and the prefixes of a namespace prefixes file), using the `MeterReadings.owl` profile from `Part9/` on the CIM100 `.qea` schema |
 | `CreateProject` | Creating a CIMTool project |
 | `BaseSchemaTests` | Choosing the base CIM schema of a project with two XMI schema files: the Schema Namespace preference or the base CIM schema flag chooses the base, and `Info.getSchemaNamespace(IProject)` returns its namespace; two flagged files are marked as errors, and the markers disappear when one flag is cleared; a profile is not built while there is no base, and is built once the problem is resolved; `Task.setBaseSchema()` moves the flag and clears stray flags, also in the same operation as an import, and `Task.removeSchema()` removes a schema file with its companion files and settings ([Issue #391](https://github.com/cimug-org/CIMTool/issues/391)) |
 | `BaseSchemaChoiceTest` | The import wizard's "base CIM schema" checkbox (`BaseSchemaChoice`) for each row of the design, W1 to W9 (first file, new file, re-import of the base or of another file, with and without a base), two flagged files, a base chosen by the Schema Namespace preference, the Enterprise Architect project file rules, the hint shown under the checkbox in each case, and the replacement of the project's Enterprise Architect project file by a differently named one. It is in the `au.com.langdale.cimtoole.wizards` package because the class is private to that package, and it needs no workspace ([Issue #391](https://github.com/cimug-org/CIMTool/issues/391)) |
@@ -190,6 +192,7 @@ These tests run without a display and exercise the core CIMTool logic:
 | `ProfilesAsciiDoctorConfigTests` | Creating and updating the `:profilesdir:` definition in the Profiles folder `.asciidoctorconfig.adoc` file |
 | `UpgradeRegenerationTests` | The per-project version stamp, the rule that decides when a project needs regeneration, stamping by the builder, and regeneration of profile artifacts, including a project with an artifact that cannot be generated ([Issue #310](https://github.com/cimug-org/CIMTool/issues/310), [Issue #452](https://github.com/cimug-org/CIMTool/issues/452)) |
 | `UpgradeRegenerationVersionTests` | The version comparison that decides whether regeneration is needed; needs no workspace |
+| `NamespacePrefixesTests` | The prefixes of a namespace prefixes file added to a profile model when the profile is created, loaded and saved, with a prefix the profile already binds kept; loads the prefixes directly, so needs no schema |
 
 ### UI Tests
 

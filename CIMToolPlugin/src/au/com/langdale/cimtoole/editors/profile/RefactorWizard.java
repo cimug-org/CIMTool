@@ -4,6 +4,8 @@
  */
 package au.com.langdale.cimtoole.editors.profile;
 
+import java.util.Set;
+
 import static au.com.langdale.ui.builder.Templates.CheckboxTableViewer;
 
 import org.eclipse.core.resources.IWorkspaceRunnable;
@@ -27,6 +29,7 @@ import au.com.langdale.ui.binding.BooleanModel.BooleanValue;
 import au.com.langdale.ui.builder.FurnishedWizardPage;
 import au.com.langdale.ui.builder.Template;
 import au.com.langdale.util.Jobs;
+import au.com.langdale.xmi.StereotypeExtensions;
 
 public class RefactorWizard extends Wizard  {
 	private ProfileEditor master;
@@ -43,7 +46,7 @@ public class RefactorWizard extends Wizard  {
         dialog.open();
 	}
 	
-	BooleanValue refs = new BooleanValue("Stereotype all properties as By Reference");
+	BooleanValue refs = new BooleanValue("Stereotype all associations as By Reference");
 	BooleanValue concrete = new BooleanValue("Stereotype leaf classes as Concrete");
 	BooleanValue remap = new BooleanValue("Repair and remap profile to schema");
 	BooleanValue reorg = new BooleanValue("Reorganise profile per RDFS rules");
@@ -85,21 +88,26 @@ public class RefactorWizard extends Wizard  {
 				monitor.worked(1);
 			}
 			if( reorg.isTrue() || useProfileCardinality.isTrue() || useSchemaCardinality.isTrue()) {
+				// the stereotypes a user can set from the project's stereotype extensions file
+				Set<String> extensions = StereotypeExtensions.getStereotypesURIs(master.getFile().getProject().getName());
 				Reorganizer utility;
 				if (reorg.isTrue()) {
 					utility = new Reorganizer(profileModel, projectModel, refs.isTrue());
+					utility.setStereotypeExtensions(extensions);
 					utility.run();
 					profileModel = utility.getResult();
 					monitor.worked(1);
 				}
 				if (useSchemaCardinality.isTrue()) {
 					utility = new SchemaReorganizer(profileModel, projectModel, refs.isTrue());
+					utility.setStereotypeExtensions(extensions);
 					utility.run();
 					profileModel = utility.getResult();
 					monitor.worked(1);
 				}
 				if (useProfileCardinality.isTrue()) {
 					utility = new ProfileReorganizer(profileModel, projectModel, refs.isTrue());
+					utility.setStereotypeExtensions(extensions);
 					utility.run();
 					profileModel = utility.getResult();
 					monitor.worked(1);

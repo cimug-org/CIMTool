@@ -191,7 +191,7 @@ public class ProfileSerializer extends AbstractReader {
 	 * Set the single line copyright notice (see above).
 	 */
 	public void setCopyrightSingleLine(String copyrightSingleLine) {
-		this.copyrightSingleLine = substituteYear(copyrightSingleLine);
+		this.copyrightSingleLine = CopyrightTemplates.fillYear(copyrightSingleLine);
 	}
 
 	/**
@@ -210,38 +210,7 @@ public class ProfileSerializer extends AbstractReader {
 	 * Set the base URI (see above).
 	 */
 	public void setCopyrightMultiLine(String copyright) {
-		this.copyrightMultiLine = substituteYear(copyright);
-	}
-
-	/**
-	 * Substitute the ${year} (or ${YEAR}) variable in a copyright template with the
-	 * current year.
-	 * 
-	 * <p>
-	 * Performed here in the setters so that substitution is applied uniformly to
-	 * every caller, whether the template originates from the desktop application,
-	 * from the CLI (bundled defaults, project-level files, or files supplied via
-	 * --copyright-multi-line / --copyright-single-line), or from a programmatic
-	 * caller. The operation is idempotent: text that has already been substituted
-	 * upstream contains no remaining variable to replace.
-	 * </p>
-	 * 
-	 * <p>
-	 * Prior to CIMTool 2.3.1 substitution was performed only by the desktop
-	 * application, so CLI-generated artifacts contained the literal text ${year}.
-	 * See defect #287.
-	 * </p>
-	 * 
-	 * @param copyright the copyright template text, may be null
-	 * @return the template with the year variable substituted, or null if the input
-	 *         was null
-	 */
-	private static String substituteYear(String copyright) {
-		if (copyright == null) {
-			return null;
-		}
-		String currentYear = String.valueOf(java.time.Year.now().getValue());
-		return copyright.replace("${year}", currentYear).replace("${YEAR}", currentYear);
+		this.copyrightMultiLine = CopyrightTemplates.fillYear(copyright);
 	}
 
 	/**
@@ -861,6 +830,8 @@ public class ProfileSerializer extends AbstractReader {
 				elem.set("name", node.getName());
 				emit(node, elem);
 				if (child.getSubject().isAnon()) {
+					if (child.isEnumerated())
+						emitCodeList(node, child);
 					emitChildren(child);
 				} else if (!child.isRestrictedClass()) {
 					// If child is not an enumeration and not anonymous it indicates it is an
@@ -1042,6 +1013,24 @@ public class ProfileSerializer extends AbstractReader {
 				return true;
 		}
 		return isHidden;
+	}
+
+	/**
+	 * An attribute whose type is a local anonymous enumeration is written as one
+	 * element carrying the attribute's stereotypes. The codelist stereotype
+	 * describes the enumeration, and is set there, so it is carried onto that
+	 * element too, unless the attribute already carries it, as in profiles made
+	 * before the stereotype was set on the enumeration.
+	 */
+	private void emitCodeList(ElementNode node, SubTypeNode child) throws SAXException {
+		if (node.getSubject() != null && node.getSubject().hasProperty(UML.hasStereotype, UML.codelist))
+			return;
+		ResIterator it = child.getSubject().listProperties(UML.hasStereotype);
+		while (it.hasNext()) {
+			OntResource stereotype = it.nextResource();
+			if (stereotype.asNode().equals(UML.codelist.asNode()))
+				emitStereotype(stereotype);
+		}
 	}
 
 	private void emitStereotypes(OntResource subject) throws SAXException {
