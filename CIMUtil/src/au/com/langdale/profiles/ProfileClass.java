@@ -374,7 +374,7 @@ public class ProfileClass {
 			child = model.createClass();
 			if (range != null) {
 				child.addSuperClass(range);
-				if (byReference) {
+				if (byReference && ProfileStereotypes.isAssociation(prop)) {
 					child.addProperty(UML.hasStereotype, UML.byreference);
 				}
 			}

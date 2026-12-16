@@ -88,6 +88,7 @@ CIMUtil/
         │   ├── ProfileSerializer.java ← Profile serialization
         │   ├── CopyrightTemplates.java ← Copyright template year substitution
         │   ├── ProfileReorganizer.java / Reorganizer.java ← Profile structure operations
+        │   ├── ProfileStereotypes.java ← Which stereotypes a user can set on a profile element
         │   ├── Refactory.java / Renamer.java / Remapper.java ← Profile refactoring operations
         │   ├── ProfileFixes.java     ← Profile repair utilities
         │   ├── SpreadsheetParser.java ← Excel spreadsheet import

@@ -343,7 +343,11 @@ public abstract class SchemaGenerator extends ProfileUtility implements Runnable
 		generateBaseStereotypes(uri, base);
 		for (Iterator it = catalog.find(base).iterator(); it.hasNext();) {
 			OntResource clss = (OntResource) it.next();
-			generateStereotypes(uri, clss);
+			// An anonymous profile class stands for an attribute or association
+			// whose type is this class, and carries that property's stereotypes.
+			// Those belong to the property, not to the class.
+			if (!clss.isAnon())
+				generateStereotypes(uri, clss);
 		}
 		generatePackage(uri, base);
 	}

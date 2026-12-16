@@ -300,6 +300,7 @@ The export produces a versioned directory under the destination path:
     ├── CIMTool.ini             ← JVM arguments (heap, logging config paths)
     ├── logging.properties      ← Extracted here by CIMToolPlugin on first run
     ├── logback.xml             ← Extracted here by CIMToolPlugin on first run
+    ├── jre/                    ← Bundled Java runtime (JavaSE-20); jre\bin\javaw.exe must exist
     ├── logs/                   ← Created by CIMToolPlugin on first run; contains cimtool.log
     ├── plugins/
     │   ├── au.com.langdale.cimtoole_<version>/
@@ -314,18 +315,16 @@ The export produces a versioned directory under the destination path:
 > `au.com.langdale.cimtool.product` plugin bundle at first startup by
 > `CIMToolPlugin.extractLoggingProperties()`.
 
-> **Note: the bundled JRE.** The export includes a `jre/` folder only when the
-> product's execution environment, `JavaSE-20` (set under **Launching** in
-> `CIMTool.product`), can be matched to an installed JRE. Before exporting:
->
-> 1. In **Window > Preferences > Java > Installed JREs**, check whether the Java 20
->    JRE to bundle is listed (Zulu 20 for 2.3.x and 2.4.0). If it isn't, add it.
-> 2. In **Installed JREs > Execution Environments**, select **JavaSE-20** and check
->    that this JRE is ticked. If it isn't, tick it.
->
-> If no JRE is ticked for **JavaSE-20**, the export completes without errors but
-> leaves out `jre/`. The product then starts only on a computer with a suitable
-> Java installed. After each export, check that `CIMTool-<version>/jre/` exists.
+Before exporting:
+
+1. In **Window > Preferences > Java > Installed JREs**, check whether the Java 20
+   JRE to bundle is listed (Zulu 20 for 2.3.x and 2.4.0). If it isn't, add it.
+2. In **Installed JREs > Execution Environments**, select **JavaSE-20** and check
+   that this JRE is ticked. If it isn't, tick it.
+
+**Verify the bundled JRE.** The export must contain `CIMTool-<version>\jre\bin\javaw.exe`. The JRE comes from the JavaSE-20 execution environment on the **Launching** tab of `CIMTool.product` ("Bundle JRE for this environment with the product"). PDE bundles the JRE that Eclipse assigns to JavaSE-20 under **Window > Preferences > Java > Installed JREs > Execution Environments**, and leaves it out without an error if none is assigned (the cause of the CIMTool 2.3.1 ZIP that was republished as release 2.3.1-r2). `release-cimtool.bat` stops before signing if the JRE is missing.
+
+> **Note:** Do not launch the export before signing. A first launch writes runtime data into the `configuration` folder (including the OSGi bundle cache) and creates a `logs` folder, all of which would go into the ZIP. Check `java.home` (Help > About CIMTool > Installation Details > Configuration) on the extracted ZIP instead; it must end in `\CIMTool-<version>\jre`.
 
 > **Note: exporting into an existing folder.** Each plug-in keeps its classes in an
 > inner JAR (`cimtoole.jar` in `au.com.langdale.cimtoole`). On first start, the
@@ -578,7 +577,7 @@ release-cimtool.bat <export-root> <version-string>
 release-cimtool.bat D:\CIMTool-Releases CIMTool-2.3.0-RC8
 ```
 
-Before Step 1 the script verifies the signing certificate, as described in [Verifying the Signing Certificate](#verifying-the-signing-certificate), and then prompts for the token PIN. The script then performs the following steps in sequence:
+Before Step 1 the script checks that the export contains the bundled JRE (`jre\bin\javaw.exe`) and stops if it does not, verifies the signing certificate, as described in [Verifying the Signing Certificate](#verifying-the-signing-certificate), and then prompts for the token PIN. The script then performs the following steps in sequence:
 
 1. **Signs all JAR files** in the `plugins/` directory using `jarsigner` with the IdenTrust EV token via PKCS#11, SHA-256 digest, and a TSA timestamp  (approximately 20+ minutes)
 2. **Signs `CIMTool.exe`** using `signtool` Authenticode with SHA-256 and a TSA timestamp, selecting the certificate by its thumbprint (`CERT_SHA1`)

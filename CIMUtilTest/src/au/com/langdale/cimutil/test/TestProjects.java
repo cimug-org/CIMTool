@@ -14,10 +14,15 @@ import java.util.Map;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
+import com.hp.hpl.jena.vocabulary.OWL;
+import com.hp.hpl.jena.vocabulary.RDFS;
+
 import au.com.langdale.kena.Format;
 import au.com.langdale.kena.IO;
 import au.com.langdale.kena.ModelFactory;
 import au.com.langdale.kena.OntModel;
+import au.com.langdale.kena.OntResource;
+import au.com.langdale.kena.ResIterator;
 import au.com.langdale.profiles.cl.CLIBuilderPreferences;
 import au.com.langdale.profiles.cl.CLIProfileTransformer;
 import au.com.langdale.profiles.cl.CLISchemaParser;
@@ -46,6 +51,18 @@ import au.com.langdale.profiles.cl.CLISettings;
  * the wizard's option to merge shadow and mix-in extensions unchecked. A class
  * then keeps a shadow class as a second parent. That setup is a mistake for an
  * EA project schema, but builders must not fail on it.</li>
+ * <li><b>ProfileP1</b>: a small profile built by hand against the CGMES CIM17
+ * schema in CIMTool 1.9.7, 2.3.1 and 2.4.0, and kept in
+ * {@code test-resources/profile-p1} as each release saved it. In 2.3.1 and
+ * 2.4.0 the profile class 'EndDevice' has the compound attribute
+ * 'electronicAddress', the enumeration attribute 'kind' and the association
+ * 'EndDeviceInfo', and 'EndDevice1' has the same three properties with the
+ * byreference stereotype set on each; 'AssetKind', 'ElectronicAddress' and
+ * 'EndDeviceInfo' are profile classes too. The 1.9.7 profile has 'kind' and
+ * 'EndDeviceInfo' on 'EndDevice' and 'EndDevice1', and for its compound
+ * attribute uses 'mainAddress' on 'Location' and 'Location1', with the
+ * byreference stereotype set on each property of 'EndDevice1' and
+ * 'Location1'.</li>
  * </ul>
  *
  * <p>
@@ -234,6 +251,43 @@ public final class TestProjects {
 			folder = folder.getParent();
 		assumeTrue(folder != null, "not run from within a CIMTool repository checkout containing " + TEST_FILES_ZIP);
 		return folder;
+	}
+
+	/** The ProfileP1 profile as the given CIMTool release saved it. */
+	public static OntModel profileP1(String release) throws IOException {
+		String resource = "/profile-p1/ProfileP1-" + release + ".owl";
+		try (InputStream in = TestProjects.class.getResourceAsStream(resource)) {
+			if (in == null)
+				throw new IOException("Test resource not found: " + resource);
+			OntModel model = ModelFactory.createMem();
+			IO.read(model, in, "http://example.com/ProfileP1", Format.RDF_XML.toFormat());
+			return model;
+		}
+	}
+
+	/**
+	 * The range of a property within a named profile class: the target of the
+	 * owl:allValuesFrom restriction on the CIM100 property, as a profile records
+	 * it.
+	 * 
+	 * @param model    The profile, on its own or merged with its schema.
+	 * @param owner    The local name of the profile class, such as 'EndDevice1'.
+	 * @param property The CIM100 property, such as 'Asset.kind'.
+	 */
+	public static OntResource range(OntModel model, String owner, String property) {
+		for (ResIterator it = model.listSubjectsWithProperty(OWL.onProperty, model.createResource(CIM100 + property)); it
+				.hasNext();) {
+			OntResource restriction = it.nextResource();
+			OntResource range = restriction.getResource(OWL.allValuesFrom);
+			if (range == null)
+				continue;
+			for (ResIterator owners = model.listSubjectsWithProperty(RDFS.subClassOf, restriction); owners.hasNext();) {
+				OntResource clss = owners.nextResource();
+				if (clss.isURIResource() && clss.getURI().endsWith("#" + owner))
+					return range;
+			}
+		}
+		throw new AssertionError("the profile class " + owner + " restricts the range of " + property);
 	}
 
 	/** Copies a test resource to {@code target}, creating its folder. */

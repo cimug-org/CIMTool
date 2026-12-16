@@ -198,7 +198,8 @@ public class ProfileUtility {
 			prop = info.getProperty();
 			required = info.isRequired();
 			functional = info.isFunctional();
-			reference = range_profile != null && range_profile.isReference();
+			// a byreference stereotype left on an attribute does not make it a reference (#462)
+			reference = range_profile != null && range_profile.isReference() && ProfileStereotypes.isAssociation(prop);
 			compound = range_profile != null && range_profile.isCompound();
 			min = info.getMinCardinality();
 			max = info.getMaxCardinality();
