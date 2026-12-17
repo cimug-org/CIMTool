@@ -1,0 +1,203 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN" "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+      <head>
+        <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+        <title>Namespaces for Extensions</title>
+        <link type="text/css" rel="stylesheet" href="graphic.css" />
+        <script type="text/javascript" src="PLUGINS_ROOT/org.eclipse.help/livehelp.js"></script>
+  <script type="text/javascript" src="viewer.js"></script>
+      </head>
+      <body>
+<div id="header">
+  <img class="watermark" src="images/brand_cimug_mark.svg" alt="" />
+  <div class="brand">
+    <img class="logo" src="images/brand_cimtool_logo.svg" alt="CIMTool" />
+    <div class="divider"></div>
+    <div class="title"><span class="cim">CIM</span>Tool Help</div>
+  </div>
+</div>
+
+        <div id="main">
+          <div id="content">
+<h1>Namespaces for Extensions</h1>
+
+<p>Every class and property <b>CIMTool</b> reads from a schema is named by a URI: a namespace followed by a local name. The normative CIM has its own namespace, such as <code>http://iec.ch/TC57/CIM100#</code>, and each extension has its own, such as <code>http://iec.ch/TC57/CIM100-European#</code> for the CGMES European extensions. This page describes how namespaces are assigned in the model, and how <b>CIMTool</b> applies them when it imports a schema. Most of it applies to both schema formats. Where the formats differ, the page says so (see <a class="internal" href="PLUGINS_ROOT/au.com.langdale.cimtoole.help/html/modeling_extensions_in_the_cim.html#choosing">Choosing a Preferred Schema Format Up Front</a>).</p>
+
+<div class="wiki-toc">
+<ol>
+<li><a href="#default-namespace">Default Namespace</a></li>
+<li><a href="#uml-tag-baseuri">UML Tag: baseuri</a></li>
+<li><a href="#overriding">Overriding a Namespace Set Higher in the Package Hierarchy</a></li>
+<li><a href="#attribute-namespaces">Attribute Namespaces</a></li>
+<li><a href="#why-the-formats-differ">Why XMI and EA Project Files Differ</a></li>
+<li><a href="#stereotype-to-namespace-mappings-file">Stereotype-to-Namespace Mappings File</a></li>
+<li><a href="#annotation-file">Annotation File</a></li>
+<li><a href="#companion-files">Companion Files</a></li>
+<li><a href="#related">Related Topics</a></li>
+</ol>
+</div>
+
+<h2 id="default-namespace">Default Namespace</h2>
+
+<p>Every schema file in a project has a default namespace. A package with no namespace of its own, from a <code>baseuri</code> tagged value or, for an EA project file, a <code>*.namespaces</code> file, takes the namespace of the nearest package above it that has one. When none has, it falls back to the schema file's default namespace, and so does everything in that package. The default namespace is set when the file is imported, and can be changed afterwards on the <b>CIMTool</b> page of the file's Properties: right-click the file in the project's <code>Schema</code> folder and choose <b>Properties</b>. Changing it affects existing profiles, which refer to classes and properties by their full URIs.</p>
+
+<p><img class="zoomable" src="images/modeling_extensions_in_the_cim_namespaces_default_namespace.png" alt="The CIMTool page of the Properties for CIM17v40_BaseCIM.xmi, with the Namespace URI field, http://iec.ch/TC57/CIM100#, outlined in red" /><br />
+<i>The default namespace of a schema file, on the <b>CIMTool</b> page of the file's Properties. Packages that get no namespace from the model fall back to it.</i></p>
+
+<h2 id="uml-tag-baseuri">UML Tag: baseuri</h2>
+
+<p>A <code>baseuri</code> tagged value on a package sets the namespace of everything in that package and its sub-packages. A sub-package, class, association or attribute with its own <code>baseuri</code> overrides it (see <a href="#overriding">Overriding a Namespace Set Higher in the Package Hierarchy</a>). In most models it is enough to tag the top-level extension packages. <b>CIMTool</b> reads <code>baseuri</code>, not the CIM Modeling Guide's <code>nsuri</code> (Rule134).</p>
+
+<p>To add the tagged value in Sparx EA, select the package in the Browser, open the <b>Tags</b> tab of the <b>Properties</b> window, and click <img src="images/modeling_extensions_in_the_cim_namespaces_new_tagged_value_icon.png" alt="New Tagged Value button" style="vertical-align:middle" /> <b>New Tagged Value</b>, the third button in the tab's toolbar. Enter <code>baseuri</code> as the tag name and the namespace URI as its value, for example <code>http://iec.ch/TC57/CIM100-European#</code>.</p>
+
+<p><img class="zoomable" src="images/modeling_extensions_in_the_cim_namespaces_baseuri_tag.png" alt="Sparx EA with the package EuropeanCIMExtensions selected in the Browser and its baseuri tagged value, http://iec.ch/TC57/CIM100-European#, shown in the Tags tab, both outlined in red" /><br />
+<i>A <code>baseuri</code> on the top-level extension package <code>EuropeanCIMExtensions</code> sets the namespace for all its sub-packages. The shadow classes on the diagram override it with their own <code>baseuri</code>.</i></p>
+
+<p>Give every package in the model a unique name, as the CIM Modeling Guide requires. If two packages share a name, <b>CIMTool</b> keeps them apart and names them in a warning in the import log.</p>
+
+<h2 id="overriding">Overriding a Namespace Set Higher in the Package Hierarchy</h2>
+
+<p>A namespace set on a package flows down to everything below it. To place part of the hierarchy in another namespace, give that sub-package, class, association or attribute a <code>baseuri</code> of its own. It applies to that element and, for a sub-package, to everything below it, until another <code>baseuri</code> lower down overrides it in turn.</p>
+
+<p>With XMI, every shadow class relies on this: its package carries the extension namespace, and the shadow class's own <code>baseuri</code> carries the normative CIM namespace, so that it joins the CIM class on import (see <a class="internal" href="PLUGINS_ROOT/au.com.langdale.cimtoole.help/html/modeling_extensions_in_the_cim_xmi.html#shadow-classes">Shadow Classes</a> for XMI). With an EA project file, a shadow class carries an extension namespace, whichever of the three conventions marks it as a shadow class. It gets that namespace the same way as any other element: from its package hierarchy, from a <code>baseuri</code> of its own, or, when a <code>*.namespaces</code> file is used, from a stereotype that the file maps. <b>CIMTool</b> joins it to the normative CIM class through the generalization, not through a shared URI (see <a class="internal" href="PLUGINS_ROOT/au.com.langdale.cimtoole.help/html/modeling_extensions_in_the_cim_ea_projects.html#shadow-classes">Shadow Classes</a> in an EA project file).</p>
+
+<h2 id="attribute-namespaces">Attribute Namespaces</h2>
+
+<p>Most attributes take their namespace from their class or package, as described below, and need none of their own. An attribute can still be given a namespace directly when one is needed, and that namespace comes first:</p>
+<ul>
+<li><b>XMI:</b> a <code>baseuri</code> tagged value on the attribute.</li>
+<li><b>EA project file:</b> a <code>baseuri</code> tagged value on the attribute or, when a <code>*.namespaces</code> file is used, a stereotype on the attribute that the file maps. While a <code>*.namespaces</code> file is in effect, every <code>baseuri</code> in the model is ignored, so only one of the two applies.</li>
+</ul>
+<p>An attribute with no namespace of its own takes one in a way that depends on the schema format:</p>
+<ul>
+<li><b>XMI:</b> it takes its package's namespace. A class's <code>baseuri</code> applies to the class only.</li>
+<li><b>EA project file:</b> it takes its class's namespace, and only when the class has none does it take its package's.</li>
+</ul>
+<p>Enumeration literals follow the same rules: a literal's own <code>baseuri</code> or mapped stereotype comes first; otherwise, with XMI it takes its package's namespace, and with an EA project file its enumeration's.</p>
+<p>The difference is deliberate. An XMI shadow class carries the normative CIM namespace, so that it joins the CIM class on import, and its new attributes must not inherit that namespace. An EA shadow class carries its own extension namespace, so its attributes take the class's namespace.</p>
+<p>To check an attribute's namespace after import, select it in the <b>Project Model</b> view and look at its URI in the <b>Properties</b> view. The <b>Properties</b> view also follows the selection in the <b>Profile Editor</b> and the <b>Outline</b> view. For a profile element, <b>URI</b> is the profile element's own URI, and the <b>Based on</b> and <b>Base namespace</b> fields under <b>Profile</b> give the name and namespace of the schema class or property it is based on.</p>
+
+<p><img class="zoomable" src="images/modeling_extensions_in_the_cim_namespaces_attribute_uri.png" alt="CIMTool's Project Model view with shortName under IdentifiedObject selected, and the Properties view showing its URI, http://iec.ch/TC57/CIM100-European#IdentifiedObject.shortName, both outlined in red" /><br />
+<i><code>shortName</code>, an extension attribute of <code>IdentifiedObject</code>, selected in the <b>Project Model</b> view. Its URI is in the extension namespace <code>http://iec.ch/TC57/CIM100-European#</code>, whichever schema format it was modeled in. The <b>Profile</b> fields are empty because the selection is a schema element, not a profile element.</i></p>
+
+<h2 id="why-the-formats-differ">Why XMI and EA Project Files Differ</h2>
+
+<p>With XMI, you often don't have the model the file was exported from, so you can't add <code>baseuri</code> tags to it. The annotation file lets you assign namespaces without changing the XMI. With an EA project file, you do have the model, so you assign namespaces there: either with <code>baseuri</code> tagged values, or with a <code>*.namespaces</code> file plus any stereotypes it needs on packages, classes and attributes.</p>
+
+<h2 id="stereotype-to-namespace-mappings-file">Stereotype-to-Namespace Mappings File</h2>
+
+<p>With an EA project file, you can assign namespaces with a stereotype-to-namespace mappings file instead of <code>baseuri</code> tagged values. The file maps each stereotype used in the model, such as <code>«European»</code>, to a namespace, and <b>CIMTool</b> places each element in the namespace of the stereotype it carries or inherits, as described below. The mappings file applies to EA project files only.</p>
+
+<h3 id="creating-the-mappings-file">Creating the Mappings File</h3>
+<ul>
+<li>You create the file yourself, in any text editor; <b>CIMTool</b> doesn't create or manage it.</li>
+<li>Give it the same name as the EA project file, with the extension <code>*.namespaces</code> in place of <code>.qea</code>, <code>.eap</code> and so on, and keep it in the same folder. For example, <code>CIM17-2_CGMES31v01_PROF-20v02_NC23v66_MS10v01_DES10v01.qea</code> pairs with <code>CIM17-2_CGMES31v01_PROF-20v02_NC23v66_MS10v01_DES10v01.namespaces</code>.</li>
+<li>When you import or re-import the EA project file, <b>CIMTool</b> finds the mappings file beside it and copies it into the project's <code>Schema</code> folder along with it.</li>
+<li>While the mappings file is in the <code>Schema</code> folder, every <code>baseuri</code> tagged value in the model is ignored and the mappings take effect instead.</li>
+<li>Changes to the mappings file take effect only when you re-import the EA project file. Make your changes to the original beside the EA project file, because a re-import replaces the project's copy. Copying, deleting or editing the file in the <code>Schema</code> folder has no effect on its own.</li>
+<li>To go back to <code>baseuri</code> tagged values, delete the mappings file from the <code>Schema</code> folder and from beside the EA project file, then re-import the EA project file.</li>
+</ul>
+
+<p><img class="zoomable" src="images/modeling_extensions_in_the_cim_namespaces_project_explorer.png" alt="The Project Explorer with the Schema folder of the CGMES-CIM17 project expanded, showing the EA project file CIM17-2_CGMES31v01_PROF-20v02_NC23v66_MS10v01_DES10v01.qea with its .namespaces and .namespace-prefixes files beside it" /><br />
+<i>The <code>Schema</code> folder of a project whose base CIM schema is an EA project file. Its <code>*.namespaces</code> and <code>*.namespace-prefixes</code> companion files, with the same base name, were copied in when the <code>.qea</code> was imported.</i></p>
+<p>The file has one mapping per line, written <code>stereotype=namespace URI</code>. Lines that start with <code>#</code> are comments, and blank lines are ignored, so you can document the file and group its mappings. For example:</p>
+<pre># Stereotype-to-namespace mappings for CIM17-2_CGMES31v01_PROF-20v02_NC23v66_MS10v01_DES10v01.qea.
+# One mapping per line: &lt;stereotype&gt;=&lt;namespace URI&gt;.
+# Lines that start with # are comments.
+
+# CGMES European extensions
+European=http://iec.ch/TC57/CIM100-European#
+
+# ENTSO-E Network Codes and their metadata
+NC=http://entsoe.eu/ns/nc#
+eumd=http://entsoe.eu/ns/Metadata-European#</pre>
+<p>Stereotype names are not case-sensitive: <code>NC</code>, <code>nc</code> and <code>Nc</code> are the same entry. Namespace URIs are case-sensitive: <code>http://iec.ch/TC57/CIM100#</code> and <code>http://iec.ch/TC57/cim100#</code> are different namespaces, so write each URI exactly as it should appear.</p>
+
+<h3 id="mappings-file-precedence">How Namespaces Are Resolved</h3>
+<p>With a mappings file in effect, <b>CIMTool</b> works out each element's namespace in this order, stopping at the first stereotype it finds that the file maps:</p>
+<ul>
+<li><b>An attribute:</b> its own stereotype; otherwise its class's; otherwise its package's; otherwise the nearest package above it that has one.</li>
+<li><b>A class:</b> its own stereotype; otherwise its package's; otherwise the nearest package above it that has one.</li>
+<li><b>An association:</b> its own stereotype. Without one, <b>CIMTool</b> looks at the two classes it connects. If one is a normative CIM class and the other an extension class, the association takes the extension's namespace. If they are extension classes in two different namespaces, <b>CIMTool</b> can't decide, and therefore the association should be given, explicitly, the stereotype that maps to the namespace it belongs to. For how to draw extension associations, and why it matters, see <a class="internal" href="PLUGINS_ROOT/au.com.langdale.cimtoole.help/html/modeling_extensions_in_the_cim_ea_projects.html#relationships">Relationships to CIM Classes</a>.</li>
+</ul>
+<p>An element with no mapped stereotype anywhere above it takes the schema's default namespace (see <a href="#default-namespace">Default Namespace</a>).</p>
+
+<h2 id="annotation-file">Annotation File</h2>
+
+<p>If you receive an XMI file from another party, and the model it was exported from has no <code>baseuri</code> tagged values, you can't add them yourself. In that case an annotation file can supply the namespaces. When you export XMI from your own model, put <code>baseuri</code> tagged values in the model instead.</p>
+
+<p>An annotation file has the same name as the XMI file, with the extension <code>*.annotation</code>. For example, <code>European_Extensions.xmi</code> pairs with <code>European_Extensions.annotation</code>. Keep it in the same folder as the XMI file. When you import or re-import the XMI file with the Import Schema wizard or the New Project wizard, <b>CIMTool</b> copies the annotation file into the project's <code>Schema</code> folder along with it:</p>
+<ul>
+<li>If the XMI file name contains spaces, <b>CIMTool</b> replaces them with underscores in both file names, so the two names still match.</li>
+<li>A re-import replaces the project's copy of the annotation file. Make your changes to the original beside the XMI file. Changes made only to the project's copy are lost on re-import.</li>
+</ul>
+
+<p>The file is written in RDF Turtle. Start it with these two lines, then add one statement for each package:</p>
+<pre>@prefix uml: &lt;http://langdale.com.au/2005/UML#&gt; .
+@prefix package: &lt;#Package_&gt; .
+
+package:Extensions     uml:baseuri "http://www.ucaiug.org/CIM100/extensions#" .</pre>
+<p>Each statement has the same effect as a <code>baseuri</code> tagged value on that package. Write the two prefix lines exactly as shown. A statement that names a package <b>CIMTool</b> can't match is ignored without any message.</p>
+<ul>
+<li>Only packages can be given namespaces this way. The namespace applies to everything in the package and its sub-packages. A sub-package, class, attribute or association with its own <code>baseuri</code> tagged value keeps that value.</li>
+<li>These statements are combined with any <code>baseuri</code> tagged values already in the XMI file. The result of giving one package two different namespaces is undefined.</li>
+<li>Edit the file with the Eclipse text editor. If you edit it with another editor, refresh the project (F5) afterwards.</li>
+</ul>
+
+<h2 id="companion-files">Companion Files</h2>
+
+<p>A schema file can have companion files beside it, each with the same base name as the schema file. When you import or re-import the schema file, <b>CIMTool</b> copies its companion files into the project's <code>Schema</code> folder along with it, and removes them with it when the schema file is removed or replaced. Make your changes to the originals beside the schema file, because a re-import replaces the project's copies. For an EA project file, a change to a companion file takes effect only when you re-import the EA project file or restart <b>CIMTool</b>.</p>
+
+<table class="wiki">
+<tr>
+<th>Schema file</th>
+<th>Companion file</th>
+<th>What it does</th>
+</tr>
+<tr>
+<td>XMI (<code>.xmi</code>)</td>
+<td><code>*.annotation</code></td>
+<td>Assigns namespaces to packages when the model the XMI was exported from has no <code>baseuri</code> tagged values (see <a href="#annotation-file">Annotation File</a>).</td>
+</tr>
+<tr>
+<td>EA project file</td>
+<td><code>*.namespaces</code></td>
+<td>Maps stereotypes to namespaces, in place of <code>baseuri</code> tagged values (see <a href="#stereotype-to-namespace-mappings-file">Stereotype-to-Namespace Mappings File</a>).</td>
+</tr>
+<tr>
+<td>EA project file</td>
+<td><code>*.namespace-prefixes</code></td>
+<td>Gives namespaces their prefixes in profiles and in the artifacts built from them. It assigns no namespaces (see <a class="internal" href="PLUGINS_ROOT/au.com.langdale.cimtoole.help/html/project_and_profile_documentation.html">Project and Profile Documentation</a>).</td>
+</tr>
+<tr>
+<td>EA project file</td>
+<td><code>*.stereotype-extensions</code></td>
+<td>Defines stereotypes that are not in the UML model but are needed when profiling, such as the «Operation» and «ShortCircuit» stereotypes of the IEC 61970-452 Ed. 3 profiles. The <b>Profile Editor</b> offers them, so you can assign them to a profile's classes and attributes, for example to annotate documentation or PlantUML diagrams. It assigns no namespaces.</td>
+</tr>
+<tr>
+<td>OWL (<code>.owl</code>)</td>
+<td>None</td>
+<td>Namespaces are written into the OWL file itself.</td>
+</tr>
+</table>
+
+<h2 id="related">Related Topics</h2>
+<ul>
+<li><a href="PLUGINS_ROOT/au.com.langdale.cimtoole.help/html/modeling_extensions_in_the_cim.html">Modeling Extensions in the CIM</a></li>
+<li><a href="PLUGINS_ROOT/au.com.langdale.cimtoole.help/html/modeling_extensions_in_the_cim_ea_projects.html">Modeling Extensions When Using an EA Project File Directly</a></li>
+<li><a href="PLUGINS_ROOT/au.com.langdale.cimtoole.help/html/modeling_extensions_in_the_cim_xmi.html">Modeling Extensions When Using an XMI Export</a></li>
+<li><a href="PLUGINS_ROOT/au.com.langdale.cimtoole.help/html/modeling_extensions_in_the_cim_schema_mapping.html">Schema Mapping</a></li>
+<li><a href="PLUGINS_ROOT/au.com.langdale.cimtoole.help/html/cimtool_namespace_support.html">Profile Namespaces</a></li>
+<li><a href="PLUGINS_ROOT/au.com.langdale.cimtoole.help/html/namespaces.html">Namespaces</a></li>
+</ul>
+
+</div>
+
+        </div>
+
+<div id="footer">
+  <a href="https://cimtool.ucaiug.io">cimtool.ucaiug.io</a>
+  <div class="sponsor"><span>Developed and sponsored by</span><a href="https://www.aspentech.com/en/products/suites/digital-grid-management"><img src="images/brand_emerson_aspentech.svg" alt="Emerson | AspenTech" /></a></div>
+</div>
+      </body>
+    </html>

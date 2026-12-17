@@ -79,6 +79,10 @@ CIMToolHelp/
     ├── exchanging_cimtool_projects.html
     ├── browsing_the_cim.html
     ├── using_cimtool_with_enterprise_architect.html
+    ├── modeling_extensions_in_the_cim.html       ← Modeling Extensions in the CIM, and its child pages
+    ├── modeling_extensions_in_the_cim_namespaces.html
+    ├── modeling_extensions_in_the_cim_ea_projects.html
+    ├── modeling_extensions_in_the_cim_xmi.html
     ├── using_cimtool_with_protege_and_top_braid.html
     ├── searching_schemas_and_profiles.html
     ├── profile_maintenance.html
@@ -87,7 +91,7 @@ CIMToolHelp/
     ├── associations_and_anonymous_classes.html
     ├── multiple_profiles.html
     ├── enumerations_support.html
-    ├── cimtool_namespace_support.html
+    ├── cimtool_namespace_support.html            ← Profile Namespaces
     ├── namespaces.html
     ├── how_to_validate_cpsm.html
     ├── validation_cases.html

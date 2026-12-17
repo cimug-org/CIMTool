@@ -17,6 +17,15 @@
 		href="PLUGINS_ROOT/au.com.langdale.cimtoole.help/html/cimtool_topics.html#schemas">
 		<topic label="Using CIMTool with Enterprise Architect - How to transfer a model from EA to CIMTool."
 			href="PLUGINS_ROOT/au.com.langdale.cimtoole.help/html/using_cimtool_with_enterprise_architect.html"></topic>
+		<topic label="Modeling Extensions in the CIM - Choosing a schema format up front, and how to model extensions for it."
+			href="PLUGINS_ROOT/au.com.langdale.cimtoole.help/html/modeling_extensions_in_the_cim.html">
+			<topic label="Namespaces for Extensions - How extension namespaces are assigned, and how CIMTool applies them on import."
+				href="PLUGINS_ROOT/au.com.langdale.cimtoole.help/html/modeling_extensions_in_the_cim_namespaces.html"></topic>
+			<topic label="Modeling Extensions When Using an EA Project File Directly - Shadow classes, the merge setting and self-healing for EA project files."
+				href="PLUGINS_ROOT/au.com.langdale.cimtoole.help/html/modeling_extensions_in_the_cim_ea_projects.html"></topic>
+			<topic label="Modeling Extensions When Using an XMI Export - The eight extension types, shadow class rules and exporting for XMI."
+				href="PLUGINS_ROOT/au.com.langdale.cimtoole.help/html/modeling_extensions_in_the_cim_xmi.html"></topic>
+		</topic>
 		<topic label="Project Model: Browsing the CIM - The Project Model view, and the Browsing perspective for exploring the CIM."
 			href="PLUGINS_ROOT/au.com.langdale.cimtoole.help/html/browsing_the_cim.html"></topic>
 		<topic label="Documentation View - The schema's description of the selected element."
@@ -25,8 +34,6 @@
 			href="PLUGINS_ROOT/au.com.langdale.cimtoole.help/html/searching_schemas_and_profiles.html"></topic>
 		<topic label="UMLOWL - How CIMTool interprets UML models as OWL ontologies, and the conventions used for displaying them."
 			href="PLUGINS_ROOT/au.com.langdale.cimtoole.help/html/uml_owl.html"></topic>
-		<topic label="CIMTool Namespace Support - How to use namespaces to manage multiple CIM extensions and profiles."
-			href="PLUGINS_ROOT/au.com.langdale.cimtoole.help/html/cimtool_namespace_support.html"></topic>
 		<topic label="Namespaces - An explanation and discussion of namespaces."
 			href="PLUGINS_ROOT/au.com.langdale.cimtoole.help/html/namespaces.html"></topic>
 	</topic>
@@ -55,6 +62,8 @@
 			href="PLUGINS_ROOT/au.com.langdale.cimtoole.help/html/multiple_profiles.html"></topic>
 		<topic label="Enumerations Support - How to include enumerated classes in a profile."
 			href="PLUGINS_ROOT/au.com.langdale.cimtoole.help/html/enumerations_support.html"></topic>
+		<topic label="Profile Namespaces - How CIMTool assigns namespaces to profiles and the classes and properties they generate."
+			href="PLUGINS_ROOT/au.com.langdale.cimtoole.help/html/cimtool_namespace_support.html"></topic>
 	</topic>
 	<topic label="Documentation and Generated Artifacts - What CIMTool generates from a profile."
 		href="PLUGINS_ROOT/au.com.langdale.cimtoole.help/html/cimtool_topics.html#artifacts">

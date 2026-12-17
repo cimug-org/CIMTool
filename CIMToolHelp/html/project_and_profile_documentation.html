@@ -170,7 +170,7 @@ eumd=http://entsoe.eu/ns/Metadata-European#</pre>
 <li>Besides marking extension members in the AsciiDoc documentation, from CIMTool 2.4.0 the prefixes are declared in the output of the <code>ttl</code>, <code>simple-owl</code>, <code>simple-flat-owl</code> and <code>legacy-rdfs</code> builders and their <code>-augmented</code> variants, in place of generated prefixes such as <code>j.0</code>. A prefix is added only when neither the prefix nor its namespace is already bound, so standard prefixes such as <code>rdf</code> and <code>owl</code> are never replaced. CIMTool and <code>cimtool-cli</code> apply the file in the same way.</li>
 <li>The file can also give a prefix to the schema's own namespace, such as <code>cim=http://iec.ch/TC57/CIM100#</code>. Members of that namespace are never marked, and the prefix is used only in the outputs listed above.</li>
 <li>It works only when the schema is an Enterprise Architect project file (<code>.eap</code>, <code>.eapx</code>, <code>.qea</code> or <code>.qeax</code>), not an XMI or OWL schema.</li>
-<li>It is separate from the <code>.namespaces</code> file used when importing a schema (see <a href="PLUGINS_ROOT/au.com.langdale.cimtoole.help/html/cimtool_namespace_support.html">CIMTool Namespace Support</a>), and does not need one.</li>
+<li>It is separate from the <code>.namespaces</code> file used when importing a schema (see <a href="PLUGINS_ROOT/au.com.langdale.cimtoole.help/html/modeling_extensions_in_the_cim_namespaces.html#stereotype-to-namespace-mappings-file">Stereotype-to-Namespace Mappings File</a>), and does not need one.</li>
 <li>Namespace URIs must match the model exactly, including letter case.</li>
 </ul>
 
@@ -260,7 +260,7 @@ include::{includedir}/conclusion.adoc[]</pre>
 <li><a href="PLUGINS_ROOT/au.com.langdale.cimtoole.help/html/profile_editor_documentation.html">Documentation Tab</a></li>
 <li><a href="PLUGINS_ROOT/au.com.langdale.cimtoole.help/html/profile_editor_summary.html">Profile Summary Tab</a></li>
 <li><a href="PLUGINS_ROOT/au.com.langdale.cimtoole.help/html/profile_editor.html#target-builders">How the Builders Reflect the Target</a></li>
-<li><a href="PLUGINS_ROOT/au.com.langdale.cimtoole.help/html/cimtool_namespace_support.html">CIMTool Namespace Support</a></li>
+<li><a href="PLUGINS_ROOT/au.com.langdale.cimtoole.help/html/modeling_extensions_in_the_cim_namespaces.html">Namespaces for Extensions</a></li>
 </ul>
 
 </div>
