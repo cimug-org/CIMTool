@@ -147,6 +147,10 @@ CIMToolTest/
         │   │   │                                 annotation file on import
         │   │   ├── SchemaImportNamespaceTests.java ← Tests for recording an imported schema file's
         │   │   │                                 namespace under its stored name
+        │   │   ├── SchemaContributionTests.java ← Tests for which files in the Schema folder
+        │   │   │                                 count as schema changes and are merged
+        │   │   ├── SchemaSyntaxTests.java   ← Tests for the syntax each RDF schema file is
+        │   │   │                               read in
         │   │   ├── GlobalPreferencesRefreshTests.java ← Tests for refreshing .cimtool-global-preferences
         │   │   │                                   at startup
         │   │   ├── NamespaceValidatorTest.java ← Tests for the namespace validator in the user interface
@@ -240,7 +244,7 @@ These tests run without a display and exercise the core CIMTool logic:
 | Creating a CIMTool project
 
 | `BaseSchemaTests`
-| Choosing the base CIM schema of a project with two XMI schema files: the Schema Namespace preference or the base CIM schema flag chooses the base, and `Info.getSchemaNamespace(IProject)` returns its namespace; two flagged files are marked as errors, and the markers disappear when one flag is cleared; a profile is not built while there is no base, and is built once the problem is resolved; `Task.setBaseSchema()` moves the flag and clears stray flags, also in the same operation as an import, and `Task.removeSchema()` removes a schema file with its companion files and settings (https://github.com/cimug-org/CIMTool/issues/391[Issue #391])
+| Choosing the base CIM schema of a project with two XMI schema files: the Schema Namespace preference or the base CIM schema flag chooses the base, and `Info.getSchemaNamespace(IProject)` returns its namespace; two flagged files are marked as errors, and the markers disappear when one flag is cleared; a profile is not built while there is no base, and is built once the problem is resolved; `Task.setBaseSchema()` moves the flag and clears stray flags, also in the same operation as an import, `Task.removeSchema()` removes a schema file with its companion files and settings, the choice made before parsing counts the files the merge includes, a schema mapping file is not a candidate for the base, and `Task.setBaseSchema()` clears a flag in a subfolder of the `Schema` folder (https://github.com/cimug-org/CIMTool/issues/391[Issue #391], https://github.com/cimug-org/CIMTool/issues/394[Issue #394])
 
 | `BaseSchemaChoiceTest`
 | The import wizard's "base CIM schema" checkbox (`BaseSchemaChoice`) for each row of the design, W1 to W9 (first file, new file, re-import of the base or of another file, with and without a base), two flagged files, a base chosen by the Schema Namespace preference, the Enterprise Architect project file rules, the hint shown under the checkbox in each case, and the replacement of the project's Enterprise Architect project file by a differently named one. It is in the `au.com.langdale.cimtoole.wizards` package because the class is private to that package, and it needs no workspace (https://github.com/cimug-org/CIMTool/issues/391[Issue #391])
@@ -250,6 +254,12 @@ These tests run without a display and exercise the core CIMTool logic:
 
 | `SchemaImportNamespaceTests`
 | The namespace entered when a schema file is imported is recorded for the file as it is stored: a name with spaces is stored with underscores and the namespace is recorded under that name, the stored file is read in that namespace rather than the workspace default, and a name without spaces is recorded as before (https://github.com/cimug-org/CIMTool/issues/467[Issue #467])
+
+| `SchemaContributionTests`
+| Which files in a project's `Schema` folder count as schema changes for the builder: mapping files, primary schema files and N3 files do, while other files there and files outside the folder do not. Adding, changing or removing a mapping file rebuilds the profile artifacts and the merged schema export, only schema files are merged, and the merged schema export written into the folder causes no further rebuild (https://github.com/cimug-org/CIMTool/issues/394[Issue #394], https://github.com/cimug-org/CIMTool/issues/410[Issue #410])
+
+| `SchemaSyntaxTests`
+| Each RDF schema file is read in the syntax of its extension: a mapping file in RDF/XML or Turtle and an OWL schema file, while `.cimtool-settings` is still read as Turtle (https://github.com/cimug-org/CIMTool/issues/394[Issue #394])
 
 | `FullModelProfileModelTest`
 | Importing the CGMES CIM17 `.qea` schema and serializing the resulting full schema profile with `FullModelProfileModel` and `ProfileSerializer`

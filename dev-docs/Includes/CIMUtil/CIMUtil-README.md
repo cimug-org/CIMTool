@@ -86,6 +86,7 @@ CIMUtil/
         │   ├── RDFSGenerator.java    ← RDFS output generator
         │   ├── SchemaGenerator.java  ← XSD schema generator base
         │   ├── SchemaMerger.java     ← Chooses the base CIM schema and merges the schema files
+        │   ├── SchemaFiles.java      ← The files under Schema that the merged schema includes, and how each is read
         │   ├── ProfileSerializer.java ← Profile serialization
         │   ├── CopyrightTemplates.java ← Copyright template year substitution
         │   ├── ProfileReorganizer.java / Reorganizer.java ← Profile structure operations
@@ -98,7 +99,7 @@ CIMUtil/
         │       ├── CIMToolCLI.java   ← Main entry point for the standalone CLI
         │       ├── CLIOptions.java   ← Command-line argument parsing
         │       ├── CLIProfileTransformer.java ← Headless profile transform orchestration
-        │       ├── CLISchemaParser.java ← Headless XMI/EA schema parsing
+        │       ├── CLISchemaParser.java ← Headless schema parsing
         │       ├── CLISettings.java  ← CLI project settings adapter
         │       ├── CLIBuilderPreferences.java ← Builder preferences read from .builder-preferences, with project and global fallback
         │       ├── CLIGlobalPreferences.java / CLIGlobalPreferenceDefaults.java ← Global preferences and their defaults
@@ -226,13 +227,26 @@ schema that profiles are built against, and makes the project's base CIM schema
 its ontology ([Issue #391](https://github.com/cimug-org/CIMTool/issues/391)). Both the `cimtool-cli` merge and the CIMTool
 plug-in's schema cache use it.
 
+`SchemaFiles` defines which files under a project's `Schema` folder, at any
+depth, the merged schema includes: XMI files, Enterprise Architect project files,
+OWL and N3 files, and schema mapping files (`.mapping-owl` and `.mapping-ttl`),
+together with any extensions the caller adds, such as those of the parsers
+registered with the plug-in. Other files placed in the folder, such as an
+exported `.merged-owl` or the companion files of a schema, are not merged.
+`SchemaFiles.list()` returns the files in the order in which they are merged, by
+name and then by path, and `SchemaFiles.syntax()` gives the RDF syntax of OWL,
+N3 and mapping files, so that the plug-in and `cimtool-cli` read each file the
+same way.
+
 The base CIM schema is the project's Enterprise Architect project file (`.eap`,
 `.eapx`, `.qea` or `.qeax`), since a project can have only one and it is always
 the base; otherwise the one schema file flagged with `tool:canonical_schema` in
 `.cimtool-settings`; otherwise the only schema file; otherwise the one schema
 file whose `tool:schema_namespace` equals the Schema Namespace preference
-(`http://iec.ch/TC57/CIM100#` by default). Two Enterprise Architect project files
-are an error. A flag on another file beside an Enterprise Architect project file
+(by default `http://www.ucaiug.org/CIM-generic#`, the default in
+`GlobalPreferences`). A schema mapping file is never the base. It is left out of
+every rule, and a flag on one is ignored with a warning. Two Enterprise Architect
+project files are an error. A flag on another file beside an Enterprise Architect project file
 is ignored with a warning. When there is no base, or the base's ontology header
 cannot be used, `SchemaMerger` reports the problem with the files involved, and
 the merged schema has no ontology.
@@ -261,8 +275,8 @@ The `profiles/cl/` package provides the standalone command-line interface used b
 | `CIMToolCLI` | Main entry point: lowers UCanAccess and HSQLDB logging to SEVERE, runs the command, and exits with its exit code |
 | `CLIOptions` | Parses and validates the command-line options (`--project-dir`, `--profile`, `--builder`, `--xslt`, `--type`, `--output`, `--output-ext`, `--copyright-multi-line`, `--copyright-single-line`, `--copyright-defaults`, `--copyright-none`, `--list-builders`, `--version` and `--help`); see the cimtool-cli documentation for their meaning |
 | `CLIProfileTransformer` | Orchestrates the headless transform pipeline: loads schema, loads profile, adds the namespace prefixes it is given to the profile model, runs the selected builder stylesheet via Saxon, or the selected Java builder, writing its RDF output through `ModelWriter` as CIMTool does and adding the namespace prefixes to the OWL and RDFS generators' output |
-| `CLISchemaParser` | Headless schema parser for `.xmi` files and Sparx EA project files (wrapping `EAPParser` and `QEAParser`), which also loads the `.namespaces`, `.namespace-prefixes`, `.annotation` and `.stereotype-extensions` files beside the schema, and returns the prefixes of the `.namespace-prefixes` file from `getNamespacePrefixes()` |
-| `CLISettings` | Adapts the CLI project directory structure to the `Settings` interface expected by the profile model |
+| `CLISchemaParser` | Headless schema parser for `.xmi` files, Sparx EA project files (wrapping `EAPParser` and `QEAParser`), and OWL, N3 and schema mapping files, which it reads as RDF in the syntax `SchemaFiles` gives. It also loads the `.namespaces`, `.namespace-prefixes`, `.annotation` and `.stereotype-extensions` files beside the schema, and returns the prefixes of the `.namespace-prefixes` file from `getNamespacePrefixes()`. It does not read Ecore schema files, which `isEcoreSchema()` identifies so that the CLI can report them |
+| `CLISettings` | Adapts the CLI project directory structure to the `Settings` interface expected by the profile model, and lists the project's schema files by scanning its `Schema` folder with `SchemaFiles`, Ecore files included |
 | `CLIBuilderPreferences` | Resolves a profile's builder preferences: its own value in `.builder-preferences`, then the project's value there, then `.cimtool-global-preferences`, then the built-in default from `CLIGlobalPreferenceDefaults` |
 | `CLIGlobalPreferences` | Reads a project's `.cimtool-global-preferences`, the global builder preferences that the desktop application writes into the project, with defaults from `CLIGlobalPreferenceDefaults` |
 
