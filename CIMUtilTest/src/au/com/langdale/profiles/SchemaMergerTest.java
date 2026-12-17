@@ -34,6 +34,10 @@ class SchemaMergerTest {
 	private static final String EUROPEAN = "http://iec.ch/TC57/CIM100-European";
 	private static final String EXTENSIONS = "http://example.com/extensions";
 	private static final String MAPPING = "http://www.ucaiug.io/mapping";
+	private static final String CIM_GENERIC = "http://www.ucaiug.org/CIM-generic";
+
+	/** The Schema Namespace preference of a project built against CIM100, as these files are. */
+	private static final String PREFERENCE = CIM + "#";
 
 	/** A schema file whose model holds one header and one class. */
 	private static SchemaFile file(String name, String ontology, boolean flagged) {
@@ -60,7 +64,7 @@ class SchemaMergerTest {
 	@Test
 	void singleFileIsTheBase() {
 		SchemaFile cim = file("cim.xmi", CIM, false);
-		Result result = SchemaMerger.merge(Collections.singletonList(cim), null);
+		Result result = SchemaMerger.merge(Collections.singletonList(cim), PREFERENCE);
 		assertSame(cim, result.getBase());
 		assertEquals(CIM, ontology(result));
 		assertTrue(result.getProblems().isEmpty());
@@ -77,7 +81,7 @@ class SchemaMergerTest {
 
 	@Test
 	void twoFlaggedFilesHaveNoBase() {
-		Result result = SchemaMerger.merge(Arrays.asList(file("cim.xmi", CIM, true), file("eu.xmi", EUROPEAN, true)), null);
+		Result result = SchemaMerger.merge(Arrays.asList(file("cim.xmi", CIM, true), file("eu.xmi", EUROPEAN, true)), PREFERENCE);
 		assertNull(result.getBase());
 		assertEquals(ProblemType.MULTIPLE_BASE_SCHEMAS, onlyProblem(result));
 		assertTrue(result.hasErrors());
@@ -88,14 +92,29 @@ class SchemaMergerTest {
 	void withoutAFlagTheSchemaNamespacePreferenceChoosesTheBase() {
 		SchemaFile eu = file("eu.xmi", EUROPEAN, false);
 		SchemaFile cim = file("cim.xmi", CIM, false);
-		Result result = SchemaMerger.merge(Arrays.asList(eu, cim), null);
-		assertSame(cim, result.getBase(), "the preference defaults to " + SchemaMerger.DEFAULT_SCHEMA_NAMESPACE);
+		Result result = SchemaMerger.merge(Arrays.asList(eu, cim), PREFERENCE);
+		assertSame(cim, result.getBase(), "the file with the Schema Namespace preference is the base");
 		assertEquals(CIM, ontology(result));
+	}
+
+	/**
+	 * Without a Schema Namespace preference, the merge uses the preference's
+	 * default, the one CIMTool and cimtool-cli take from GlobalPreferences, not
+	 * one of its own (issue #391).
+	 */
+	@Test
+	void withoutAPreferenceItsDefaultChoosesTheBase() {
+		assertEquals(CIM_GENERIC + "#", SchemaMerger.DEFAULT_SCHEMA_NAMESPACE);
+		SchemaFile cim = file("cim.xmi", CIM, false);
+		SchemaFile generic = file("generic.xmi", CIM_GENERIC, false);
+		Result result = SchemaMerger.merge(Arrays.asList(cim, generic), null);
+		assertSame(generic, result.getBase());
+		assertSame(generic, SchemaMerger.merge(Arrays.asList(cim, generic), "").getBase(), "an empty preference too");
 	}
 
 	@Test
 	void withoutAFlagOrAMatchThereIsNoBase() {
-		Result result = SchemaMerger.merge(Arrays.asList(file("eu.xmi", EUROPEAN, false), file("ext.xmi", EXTENSIONS, false)), null);
+		Result result = SchemaMerger.merge(Arrays.asList(file("eu.xmi", EUROPEAN, false), file("ext.xmi", EXTENSIONS, false)), PREFERENCE);
 		assertNull(result.getBase());
 		assertEquals(ProblemType.NO_BASE_SCHEMA, onlyProblem(result));
 		assertEquals(2, result.getProblems().get(0).getFiles().size());
@@ -106,7 +125,7 @@ class SchemaMergerTest {
 	void twoFilesWithTheSchemaNamespaceHaveNoBase() {
 		SchemaFile first = file("cim-a.xmi", CIM, false);
 		SchemaFile second = new SchemaFile("cim-b.owl", file("x", EXTENSIONS, false).getModel(), CIM + "#", false);
-		Result result = SchemaMerger.merge(Arrays.asList(first, second, file("eu.xmi", EUROPEAN, false)), null);
+		Result result = SchemaMerger.merge(Arrays.asList(first, second, file("eu.xmi", EUROPEAN, false)), PREFERENCE);
 		assertNull(result.getBase());
 		assertEquals(ProblemType.AMBIGUOUS_BASE_SCHEMA, onlyProblem(result));
 		assertEquals(Arrays.asList(first, second), result.getProblems().get(0).getFiles());
@@ -117,7 +136,7 @@ class SchemaMergerTest {
 		OntModel model = ModelFactory.createMem();
 		model.createClass(CIM + "#ACLineSegment");
 		SchemaFile base = new SchemaFile("cim.owl", model, CIM + "#", true);
-		Result result = SchemaMerger.merge(Arrays.asList(base, file("eu.xmi", EUROPEAN, false)), null);
+		Result result = SchemaMerger.merge(Arrays.asList(base, file("eu.xmi", EUROPEAN, false)), PREFERENCE);
 		assertSame(base, result.getBase());
 		assertEquals(ProblemType.BASE_SCHEMA_NO_HEADER, onlyProblem(result));
 		assertFalse(result.hasErrors(), "a header built from the namespace is a warning");
@@ -129,7 +148,7 @@ class SchemaMergerTest {
 	void baseWithTwoHeadersHasNoBase() {
 		SchemaFile base = file("cim.owl", CIM, true);
 		base.getModel().createIndividual(EXTENSIONS, OWL2.Ontology);
-		Result result = SchemaMerger.merge(Arrays.asList(base, file("eu.xmi", EUROPEAN, false)), null);
+		Result result = SchemaMerger.merge(Arrays.asList(base, file("eu.xmi", EUROPEAN, false)), PREFERENCE);
 		assertNull(result.getBase());
 		assertEquals(ProblemType.BASE_SCHEMA_HEADERS, onlyProblem(result));
 		assertNull(ontology(result));
@@ -138,7 +157,7 @@ class SchemaMergerTest {
 	@Test
 	void baseHeaderWithHashHasNoBase() {
 		SchemaFile base = file("cim.owl", CIM + "#", true);
-		Result result = SchemaMerger.merge(Arrays.asList(base, file("eu.xmi", EUROPEAN, false)), null);
+		Result result = SchemaMerger.merge(Arrays.asList(base, file("eu.xmi", EUROPEAN, false)), PREFERENCE);
 		assertNull(result.getBase());
 		assertEquals(ProblemType.BASE_SCHEMA_INVALID_URI, onlyProblem(result));
 	}
@@ -146,7 +165,7 @@ class SchemaMergerTest {
 	@Test
 	void baseImportsEveryOtherFilesHeader() {
 		SchemaFile cim = file("cim.xmi", CIM, true);
-		Result result = SchemaMerger.merge(Arrays.asList(cim, file("eu.xmi", EUROPEAN, false), file("ext.owl", EXTENSIONS, false)), null);
+		Result result = SchemaMerger.merge(Arrays.asList(cim, file("eu.xmi", EUROPEAN, false), file("ext.owl", EXTENSIONS, false)), PREFERENCE);
 		OntModel model = merged(result);
 		OntResource base = model.createResource(CIM);
 		assertTrue(base.hasProperty(OWL2.imports, model.createResource(EUROPEAN)));
@@ -159,7 +178,7 @@ class SchemaMergerTest {
 		SchemaFile cim = file("cim.xmi", CIM, true);
 		SchemaFile ext = file("ext.owl", EXTENSIONS, false);
 		ext.getModel().createResource(EXTENSIONS).addProperty(OWL2.imports, ext.getModel().createResource(CIM));
-		Result result = SchemaMerger.merge(Arrays.asList(cim, ext), null);
+		Result result = SchemaMerger.merge(Arrays.asList(cim, ext), PREFERENCE);
 		assertEquals(CIM, ontology(result), "the extension's own import is hidden from the merged schema");
 		assertFalse(merged(result).createResource(EXTENSIONS).hasProperty(OWL2.imports));
 		assertTrue(ext.getModel().createResource(EXTENSIONS).hasProperty(OWL2.imports),
@@ -169,7 +188,7 @@ class SchemaMergerTest {
 	@Test
 	void mergedSchemaHoldsEveryFilesContent() {
 		List<SchemaFile> files = Arrays.asList(file("cim.xmi", CIM, true), file("eu.xmi", EUROPEAN, false));
-		OntModel model = merged(SchemaMerger.merge(files, null));
+		OntModel model = merged(SchemaMerger.merge(files, PREFERENCE));
 		assertTrue(model.contains(model.createResource(CIM + "#cim_xmi"), com.hp.hpl.jena.vocabulary.RDF.type,
 				com.hp.hpl.jena.vocabulary.OWL.Class));
 		assertTrue(model.contains(model.createResource(EUROPEAN + "#eu_xmi"), com.hp.hpl.jena.vocabulary.RDF.type,
@@ -182,7 +201,7 @@ class SchemaMergerTest {
 		SchemaFile eu = file("eu.xmi", EUROPEAN, false);
 		long cimSize = cim.getModel().size();
 		long euSize = eu.getModel().size();
-		OntModel model = merged(SchemaMerger.merge(Arrays.asList(cim, eu), null));
+		OntModel model = merged(SchemaMerger.merge(Arrays.asList(cim, eu), PREFERENCE));
 		model.add(model.createResource(CIM), RDFS.comment, "written to the merged schema");
 		assertEquals(cimSize, cim.getModel().size());
 		assertEquals(euSize, eu.getModel().size());
@@ -192,7 +211,7 @@ class SchemaMergerTest {
 	void anEAProjectFileIsTheBase() {
 		SchemaFile qea = file("cim.qea", EUROPEAN, false);
 		SchemaFile xmi = file("other.xmi", CIM, false);
-		Result result = SchemaMerger.merge(Arrays.asList(xmi, qea), null);
+		Result result = SchemaMerger.merge(Arrays.asList(xmi, qea), PREFERENCE);
 		assertSame(qea, result.getBase(), "the EA project file outranks the Schema Namespace preference");
 		assertEquals(EUROPEAN, ontology(result));
 		assertTrue(result.getProblems().isEmpty());
@@ -202,7 +221,7 @@ class SchemaMergerTest {
 	void anEAProjectFileOutranksAFlagOnAnotherFile() {
 		SchemaFile qea = file("cim.qea", CIM, false);
 		SchemaFile owl = file("ext.owl", EXTENSIONS, true);
-		Result result = SchemaMerger.merge(Arrays.asList(qea, owl), null);
+		Result result = SchemaMerger.merge(Arrays.asList(qea, owl), PREFERENCE);
 		assertSame(qea, result.getBase());
 		assertEquals(ProblemType.IGNORED_BASE_FLAG, onlyProblem(result));
 		assertEquals(Collections.singletonList(owl), result.getProblems().get(0).getFiles());
@@ -213,14 +232,14 @@ class SchemaMergerTest {
 	@Test
 	void anEAProjectFileFlaggedAsTheBaseHasNoProblem() {
 		SchemaFile qea = file("cim.QEA", CIM, true);
-		Result result = SchemaMerger.merge(Arrays.asList(qea, file("ext.owl", EXTENSIONS, false)), null);
+		Result result = SchemaMerger.merge(Arrays.asList(qea, file("ext.owl", EXTENSIONS, false)), PREFERENCE);
 		assertSame(qea, result.getBase(), "extensions are matched without regard to case");
 		assertTrue(result.getProblems().isEmpty());
 	}
 
 	@Test
 	void twoEAProjectFilesHaveNoBase() {
-		Result result = SchemaMerger.merge(Arrays.asList(file("a.eap", CIM, false), file("b.qea", EUROPEAN, true)), null);
+		Result result = SchemaMerger.merge(Arrays.asList(file("a.eap", CIM, false), file("b.qea", EUROPEAN, true)), PREFERENCE);
 		assertNull(result.getBase());
 		assertEquals(ProblemType.MULTIPLE_EA_SCHEMAS, onlyProblem(result));
 		assertTrue(result.hasErrors());
@@ -231,14 +250,14 @@ class SchemaMergerTest {
 	void selectBaseNeedsNoModels() {
 		SchemaFile eu = new SchemaFile("eu.xmi", null, EUROPEAN + "#", false);
 		SchemaFile cim = new SchemaFile("cim.xmi", null, CIM + "#", false);
-		SchemaMerger.Selection selection = SchemaMerger.selectBase(Arrays.asList(eu, cim), null);
+		SchemaMerger.Selection selection = SchemaMerger.selectBase(Arrays.asList(eu, cim), PREFERENCE);
 		assertSame(cim, selection.getBase());
 		assertTrue(selection.getProblems().isEmpty());
 	}
 
 	@Test
 	void problemsNameTheFilesInvolved() {
-		Result result = SchemaMerger.merge(Arrays.asList(file("cim.xmi", CIM, true), file("eu.xmi", EUROPEAN, true)), null);
+		Result result = SchemaMerger.merge(Arrays.asList(file("cim.xmi", CIM, true), file("eu.xmi", EUROPEAN, true)), PREFERENCE);
 		String description = result.getProblems().get(0).getDescription();
 		assertNotNull(description);
 		assertTrue(description.contains("cim.xmi") && description.contains("eu.xmi"), description);
@@ -264,7 +283,7 @@ class SchemaMergerTest {
 	@Test
 	void aMappingFileDoesNotCountAsASecondSchemaFile() {
 		SchemaFile extensions = file("ext.xmi", EXTENSIONS, false);
-		Result result = SchemaMerger.merge(Arrays.asList(extensions, mapping("Mappings.mapping-ttl", null, false)), null);
+		Result result = SchemaMerger.merge(Arrays.asList(extensions, mapping("Mappings.mapping-ttl", null, false)), PREFERENCE);
 		assertSame(extensions, result.getBase());
 		assertTrue(result.getProblems().isEmpty(), result.getProblems().toString());
 		assertEquals(EXTENSIONS, ontology(result));
@@ -276,7 +295,7 @@ class SchemaMergerTest {
 		SchemaFile cim = file("cim.xmi", CIM, false);
 		Result result = SchemaMerger.merge(
 				Arrays.asList(cim, file("eu.xmi", EUROPEAN, false), mapping("Mappings.mapping-owl", CIM + "#", false)),
-				null);
+				PREFERENCE);
 		assertSame(cim, result.getBase());
 		assertTrue(result.getProblems().isEmpty(), result.getProblems().toString());
 	}
@@ -286,7 +305,7 @@ class SchemaMergerTest {
 	void aFlagOnAMappingFileIsIgnored() {
 		SchemaFile extensions = file("ext.xmi", EXTENSIONS, false);
 		SchemaFile flaggedMapping = mapping("Mappings.mapping-owl", null, true);
-		Result result = SchemaMerger.merge(Arrays.asList(extensions, flaggedMapping), null);
+		Result result = SchemaMerger.merge(Arrays.asList(extensions, flaggedMapping), PREFERENCE);
 		assertSame(extensions, result.getBase());
 		assertEquals(ProblemType.IGNORED_BASE_FLAG, onlyProblem(result));
 		assertEquals(Collections.singletonList(flaggedMapping), result.getProblems().get(0).getFiles());
@@ -296,7 +315,7 @@ class SchemaMergerTest {
 	/** Mapping files alone have no base (issue #391). */
 	@Test
 	void mappingFilesAloneHaveNoBase() {
-		Result result = SchemaMerger.merge(Collections.singletonList(mapping("Mappings.mapping-owl", null, false)), null);
+		Result result = SchemaMerger.merge(Collections.singletonList(mapping("Mappings.mapping-owl", null, false)), PREFERENCE);
 		assertNull(result.getBase());
 		assertEquals(ProblemType.NO_BASE_SCHEMA, onlyProblem(result));
 		assertTrue(result.hasErrors());

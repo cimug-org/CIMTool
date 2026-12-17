@@ -21,6 +21,7 @@ import com.hp.hpl.jena.vocabulary.RDF;
 import au.com.langdale.kena.ModelFactory;
 import au.com.langdale.kena.OntModel;
 import au.com.langdale.kena.OntResource;
+import au.com.langdale.preferences.GlobalPreferences;
 import au.com.langdale.xmi.EAProjectParserFactory;
 import au.com.langdale.xmi.Translator;
 
@@ -52,8 +53,12 @@ import au.com.langdale.xmi.Translator;
  */
 public class SchemaMerger {
 
-	/** The default of the Schema Namespace preference. */
-	public static final String DEFAULT_SCHEMA_NAMESPACE = "http://iec.ch/TC57/CIM100#";
+	/**
+	 * The default of the Schema Namespace preference, which CIMTool and
+	 * cimtool-cli both take from {@link GlobalPreferences}.
+	 */
+	public static final String DEFAULT_SCHEMA_NAMESPACE = (String) new GlobalPreferences() {
+	}.getPreferenceDefaults().get(GlobalPreferences.PREF_SCHEMA_NAMESPACE);
 
 	/** A schema file to merge. */
 	public static final class SchemaFile {

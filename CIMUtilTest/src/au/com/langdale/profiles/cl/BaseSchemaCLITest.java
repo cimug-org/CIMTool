@@ -57,6 +57,12 @@ class BaseSchemaCLITest {
 			TestProjects.copyResource(RESOURCES + file, project.resolve(file));
 		Files.writeString(project.resolve(".builder-preferences"),
 				"@prefix project: <http://cimtoole.langdale.com.au/2009/project/> .\n", StandardCharsets.UTF_8);
+		// The workspace preferences CIMTool exports with a project built against CIM100
+		Files.writeString(project.resolve(".cimtool-global-preferences"),
+				"@prefix prefs:   <http://cimtoole.langdale.com.au/2009/builder-prefs#> .\n\n"
+						+ "<http://cimtoole.langdale.com.au/2009/global-prefs#>\n"
+						+ "      prefs:schema_namespace  \"" + CIM + "\" .\n",
+				StandardCharsets.UTF_8);
 	}
 
 	/** Writes .cimtool-settings with each schema file's namespace and whether it is flagged as the base. */
