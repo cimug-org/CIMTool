@@ -21,6 +21,7 @@ import au.com.langdale.kena.OntModel;
 import au.com.langdale.logging.SchemaImportLogger;
 import au.com.langdale.logging.SchemaImportLoggerFactory;
 import au.com.langdale.preferences.GlobalPreferences;
+import au.com.langdale.profiles.SchemaFiles;
 import au.com.langdale.xmi.CIMInterpreter;
 import au.com.langdale.xmi.CIMInterpreterFactory;
 import au.com.langdale.xmi.CIMInterpreterResult;
@@ -34,9 +35,9 @@ import au.com.langdale.xmi.XMIParser;
 /**
  * CLI-friendly schema parser for CIMTool.
  * 
- * <p>This class parses schema files (.eap, .eapx, .qea, .qeax, .xmi) into
- * an OntModel that can be used for profile transformations. It is a simplified
- * version of the Eclipse-dependent parsing logic in {@code Task.parse()}.</p>
+ * <p>This class parses schema files into an OntModel that can be used for
+ * profile transformations. It is a simplified version of the Eclipse-dependent
+ * parsing logic in {@code Task.parse()}.</p>
  * 
  * <h2>Supported File Types</h2>
  * <ul>
@@ -45,7 +46,12 @@ import au.com.langdale.xmi.XMIParser;
  *   <li>{@code .qea} - Enterprise Architect Project (SQLite)</li>
  *   <li>{@code .qeax} - Enterprise Architect Project (SQLite compressed)</li>
  *   <li>{@code .xmi} - XMI export file</li>
+ *   <li>{@code .owl}, {@code .n3} - OWL schema in RDF/XML or N3</li>
+ *   <li>{@code .mapping-owl}, {@code .mapping-ttl} - schema mapping file in RDF/XML or Turtle</li>
  * </ul>
+ * <p>OWL, N3 and mapping files are read as RDF in the syntax
+ * {@link SchemaFiles#syntax(String)} gives for their extension, with the file's
+ * URI followed by {@code #} as the base, as CIMTool reads them.</p>
  * 
  * <h2>Optional Related Files</h2>
  * <p>The parser looks for optional related files in the same directory as the schema:</p>
@@ -111,7 +117,8 @@ public class CLISchemaParser {
 			return false;
 		}
 		
-		return ext.equals(XMI_EXTENSION) || EAProjectParserFactory.isEAProject(file.getName());
+		return ext.equals(XMI_EXTENSION) || EAProjectParserFactory.isEAProject(file.getName())
+				|| SchemaFiles.syntax(ext) != null;
 	}
 	
 	/**
@@ -143,6 +150,9 @@ public class CLISchemaParser {
 	public static String[] getSupportedExtensions() {
 		List<String> result = new ArrayList<String>(EAProjectParserFactory.EXTENSIONS);
 		result.add(XMI_EXTENSION);
+		for (String extension : SchemaFiles.EXTENSIONS)
+			if (SchemaFiles.syntax(extension) != null)
+				result.add(extension);
 		return result.toArray(new String[0]);
 	}
 	
@@ -169,12 +179,27 @@ public class CLISchemaParser {
 		} else if (isEAProject(schemaFile)) {
 			CIMInterpreterResult result = parseEAProject(schemaFile);
 			return result.getModel();
+		} else if (SchemaFiles.syntax(ext) != null) {
+			return parseRDF(schemaFile, SchemaFiles.syntax(ext));
 		} else {
 			throw new SchemaParseException("Unsupported schema file type: " + ext + 
 				". Supported types: " + String.join(", ", getSupportedExtensions()));
 		}
 	}
 	
+	/**
+	 * Parse an OWL, N3 or schema mapping file, which is RDF in the given syntax.
+	 */
+	private OntModel parseRDF(File file, String syntax) throws IOException, SchemaParseException {
+		OntModel model = ModelFactory.createMem();
+		try (BufferedInputStream is = new BufferedInputStream(new FileInputStream(file))) {
+			IO.read(model, is, file.toURI().toString() + "#", syntax);
+		} catch (RuntimeException e) {
+			throw new SchemaParseException("Can't parse schema file " + file.getName() + ": " + e.getMessage(), e);
+		}
+		return model;
+	}
+
 	/**
 	 * Parse an XMI file.
 	 */
