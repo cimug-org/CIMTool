@@ -154,6 +154,16 @@ class SchemaFilesTest {
 		assertTrue(SchemaFiles.list(project.resolve("Schema").toFile(), NONE).isEmpty());
 	}
 
+	/** Mapping files are recognized by their extension, ignoring case (issue #391). */
+	@Test
+	void mappingFilesAreRecognized() {
+		assertTrue(SchemaFiles.isMappingFile("European_Mappings.mapping-owl"));
+		assertTrue(SchemaFiles.isMappingFile("TestMappings.mapping-ttl"));
+		assertTrue(SchemaFiles.isMappingFile("Mappings.MAPPING-OWL"));
+		for (String name : new String[] { "Base.xmi", "Model.qea", "Schema.owl", "Schema.n3", "mapping-owl", null })
+			assertFalse(SchemaFiles.isMappingFile(name), name);
+	}
+
 	@Test
 	void rdfSchemaFilesAreReadInTheSyntaxOfTheirExtension() {
 		assertEquals(Format.RDF_XML_WITH_NODEIDS.toFormat(), SchemaFiles.syntax("owl"));

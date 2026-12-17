@@ -79,6 +79,20 @@ public final class SchemaFiles {
 	}
 
 	/**
+	 * Returns true if a file of this name is a schema mapping file, created with
+	 * the New Mappings wizard: its extension is {@code mapping-owl} or
+	 * {@code mapping-ttl}, ignoring case. A mapping file is merged like any other
+	 * schema file but is never the project's base CIM schema.
+	 *
+	 * @param fileName the file's name, without its folder
+	 * @return true if the file is a schema mapping file
+	 */
+	public static boolean isMappingFile(String fileName) {
+		String extension = extension(fileName);
+		return "mapping-owl".equals(extension) || "mapping-ttl".equals(extension);
+	}
+
+	/**
 	 * Returns the RDF syntax in which a schema file with this extension is read,
 	 * as the name Jena gives it, or null for an extension whose files are read by
 	 * a parser of their own (XMI, the Enterprise Architect project file types and

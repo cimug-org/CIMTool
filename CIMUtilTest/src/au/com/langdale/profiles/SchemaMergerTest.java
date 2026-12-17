@@ -33,6 +33,7 @@ class SchemaMergerTest {
 	private static final String CIM = "http://iec.ch/TC57/CIM100";
 	private static final String EUROPEAN = "http://iec.ch/TC57/CIM100-European";
 	private static final String EXTENSIONS = "http://example.com/extensions";
+	private static final String MAPPING = "http://www.ucaiug.io/mapping";
 
 	/** A schema file whose model holds one header and one class. */
 	private static SchemaFile file(String name, String ontology, boolean flagged) {
@@ -241,5 +242,63 @@ class SchemaMergerTest {
 		String description = result.getProblems().get(0).getDescription();
 		assertNotNull(description);
 		assertTrue(description.contains("cim.xmi") && description.contains("eu.xmi"), description);
+	}
+
+	/**
+	 * A schema mapping file as CIMTool writes it: its own ontology header and one
+	 * Functional Property created in the Mapping Editor. CIMTool records no
+	 * namespace for a mapping file.
+	 */
+	private static SchemaFile mapping(String name, String namespace, boolean flagged) {
+		OntModel model = ModelFactory.createMem();
+		model.createIndividual(MAPPING, OWL2.Ontology);
+		model.createIndividual(MAPPING + "#IdentifiedObject.BoundaryPoint", OWL2.FunctionalProperty);
+		return new SchemaFile(name, model, namespace, flagged);
+	}
+
+	/**
+	 * A mapping file is not counted when choosing the base, so a schema file
+	 * whose namespace is not the Schema Namespace is still the only schema file,
+	 * and so the base (issue #391).
+	 */
+	@Test
+	void aMappingFileDoesNotCountAsASecondSchemaFile() {
+		SchemaFile extensions = file("ext.xmi", EXTENSIONS, false);
+		Result result = SchemaMerger.merge(Arrays.asList(extensions, mapping("Mappings.mapping-ttl", null, false)), null);
+		assertSame(extensions, result.getBase());
+		assertTrue(result.getProblems().isEmpty(), result.getProblems().toString());
+		assertEquals(EXTENSIONS, ontology(result));
+	}
+
+	/** A mapping file with the Schema Namespace does not make the choice ambiguous (issue #391). */
+	@Test
+	void aMappingFileWithTheSchemaNamespaceIsNotACandidate() {
+		SchemaFile cim = file("cim.xmi", CIM, false);
+		Result result = SchemaMerger.merge(
+				Arrays.asList(cim, file("eu.xmi", EUROPEAN, false), mapping("Mappings.mapping-owl", CIM + "#", false)),
+				null);
+		assertSame(cim, result.getBase());
+		assertTrue(result.getProblems().isEmpty(), result.getProblems().toString());
+	}
+
+	/** A flag on a mapping file is ignored, with a warning (issue #391). */
+	@Test
+	void aFlagOnAMappingFileIsIgnored() {
+		SchemaFile extensions = file("ext.xmi", EXTENSIONS, false);
+		SchemaFile flaggedMapping = mapping("Mappings.mapping-owl", null, true);
+		Result result = SchemaMerger.merge(Arrays.asList(extensions, flaggedMapping), null);
+		assertSame(extensions, result.getBase());
+		assertEquals(ProblemType.IGNORED_BASE_FLAG, onlyProblem(result));
+		assertEquals(Collections.singletonList(flaggedMapping), result.getProblems().get(0).getFiles());
+		assertFalse(result.hasErrors(), "an ignored flag is a warning");
+	}
+
+	/** Mapping files alone have no base (issue #391). */
+	@Test
+	void mappingFilesAloneHaveNoBase() {
+		Result result = SchemaMerger.merge(Collections.singletonList(mapping("Mappings.mapping-owl", null, false)), null);
+		assertNull(result.getBase());
+		assertEquals(ProblemType.NO_BASE_SCHEMA, onlyProblem(result));
+		assertTrue(result.hasErrors());
 	}
 }

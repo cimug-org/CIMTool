@@ -196,6 +196,24 @@ public class BaseSchemaTests extends WorkspaceTest {
 	}
 
 	/**
+	 * A mapping file is never a candidate for the base CIM schema, so a schema
+	 * file whose namespace is not the Schema Namespace preference is still the
+	 * project's only schema file, and so its base, both before parsing and in the
+	 * merge (issue #391).
+	 */
+	public final void testMappingFileIsNotACandidateForTheBase() throws Exception {
+		workspace.run(Task.removeSchema(base), monitor);
+		waitFor("the remaining file to be the base", () -> european.getName().equals(baseName()));
+		workspace.run(Task.createMappings(schemaFolder.getFile("European_Mappings.mapping-owl"),
+				"http://www.ucaiug.io/mapping#", "European_Mappings"), monitor);
+		assertEquals("chosen before parsing", european.getName(),
+				Info.selectBaseSchema(project).getBase().getName());
+		waitFor("the merge to include the mapping file and keep the base",
+				() -> european.getName().equals(baseName()) && !hasErrors());
+		assertEquals("no markers", 0, markers(european).length);
+	}
+
+	/**
 	 * Setting the base removes the flag from a flagged schema file in a subfolder
 	 * of the Schema folder too (issue #394).
 	 */

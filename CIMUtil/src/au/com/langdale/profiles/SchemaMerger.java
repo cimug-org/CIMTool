@@ -46,7 +46,9 @@ import au.com.langdale.xmi.Translator;
  * <li>the one schema file whose namespace equals the Schema Namespace
  * preference.</li>
  * </ol>
- * Otherwise there is no base, and the problem is reported.
+ * Otherwise there is no base, and the problem is reported. A schema mapping file
+ * ({@link SchemaFiles#isMappingFile(String)}) is never the base: it is merged,
+ * but none of these rules counts it, and a flag on it is ignored.
  */
 public class SchemaMerger {
 
@@ -101,7 +103,10 @@ public class SchemaMerger {
 	public enum ProblemType {
 		/** More than one schema file is an Enterprise Architect project file. */
 		MULTIPLE_EA_SCHEMAS(true),
-		/** A schema file other than the Enterprise Architect project file is flagged as the base. */
+		/**
+		 * A schema file other than the Enterprise Architect project file, or a schema
+		 * mapping file, is flagged as the base.
+		 */
 		IGNORED_BASE_FLAG(false),
 		/** Several schema files, none flagged, and none has the Schema Namespace. */
 		NO_BASE_SCHEMA(true),
@@ -274,7 +279,26 @@ public class SchemaMerger {
 		return new Result(union, base, problems);
 	}
 
-	private static SchemaFile chooseBase(List<SchemaFile> files, String preference, List<Problem> problems) {
+	private static SchemaFile chooseBase(List<SchemaFile> allFiles, String preference, List<Problem> problems) {
+		List<SchemaFile> files = new ArrayList<SchemaFile>();
+		List<SchemaFile> flaggedMappings = new ArrayList<SchemaFile>();
+		for (SchemaFile file : allFiles) {
+			if (!SchemaFiles.isMappingFile(file.getName()))
+				files.add(file);
+			else if (file.isFlaggedAsBase())
+				flaggedMappings.add(file);
+		}
+		if (!flaggedMappings.isEmpty())
+			problems.add(new Problem(ProblemType.IGNORED_BASE_FLAG, flaggedMappings, names(flaggedMappings)
+					+ (flaggedMappings.size() == 1 ? " is" : " are")
+					+ " marked as the base CIM schema, but a schema mapping file is never the base, so the flag is ignored"));
+		if (files.isEmpty()) {
+			if (!allFiles.isEmpty())
+				problems.add(new Problem(ProblemType.NO_BASE_SCHEMA, allFiles,
+						"No base CIM schema is identified: the project's schema files are all schema mapping files"));
+			return null;
+		}
+
 		List<SchemaFile> eaProjects = new ArrayList<SchemaFile>();
 		List<SchemaFile> flagged = new ArrayList<SchemaFile>();
 		for (SchemaFile file : files) {
@@ -324,10 +348,9 @@ public class SchemaMerger {
 			return null;
 		}
 
-		if (!files.isEmpty())
-			problems.add(new Problem(ProblemType.NO_BASE_SCHEMA, files,
-					"No base CIM schema is identified: no schema file is marked as the base, and none has the namespace "
-							+ preference));
+		problems.add(new Problem(ProblemType.NO_BASE_SCHEMA, files,
+				"No base CIM schema is identified: no schema file is marked as the base, and none has the namespace "
+						+ preference));
 		return null;
 	}
 
