@@ -13,6 +13,7 @@ import com.hp.hpl.jena.graph.Node;
 import com.hp.hpl.jena.vocabulary.OWL;
 import com.hp.hpl.jena.vocabulary.RDF;
 
+import au.com.langdale.cimtoole.CIMToolPlugin;
 import au.com.langdale.cimtoole.builder.ProfileBuildlets.CopyBuildlet;
 import au.com.langdale.cimtoole.project.Info;
 import au.com.langdale.cimtoole.project.Task;
@@ -119,16 +120,17 @@ public class SchemaContributionTests extends ProjectTest {
 	/**
 	 * The merged schema includes a mapping file in the Schema folder but not an
 	 * OWL file there whose extension is not a schema extension. Both are written
-	 * by CIMTool's mapping writer, so they differ only in their extension. The
-	 * merged schema export shows which ontologies were merged (issue #394).
+	 * by CIMTool's mapping writer, so they differ only in their extension. Adding
+	 * a file merges the schema again in the background, so the test waits for the
+	 * merge to include the mapping file, added last, before checking the other
+	 * file (issue #394).
 	 */
-	public final void testOnlySchemaFilesAreMerged() throws CoreException {
-		buildProject(MERGED_SCHEMA);
+	public final void testOnlySchemaFilesAreMerged() throws Exception {
+		setupSchema();
 		workspace.run(Task.createMappings(schemaFolder.getFile("Other.simple-owl"), OTHER_NS, MAPPING_ENVELOPE),
 				monitor);
 		createMapping(MAPPING_NS);
-		build();
-		OntModel merged = Task.parse(project.getFile(MERGED_SCHEMA));
+		OntModel merged = mergedSchemaDeclaring(MAPPING_NS);
 		assertTrue("mapping file merged", declaresOntology(merged, MAPPING_NS));
 		assertFalse("other file not merged", declaresOntology(merged, OTHER_NS));
 	}
@@ -156,6 +158,20 @@ public class SchemaContributionTests extends ProjectTest {
 		workspace.build(IncrementalProjectBuilder.FULL_BUILD, monitor);
 		assertTrue("profile artifact built", artifact().exists());
 		assertTrue("merged schema built", project.getFile(mergedSchemaPath).exists());
+	}
+
+	/**
+	 * Returns the merged schema once the background merge declares the ontology
+	 * named by the namespace, or after 30 seconds.
+	 */
+	private OntModel mergedSchemaDeclaring(String namespace) throws Exception {
+		long deadline = System.currentTimeMillis() + 30000;
+		OntModel merged = CIMToolPlugin.getCache().getMergedOntologyWait(schemaFolder);
+		while (!declaresOntology(merged, namespace) && System.currentTimeMillis() < deadline) {
+			Thread.sleep(100);
+			merged = CIMToolPlugin.getCache().getMergedOntologyWait(schemaFolder);
+		}
+		return merged;
 	}
 
 	/** Returns true if the model declares the ontology named by the namespace. */
