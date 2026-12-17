@@ -165,13 +165,26 @@ public class CIMToolCLI {
 			System.err.println("Error: No schema files found in the project's Schema folder");
 			return EXIT_INVALID_ARGS;
 		}
+		// CIMTool also merges Ecore schema files, which the CLI does not read. Each one
+		// is reported and left out, and the output is built from the rest.
+		List<File> readableFiles = new ArrayList<>();
 		for (File schemaFile : schemaFiles) {
-			if (!CLISchemaParser.isSupportedSchema(schemaFile)) {
+			if (CLISchemaParser.isEcoreSchema(schemaFile)) {
+				System.out.println("Warning: cimtool-cli does not read Ecore schema files, so " + schemaFile.getName()
+						+ " is left out of the merged schema and the output may differ from CIMTool's.");
+			} else if (!CLISchemaParser.isSupportedSchema(schemaFile)) {
 				System.err.println("Error: Unsupported schema file type: " + schemaFile.getName()
 						+ ". Supported types: " + String.join(", ", CLISchemaParser.getSupportedExtensions()));
 				return EXIT_INVALID_ARGS;
+			} else {
+				readableFiles.add(schemaFile);
 			}
 		}
+		if (readableFiles.isEmpty()) {
+			System.err.println("Error: The project's Schema folder has only Ecore schema files, which cimtool-cli does not read");
+			return EXIT_INVALID_ARGS;
+		}
+		schemaFiles = readableFiles;
 
 		// Parse schema files
 		CLISchemaParser schemaParser = new CLISchemaParser(settings, options.getProjectDir());

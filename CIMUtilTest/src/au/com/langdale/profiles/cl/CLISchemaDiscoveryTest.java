@@ -34,7 +34,8 @@ import au.com.langdale.preferences.GlobalPreferences;
  * CIMTool does, rather than in the entries of {@code .cimtool-settings}, and
  * reads each file with the namespace CIMTool would use: its own entry in
  * {@code .cimtool-settings}, otherwise the project's Schema Namespace
- * preference (issue #394).
+ * preference (issue #394). CIMTool also merges Ecore schema files, which the
+ * CLI does not read: it reports each one and builds from the rest (issue #394).
  *
  * <pre>
  * &lt;temporary folder&gt;
@@ -61,6 +62,8 @@ class CLISchemaDiscoveryTest {
 
 	@TempDir
 	Path output;
+
+	private String messages;
 
 	private String errors;
 
@@ -94,18 +97,39 @@ class CLISchemaDiscoveryTest {
 				StandardCharsets.UTF_8);
 	}
 
-	/** Runs the xml builder in project mode, keeping what the CLI writes to standard error. */
+	/** Runs the xml builder in project mode, keeping what the CLI writes to standard output and standard error. */
 	private int run() {
-		PrintStream original = System.err;
-		ByteArrayOutputStream captured = new ByteArrayOutputStream();
-		System.setErr(new PrintStream(captured, true, StandardCharsets.UTF_8));
+		PrintStream originalOut = System.out;
+		PrintStream originalErr = System.err;
+		ByteArrayOutputStream capturedOut = new ByteArrayOutputStream();
+		ByteArrayOutputStream capturedErr = new ByteArrayOutputStream();
+		System.setOut(new PrintStream(capturedOut, true, StandardCharsets.UTF_8));
+		System.setErr(new PrintStream(capturedErr, true, StandardCharsets.UTF_8));
 		try {
 			return CIMToolCLI.run(new String[] { "--project-dir", project.toString(), "--output", output.toString(),
 					"--builder", "xml" });
 		} finally {
-			System.setErr(original);
-			errors = captured.toString(StandardCharsets.UTF_8);
+			System.setOut(originalOut);
+			System.setErr(originalErr);
+			messages = capturedOut.toString(StandardCharsets.UTF_8);
+			errors = capturedErr.toString(StandardCharsets.UTF_8);
 		}
+	}
+
+	/**
+	 * Adds an Ecore model and a reference to a registered Ecore package to the
+	 * Schema folder. The reference holds the package's namespace URI, as the
+	 * Import Registry Schema wizard writes it, and is named after the package.
+	 */
+	private void ecoreSchemaFiles() throws IOException {
+		Files.writeString(project.resolve("Schema/Grid.ecore"), "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
+				+ "<ecore:EPackage xmi:version=\"2.0\" xmlns:xmi=\"http://www.omg.org/XMI\"\n"
+				+ "    xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns:ecore=\"http://www.eclipse.org/emf/2002/Ecore\"\n"
+				+ "    name=\"grid\" nsURI=\"http://example.com/grid\" nsPrefix=\"grid\">\n"
+				+ "  <eClassifiers xsi:type=\"ecore:EClass\" name=\"Substation\"/>\n" + "</ecore:EPackage>\n",
+				StandardCharsets.UTF_8);
+		Files.writeString(project.resolve("Schema/Extensions/ecore.ecore-registry"),
+				"http://www.eclipse.org/emf/2002/Ecore", StandardCharsets.UTF_8);
 	}
 
 	private List<String> schemaFiles() throws IOException {
@@ -153,6 +177,28 @@ class CLISchemaDiscoveryTest {
 		schemaNamespacePreference("http://example.com/preferred#");
 		assertTrue(defines(europeanSchema(), "http://example.com/preferred#BoundaryPoint"),
 				"BoundaryPoint is in the project's Schema Namespace preference");
+	}
+
+	@Test
+	void ecoreSchemaFilesAreReportedAndTheRestAreBuilt() throws IOException {
+		ecoreSchemaFiles();
+		settings("Schema/Base.xmi", CIM, "true", EUROPEAN_FILE, EUROPEAN, "false");
+		assertEquals(Arrays.asList("Schema/Base.xmi", EUROPEAN_FILE, "Schema/Grid.ecore",
+				"Schema/Extensions/ecore.ecore-registry"), schemaFiles());
+		assertEquals(CIMToolCLI.EXIT_SUCCESS, run(), errors);
+		for (String file : new String[] { "Grid.ecore", "ecore.ecore-registry" })
+			assertTrue(messages.contains("Warning: cimtool-cli does not read Ecore schema files, so " + file
+					+ " is left out of the merged schema"), messages);
+	}
+
+	@Test
+	void aProjectWithOnlyEcoreSchemaFilesStopsTheRun() throws IOException {
+		Files.delete(project.resolve("Schema/Base.xmi"));
+		Files.delete(project.resolve(EUROPEAN_FILE));
+		ecoreSchemaFiles();
+		settings("Schema/Grid.ecore", CIM, "true");
+		assertEquals(CIMToolCLI.EXIT_INVALID_ARGS, run());
+		assertTrue(errors.contains("Error: The project's Schema folder has only Ecore schema files"), errors);
 	}
 
 	@Test

@@ -21,7 +21,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.net.URI;
 import java.net.URISyntaxException;
-import java.util.Collections;
 import java.util.List;
 
 /**
@@ -222,13 +221,15 @@ public class CLISettings implements GlobalPreferences {
 	 * ({@link SchemaFiles}), in the order in which they are merged. The files are
 	 * found in the folder itself, as CIMTool finds them, so a file with no entry in
 	 * {@code .cimtool-settings}, such as a schema mapping file, is included, and an
-	 * entry for a file that no longer exists is ignored.
+	 * entry for a file that no longer exists is ignored. Ecore schema files are
+	 * included, so that the CLI can report each one it does not read
+	 * ({@link CLISchemaParser#ECORE_EXTENSIONS}).
 	 *
 	 * @return the schema files
 	 * @throws IOException if the Schema folder cannot be read
 	 */
 	public List<File> getSchemaFiles() throws IOException {
-		return SchemaFiles.list(new File(projectDir, "Schema"), Collections.<String>emptyList());
+		return SchemaFiles.list(new File(projectDir, "Schema"), CLISchemaParser.ECORE_EXTENSIONS);
 	}
 
 }

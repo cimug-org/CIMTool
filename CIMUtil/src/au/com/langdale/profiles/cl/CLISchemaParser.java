@@ -9,6 +9,8 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -68,6 +70,14 @@ public class CLISchemaParser {
 	
 	/** XMI extension */
 	private static final String XMI_EXTENSION = "xmi";
+
+	/**
+	 * Extensions of the Ecore schema files that CIMTool merges into a project's
+	 * schema and cimtool-cli does not read: Ecore models and references to Ecore
+	 * packages registered in the Eclipse runtime.
+	 */
+	public static final List<String> ECORE_EXTENSIONS = Collections
+			.unmodifiableList(Arrays.asList("ecore", "ecore-registry"));
 	
 	private final CLISettings settings;
 	private final File projectDir;
@@ -119,6 +129,17 @@ public class CLISchemaParser {
 		
 		return ext.equals(XMI_EXTENSION) || EAProjectParserFactory.isEAProject(file.getName())
 				|| SchemaFiles.syntax(ext) != null;
+	}
+	
+	/**
+	 * Check if a file is an Ecore schema file, which cimtool-cli does not read.
+	 * 
+	 * @param file the file to check
+	 * @return true if the file's extension is one of {@link #ECORE_EXTENSIONS}
+	 */
+	public static boolean isEcoreSchema(File file) {
+		String ext = getExtension(file);
+		return ext != null && ECORE_EXTENSIONS.contains(ext);
 	}
 	
 	/**
