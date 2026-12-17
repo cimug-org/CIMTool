@@ -14,13 +14,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import au.com.langdale.cim.CIM;
 import au.com.langdale.kena.Format;
 import au.com.langdale.kena.IO;
 import au.com.langdale.kena.ModelFactory;
 import au.com.langdale.kena.OntModel;
 import au.com.langdale.logging.SchemaImportLogger;
 import au.com.langdale.logging.SchemaImportLoggerFactory;
+import au.com.langdale.preferences.GlobalPreferences;
 import au.com.langdale.xmi.CIMInterpreter;
 import au.com.langdale.xmi.CIMInterpreterFactory;
 import au.com.langdale.xmi.CIMInterpreterResult;
@@ -299,23 +299,18 @@ public class CLISchemaParser {
 	}
 	
 	/**
-	 * Get the schema namespace for a file.
-	 * Uses settings if available, otherwise derives from filename.
+	 * Returns the namespace a schema file is read with, as CIMTool chooses it: the
+	 * file's own namespace in {@code .cimtool-settings}, otherwise the project's
+	 * Schema Namespace preference from {@code .cimtool-global-preferences},
+	 * otherwise that preference's default.
 	 */
-	private String getSchemaNamespace(File file) {
-		// Try to get from settings
+	private String getSchemaNamespace(File file) throws IOException {
 		String ns = settings.getSchemaNamespace(file);
-		if (ns != null) {
+		if (ns != null)
 			return ns;
-		}
-		
-		// Default: if filename starts with "cim", use standard CIM namespace
-		if (file.getName().toLowerCase().startsWith("cim")) {
-			return CIM.NS;
-		}
-		
-		// Otherwise, use file URI as namespace
-		return file.toURI().toString() + "#";
+		String preference = new CLIGlobalPreferences(projectDir).getPreference(GlobalPreferences.PREF_SCHEMA_NAMESPACE);
+		return preference != null ? preference
+				: CLIGlobalPreferenceDefaults.getDefault(GlobalPreferences.PREF_SCHEMA_NAMESPACE);
 	}
 	
 	/**
