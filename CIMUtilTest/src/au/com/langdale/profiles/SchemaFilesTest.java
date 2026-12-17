@@ -6,6 +6,7 @@ package au.com.langdale.profiles;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.File;
@@ -21,6 +22,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import au.com.langdale.cimutil.test.TestProjects;
+import au.com.langdale.kena.Format;
 
 /**
  * Tests for {@link SchemaFiles}, the rule shared by CIMTool and cimtool-cli for
@@ -150,5 +152,22 @@ class SchemaFilesTest {
 	@Test
 	void aMissingSchemaFolderHasNoSchemaFiles() throws IOException {
 		assertTrue(SchemaFiles.list(project.resolve("Schema").toFile(), NONE).isEmpty());
+	}
+
+	@Test
+	void rdfSchemaFilesAreReadInTheSyntaxOfTheirExtension() {
+		assertEquals(Format.RDF_XML_WITH_NODEIDS.toFormat(), SchemaFiles.syntax("owl"));
+		assertEquals(Format.N3.toFormat(), SchemaFiles.syntax("n3"));
+		assertEquals(Format.RDF_XML.toFormat(), SchemaFiles.syntax("mapping-owl"));
+		assertEquals(Format.TURTLE.toFormat(), SchemaFiles.syntax("mapping-ttl"));
+		assertEquals(Format.TURTLE.toFormat(), SchemaFiles.syntax("Mapping-TTL"));
+	}
+
+	@Test
+	void otherFilesHaveNoSchemaSyntax() {
+		for (String extension : new String[] { "xmi", "eap", "eapx", "qea", "qeax", "ecore", "ecore-registry",
+				"merged-owl", "simple-owl", "repair", "cimtool-settings" })
+			assertNull(SchemaFiles.syntax(extension), extension);
+		assertNull(SchemaFiles.syntax(null));
 	}
 }

@@ -12,11 +12,11 @@ import java.net.URI;
 import java.net.URL;
 import java.nio.charset.Charset;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Comparator;
 import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import org.apache.commons.io.IOUtils;
@@ -28,6 +28,7 @@ import org.eclipse.core.resources.IFile;
 import org.eclipse.core.resources.IFolder;
 import org.eclipse.core.resources.IProject;
 import org.eclipse.core.resources.IResource;
+import org.eclipse.core.resources.IResourceVisitor;
 import org.eclipse.core.runtime.CoreException;
 import org.eclipse.core.runtime.FileLocator;
 import org.eclipse.core.runtime.IPath;
@@ -43,6 +44,7 @@ import au.com.langdale.cimtoole.CIMToolPlugin;
 import au.com.langdale.cimtoole.registries.ModelParserRegistry;
 import au.com.langdale.colors.util.ColorUtils;
 import au.com.langdale.profiles.CopyrightTemplates;
+import au.com.langdale.profiles.SchemaFiles;
 import au.com.langdale.profiles.SchemaMerger;
 import au.com.langdale.util.Jobs;
 import au.com.langdale.xmi.EAProjectParserFactory;
@@ -149,10 +151,12 @@ public class Info implements QualifiedNames {
 	/**
 	 * Returns true for a file in the project's Schema folder, or in a folder
 	 * beneath it, that the project's merged schema includes, mapping definitions
-	 * among them. It applies the test the merge itself applies, whereas
+	 * among them: a file that {@link SchemaFiles} identifies as a schema file,
+	 * counting the extensions of the registered model parsers. The merge itself
+	 * includes exactly these files, and cimtool-cli applies the same rule, whereas
 	 * {@link #isSchema(IResource)} is limited to the primary schema files that are
-	 * imported. A merged schema export ({@code .merged-owl}) is excluded: CIMTool
-	 * writes it during a build, so it must never cause another rebuild.
+	 * imported. A merged schema export ({@code .merged-owl}) is not a schema file:
+	 * CIMTool writes it during a build, so it must never cause another rebuild.
 	 * 
 	 * @param resource the resource to test
 	 * @return true if changing the resource changes the merged schema
@@ -162,7 +166,18 @@ public class Info implements QualifiedNames {
 			return false;
 		IPath path = resource.getProjectRelativePath();
 		return path.segmentCount() >= 2 && path.segment(0).equals("Schema")
-				&& !hasExt(resource, "merged-owl") && isParseable((IFile) resource);
+				&& SchemaFiles.isSchemaFile(resource.getName(), getModelParserExtensions());
+	}
+
+	/**
+	 * Returns the extensions of the registered model parsers in lower case, the
+	 * extra schema extensions of {@link SchemaFiles} in CIMTool.
+	 */
+	private static List<String> getModelParserExtensions() {
+		List<String> extensions = new ArrayList<String>();
+		for (String extension : ModelParserRegistry.INSTANCE.getExtensions())
+			extensions.add(extension.toLowerCase(Locale.ROOT));
+		return extensions;
 	}
 
 	/**
@@ -919,28 +934,39 @@ public class Info implements QualifiedNames {
 	}
 
 	/**
-	 * Lists the project's schema files, sorted by name, with their namespaces and
-	 * base CIM schema flags but without their models (issue #391).
+	 * Lists the project's schema files with their namespaces and base CIM schema
+	 * flags but without their models: the files the merged schema includes
+	 * ({@link #getSchemaFileResources(IProject)}), in the same order.
 	 */
 	public static List<SchemaMerger.SchemaFile> getSchemaFiles(IProject project) throws CoreException {
-		IFolder folder = getSchemaFolder(project.getProject());
-		if (!folder.exists())
-			return new ArrayList<SchemaMerger.SchemaFile>();
-		IResource[] schemas = folder.members();
-		Arrays.sort(schemas, new Comparator<IResource>() {
-			public int compare(IResource a, IResource b) {
-				return a.getName().compareTo(b.getName());
-			}
-		});
 		Settings settings = CIMToolPlugin.getSettings();
 		List<SchemaMerger.SchemaFile> files = new ArrayList<SchemaMerger.SchemaFile>();
-		for (int ix = 0; ix < schemas.length; ix++) {
-			IResource schema = schemas[ix];
-			if (isSchema(schema))
-				files.add(new SchemaMerger.SchemaFile(schema.getName(), null,
-						settings.getSetting(schema, SCHEMA_NAMESPACE), isFlaggedAsBaseSchema(schema)));
-		}
+		for (IFile schema : getSchemaFileResources(project))
+			files.add(new SchemaMerger.SchemaFile(schema.getName(), null, settings.getSetting(schema, SCHEMA_NAMESPACE),
+					isFlaggedAsBaseSchema(schema)));
 		return files;
+	}
+
+	/**
+	 * Lists the files under the project's Schema folder, at any depth, that the
+	 * merged schema includes ({@link #contributesToSchema(IResource)}), sorted by
+	 * name as the merge sorts them, and then by path.
+	 */
+	public static List<IFile> getSchemaFileResources(IProject project) throws CoreException {
+		final List<IFile> schemas = new ArrayList<IFile>();
+		IFolder folder = getSchemaFolder(project.getProject());
+		if (!folder.exists())
+			return schemas;
+		folder.accept(new IResourceVisitor() {
+			public boolean visit(IResource resource) {
+				if (contributesToSchema(resource))
+					schemas.add((IFile) resource);
+				return true;
+			}
+		});
+		schemas.sort(Comparator.comparing(IFile::getName)
+				.thenComparing(file -> file.getProjectRelativePath().toString()));
+		return schemas;
 	}
 
 	/**

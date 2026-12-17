@@ -17,6 +17,7 @@ import java.util.Locale;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import au.com.langdale.kena.Format;
 import au.com.langdale.xmi.EAProjectParserFactory;
 
 /**
@@ -75,6 +76,34 @@ public final class SchemaFiles {
 		if (extension == null)
 			return false;
 		return EXTENSIONS.contains(extension) || extraExtensions.contains(extension);
+	}
+
+	/**
+	 * Returns the RDF syntax in which a schema file with this extension is read,
+	 * as the name Jena gives it, or null for an extension whose files are read by
+	 * a parser of their own (XMI, the Enterprise Architect project file types and
+	 * any extra extensions) or that is not a schema extension. OWL files are read
+	 * as RDF/XML with node identifiers, N3 files as N3, mapping files in RDF/XML
+	 * as RDF/XML and mapping files in Turtle as Turtle.
+	 *
+	 * @param extension a file extension, without its dot, in any case
+	 * @return the syntax, or null
+	 */
+	public static String syntax(String extension) {
+		if (extension == null)
+			return null;
+		switch (extension.toLowerCase(Locale.ROOT)) {
+		case "owl":
+			return Format.RDF_XML_WITH_NODEIDS.toFormat();
+		case "n3":
+			return Format.N3.toFormat();
+		case "mapping-owl":
+			return Format.RDF_XML.toFormat();
+		case "mapping-ttl":
+			return Format.TURTLE.toFormat();
+		default:
+			return null;
+		}
 	}
 
 	/**

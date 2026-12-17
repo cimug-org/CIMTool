@@ -81,6 +81,7 @@ import au.com.langdale.logging.SchemaImportLogger;
 import au.com.langdale.logging.SchemaImportLoggerFactory;
 import au.com.langdale.profiles.MESSAGE;
 import au.com.langdale.profiles.ProfileModel;
+import au.com.langdale.profiles.SchemaFiles;
 import au.com.langdale.profiles.SchemaMerger;
 import au.com.langdale.util.Jobs;
 import au.com.langdale.validation.RepairMan;
@@ -243,12 +244,11 @@ public class Task extends Info {
 		return new IWorkspaceRunnable() {
 			public void run(IProgressMonitor monitor) throws CoreException {
 				IProject project = base.getProject();
-				IFolder folder = getSchemaFolder(project);
 				Map<IResource, String> flags = new HashMap<IResource, String>();
 				flags.put(base, "true");
-				for (SchemaMerger.SchemaFile other : getSchemaFiles(project))
-					if (other.isFlaggedAsBase() && !other.getName().equals(base.getName()))
-						flags.put(folder.getFile(other.getName()), null);
+				for (IFile other : getSchemaFileResources(project))
+					if (!other.equals(base) && isFlaggedAsBaseSchema(other))
+						flags.put(other, null);
 				CIMToolPlugin.getSettings().putSettings(project, CANONICAL_SCHEMA, flags);
 			}
 		};
@@ -674,17 +674,17 @@ public class Task extends Info {
 
 	public static OntModel parse(InputStream contents, String ext, String base) {
 		OntModel model = ModelFactory.createMem();
-		String syntax;
-		if (ext.equals("n3"))
-			syntax = Format.N3.toFormat();
-		else if (ext.equals("diagnostic") || ext.equals(Info.SETTINGS_EXTENSION)
-				|| ext.equals(Info.GLOBAL_PREFERENCES_EXTENSION) || ext.equals(Info.BUILDER_PREFERENCES_EXTENSION)
-				|| ext.equals("mapping-ttl"))
-			syntax = Format.TURTLE.toFormat();
-		else if (ext.equals("owl") || ext.equals("repair"))
-			syntax = Format.RDF_XML_WITH_NODEIDS.toFormat();
-		else
-			syntax = Format.RDF_XML.toFormat();
+		// Schema files are read in the syntax that cimtool-cli also uses for them.
+		String syntax = SchemaFiles.syntax(ext);
+		if (syntax == null) {
+			if (ext.equals("diagnostic") || ext.equals(Info.SETTINGS_EXTENSION)
+					|| ext.equals(Info.GLOBAL_PREFERENCES_EXTENSION) || ext.equals(Info.BUILDER_PREFERENCES_EXTENSION))
+				syntax = Format.TURTLE.toFormat();
+			else if (ext.equals("repair"))
+				syntax = Format.RDF_XML_WITH_NODEIDS.toFormat();
+			else
+				syntax = Format.RDF_XML.toFormat();
+		}
 		IO.read(model, contents, base, syntax);
 		return model;
 	}
