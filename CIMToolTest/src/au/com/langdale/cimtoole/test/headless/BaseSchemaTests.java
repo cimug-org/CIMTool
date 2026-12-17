@@ -1,9 +1,13 @@
 package au.com.langdale.cimtoole.test.headless;
 
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 import java.util.function.BooleanSupplier;
 
 import org.eclipse.core.resources.IFile;
@@ -165,6 +169,65 @@ public class BaseSchemaTests extends WorkspaceTest {
 		assertNull("settings removed with the file",
 				CIMToolPlugin.getSettings().getSetting(base, Info.SCHEMA_NAMESPACE));
 		waitFor("the remaining file to be the base", () -> european.getName().equals(baseName()));
+	}
+
+	/**
+	 * The schema files counted when the base is chosen before parsing are those
+	 * the merge includes: a mapping file and a schema file in a subfolder of the
+	 * Schema folder are counted, in the merge's order, and the choice agrees with
+	 * the merge (issue #394).
+	 */
+	public final void testChoiceBeforeParsingCountsTheFilesTheMergeIncludes() throws Exception {
+		IFolder extensions = schemaFolder.getFolder("Extensions");
+		extensions.create(true, true, monitor);
+		IFile extra = extensions.getFile("Extra.xmi");
+		try (InputStream in = new FileInputStream(copy("European.xmi"))) {
+			extra.create(in, true, monitor);
+		}
+		workspace.run(Task.createMappings(schemaFolder.getFile("European_Mappings.mapping-owl"),
+				"http://www.ucaiug.io/mapping#", "European_Mappings"), monitor);
+
+		List<String> names = new ArrayList<String>();
+		for (SchemaMerger.SchemaFile file : Info.getSchemaFiles(project))
+			names.add(file.getName());
+		assertEquals(Arrays.asList("Base.xmi", "European.xmi", "European_Mappings.mapping-owl", "Extra.xmi"), names);
+		assertEquals("chosen before parsing", base.getName(), Info.selectBaseSchema(project).getBase().getName());
+		assertEquals("chosen by the merge", base.getName(), merge().getBase().getName());
+	}
+
+	/**
+	 * A mapping file is never a candidate for the base CIM schema, so a schema
+	 * file whose namespace is not the Schema Namespace preference is still the
+	 * project's only schema file, and so its base, both before parsing and in the
+	 * merge (issue #391).
+	 */
+	public final void testMappingFileIsNotACandidateForTheBase() throws Exception {
+		workspace.run(Task.removeSchema(base), monitor);
+		waitFor("the remaining file to be the base", () -> european.getName().equals(baseName()));
+		workspace.run(Task.createMappings(schemaFolder.getFile("European_Mappings.mapping-owl"),
+				"http://www.ucaiug.io/mapping#", "European_Mappings"), monitor);
+		assertEquals("chosen before parsing", european.getName(),
+				Info.selectBaseSchema(project).getBase().getName());
+		waitFor("the merge to include the mapping file and keep the base",
+				() -> european.getName().equals(baseName()) && !hasErrors());
+		assertEquals("no markers", 0, markers(european).length);
+	}
+
+	/**
+	 * Setting the base removes the flag from a flagged schema file in a subfolder
+	 * of the Schema folder too (issue #394).
+	 */
+	public final void testSetBaseSchemaClearsAFlagInASubfolder() throws Exception {
+		IFolder extensions = schemaFolder.getFolder("Extensions");
+		extensions.create(true, true, monitor);
+		IFile extra = extensions.getFile("Extra.xmi");
+		try (InputStream in = new FileInputStream(copy("European.xmi"))) {
+			extra.create(in, true, monitor);
+		}
+		flag(extra, true);
+		workspace.run(Task.setBaseSchema(base), monitor);
+		assertTrue("new base flagged", isFlagged(base));
+		assertFalse("flag in the subfolder removed", isFlagged(extra));
 	}
 
 	private boolean isFlagged(IFile file) {

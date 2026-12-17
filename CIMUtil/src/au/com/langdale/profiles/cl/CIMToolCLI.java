@@ -153,41 +153,45 @@ public class CIMToolCLI {
 			return EXIT_IO_ERROR;
 		}
 
-		// Get schema files from settings
-		List<File> schemaFiles = settings.getSchemaFiles();
+		// Find the schema files in the project's Schema folder, as CIMTool does
+		List<File> schemaFiles;
+		try {
+			schemaFiles = settings.getSchemaFiles();
+		} catch (IOException e) {
+			System.err.println("Error reading the project's Schema folder: " + e.getMessage());
+			return EXIT_IO_ERROR;
+		}
 		if (schemaFiles.isEmpty()) {
-			System.err.println("Error: No schema files found in .cimtool-settings");
+			System.err.println("Error: No schema files found in the project's Schema folder");
 			return EXIT_INVALID_ARGS;
 		}
-
-		// Validate schema files exist and are supported types - silently skip any
-		// stale references to schema files that no longer exist on disk. This can
-		// occur in older CIMTool projects where a schema was replaced but the previous
-		// entry was not cleaned up from .cimtool-settings.
-		List<File> validSchemaFiles = new java.util.ArrayList<>();
+		// CIMTool also merges Ecore schema files, which the CLI does not read. Each one
+		// is reported and left out, and the output is built from the rest.
+		List<File> readableFiles = new ArrayList<>();
 		for (File schemaFile : schemaFiles) {
-			if (!schemaFile.exists()) {
-				continue;
-			}
-			if (!CLISchemaParser.isSupportedSchema(schemaFile)) {
+			if (CLISchemaParser.isEcoreSchema(schemaFile)) {
+				System.out.println("Warning: cimtool-cli does not read Ecore schema files, so " + schemaFile.getName()
+						+ " is left out of the merged schema and the output may differ from CIMTool's.");
+			} else if (!CLISchemaParser.isSupportedSchema(schemaFile)) {
 				System.err.println("Error: Unsupported schema file type: " + schemaFile.getName()
 						+ ". Supported types: " + String.join(", ", CLISchemaParser.getSupportedExtensions()));
 				return EXIT_INVALID_ARGS;
+			} else {
+				readableFiles.add(schemaFile);
 			}
-			validSchemaFiles.add(schemaFile);
 		}
-
-		if (validSchemaFiles.isEmpty()) {
-			System.err.println("Error: No valid schema files found in .cimtool-settings");
-			return EXIT_IO_ERROR;
+		if (readableFiles.isEmpty()) {
+			System.err.println("Error: The project's Schema folder has only Ecore schema files, which cimtool-cli does not read");
+			return EXIT_INVALID_ARGS;
 		}
+		schemaFiles = readableFiles;
 
 		// Parse schema files
 		CLISchemaParser schemaParser = new CLISchemaParser(settings, options.getProjectDir());
 		List<SchemaMerger.SchemaFile> parsedSchemas = new ArrayList<>();
 
 		System.out.println("\nParsing schema(s)...");
-		for (File schemaFile : validSchemaFiles) {
+		for (File schemaFile : schemaFiles) {
 			System.out.println("  " + schemaFile.getName());
 			try {
 				OntModel schema = schemaParser.parse(schemaFile);

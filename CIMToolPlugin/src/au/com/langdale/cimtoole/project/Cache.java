@@ -332,7 +332,7 @@ public class Cache extends Info {
 		public boolean visit(IResource raw) throws CoreException {
 			if( raw instanceof IFile ) {
 				IFile file = (IFile) raw;
-				if( isParseable(file)) {
+				if( contributesToSchema(file)) {
 					OntModel input = getOntologyWait(file);
 					inputs.put(file, input);
 				}

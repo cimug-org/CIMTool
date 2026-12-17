@@ -9,6 +9,11 @@ import org.eclipse.core.resources.IFolder;
 import org.eclipse.core.resources.IncrementalProjectBuilder;
 import org.eclipse.core.runtime.CoreException;
 
+import com.hp.hpl.jena.graph.Node;
+import com.hp.hpl.jena.vocabulary.OWL;
+import com.hp.hpl.jena.vocabulary.RDF;
+
+import au.com.langdale.cimtoole.CIMToolPlugin;
 import au.com.langdale.cimtoole.builder.ProfileBuildlets.CopyBuildlet;
 import au.com.langdale.cimtoole.project.Info;
 import au.com.langdale.cimtoole.project.Task;
@@ -29,6 +34,7 @@ public class SchemaContributionTests extends ProjectTest {
 	private static final String MAPPING = "TestMappings.mapping-ttl";
 	private static final String MAPPING_NS = "http://example.com/mapping#";
 	private static final String CHANGED_MAPPING_NS = "http://example.com/changed-mapping#";
+	private static final String OTHER_NS = "http://example.com/not-a-schema-file#";
 	private static final String MAPPING_ENVELOPE = "Mappings";
 	private static final String MERGED_SCHEMA = "schema.merged-owl";
 
@@ -55,6 +61,22 @@ public class SchemaContributionTests extends ProjectTest {
 		assertTrue("XMI schema", Info.contributesToSchema(schemaFolder.getFile("a.xmi")));
 		assertTrue("OWL schema", Info.contributesToSchema(schemaFolder.getFile("a.owl")));
 		assertTrue("EA project", Info.contributesToSchema(schemaFolder.getFile("a.qea")));
+	}
+
+	/** An N3 file is a schema file, as the merge reads it (issue #394). */
+	public final void testN3SchemaFilesContribute() {
+		assertTrue("N3 schema", Info.contributesToSchema(schemaFolder.getFile("a.n3")));
+	}
+
+	/**
+	 * A file in the Schema folder that is not a schema file does not contribute,
+	 * even when CIMTool can parse it elsewhere, such as builder output or a repair
+	 * or diagnostic file (issue #394).
+	 */
+	public final void testOtherFilesInSchemaDoNotContribute() {
+		for (String name : new String[] { "a.simple-owl", "a.repair", "a.diagnostic", "a.namespaces", "a.annotation",
+				".cimtool-settings", ".sparx-ea-style.puml" })
+			assertFalse(name, Info.contributesToSchema(schemaFolder.getFile(name)));
 	}
 
 	public final void testFilesOutsideSchemaDoNotContribute() {
@@ -95,6 +117,24 @@ public class SchemaContributionTests extends ProjectTest {
 		before.assertRebuilt();
 	}
 
+	/**
+	 * The merged schema includes a mapping file in the Schema folder but not an
+	 * OWL file there whose extension is not a schema extension. Both are written
+	 * by CIMTool's mapping writer, so they differ only in their extension. Adding
+	 * a file merges the schema again in the background, so the test waits for the
+	 * merge to include the mapping file, added last, before checking the other
+	 * file (issue #394).
+	 */
+	public final void testOnlySchemaFilesAreMerged() throws Exception {
+		setupSchema();
+		workspace.run(Task.createMappings(schemaFolder.getFile("Other.simple-owl"), OTHER_NS, MAPPING_ENVELOPE),
+				monitor);
+		createMapping(MAPPING_NS);
+		OntModel merged = mergedSchemaDeclaring(MAPPING_NS);
+		assertTrue("mapping file merged", declaresOntology(merged, MAPPING_NS));
+		assertFalse("other file not merged", declaresOntology(merged, OTHER_NS));
+	}
+
 	public final void testMergedOutputInSchemaFolderDoesNotRebuildAgain() throws CoreException {
 		buildProject("Schema/" + MERGED_SCHEMA);
 		assertTrue("merged schema written", schemaFolder.getFile(MERGED_SCHEMA).exists());
@@ -118,6 +158,26 @@ public class SchemaContributionTests extends ProjectTest {
 		workspace.build(IncrementalProjectBuilder.FULL_BUILD, monitor);
 		assertTrue("profile artifact built", artifact().exists());
 		assertTrue("merged schema built", project.getFile(mergedSchemaPath).exists());
+	}
+
+	/**
+	 * Returns the merged schema once the background merge declares the ontology
+	 * named by the namespace, or after 30 seconds.
+	 */
+	private OntModel mergedSchemaDeclaring(String namespace) throws Exception {
+		long deadline = System.currentTimeMillis() + 30000;
+		OntModel merged = CIMToolPlugin.getCache().getMergedOntologyWait(schemaFolder);
+		while (!declaresOntology(merged, namespace) && System.currentTimeMillis() < deadline) {
+			Thread.sleep(100);
+			merged = CIMToolPlugin.getCache().getMergedOntologyWait(schemaFolder);
+		}
+		return merged;
+	}
+
+	/** Returns true if the model declares the ontology named by the namespace. */
+	private static boolean declaresOntology(OntModel model, String namespace) {
+		String uri = namespace.substring(0, namespace.length() - 1);
+		return model.getGraph().contains(Node.createURI(uri), RDF.type.asNode(), OWL.Ontology.asNode());
 	}
 
 	private void createMapping(String namespace) throws CoreException {

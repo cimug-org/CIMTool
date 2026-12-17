@@ -355,7 +355,7 @@ These options are standalone, printing output and exiting immediately without pe
 
 | Option | Short form | Required | Description |
 | ------ | ---------- | -------- | ----------- |
-| `--project-dir <path>` | `-pd` | Yes | Root directory of the CIMTool project. Must contain `.cimtool-settings`, from which the CLI reads the schema file locations, and `.builder-preferences`, holding the project-level and per-file PlantUML builder settings made in the desktop application; the CLI exits with code `1` if either is missing. May also contain `.cimtool-global-preferences`, holding global preference values (e.g. PlantUML diagram style settings); built-in defaults are used when it is absent. The builders that run are those flagged on each profile, unless `--builder` or `--xslt` is given. |
+| `--project-dir <path>` | `-pd` | Yes | Root directory of the CIMTool project. Must contain `.cimtool-settings`, from which the CLI reads each schema file's namespace and base CIM schema flag, and `.builder-preferences`, holding the project-level and per-file PlantUML builder settings made in the desktop application; the CLI exits with code `1` if either is missing. May also contain `.cimtool-global-preferences`, holding global preference values (e.g. PlantUML diagram style settings); built-in defaults are used when it is absent. The builders that run are those flagged on each profile, unless `--builder` or `--xslt` is given. |
 | `--profile <path>` | `-p` | No | Single `.owl` profile file to transform. If omitted, all `.owl` files in `<project-dir>/Profiles` are processed. |
 | `--output <path>` | `-o` | Optional when `--project-dir` is specified | Output directory for generated artifacts. Defaults to `<project-dir>/Profiles` when not specified. |
 | `--builder <name>` | `-b` | No | Builder name from the bundled catalog (e.g. `xsd`, `json-schema-draft-07`, `legacy-rdfs`). Overrides the builders configured on each profile. Works for all builder types: both XSLT-based (`TEXT`, `ASCIIDOC`, `XSD`, `TRANSFORM`) and Java-based (`JAVA`). Mutually exclusive with `--xslt`. |
@@ -507,6 +507,24 @@ java -Dlogback.configurationFile=.\logback-debug.xml -jar cimtool-cli.jar --proj
 
 
 
+### Schema Files
+
+`cimtool-cli` finds a project's schema files in its `Schema` folder and the
+folder's subfolders with `SchemaFiles` (see the CIMUtil documentation), so it
+merges the same files as CIMTool: XMI files, Enterprise Architect project files,
+OWL and N3 files, and schema mapping files. A file listed in `.cimtool-settings`
+but no longer present is ignored. Each file is read with its namespace in
+`.cimtool-settings`, otherwise with the Schema Namespace preference in
+`.cimtool-global-preferences`, otherwise with that preference's default.
+
+The CLI does not read Ecore schema files (`.ecore` and `.ecore-registry`), which
+CIMTool reads through the `com.cimphony.cimtoole` plug-in. It prints a warning
+for each one and builds from the other schema files, so its output can differ
+from CIMTool's for a project whose schema includes one. When the `Schema` folder
+has no schema file, or only Ecore files, the CLI exits with code `1`.
+
+
+
 ### Base CIM Schema
 
 `cimtool-cli` merges a project's schema files with `SchemaMerger` (see the
@@ -516,11 +534,12 @@ project file (`.eap`, `.eapx`, `.qea` or `.qeax`), since a project can have only
 one and it is always the base; otherwise the schema file flagged with
 `tool:canonical_schema` in `.cimtool-settings`; otherwise the only schema file;
 otherwise the one schema file whose namespace equals the Schema Namespace
-preference in `.cimtool-global-preferences` (`http://iec.ch/TC57/CIM100#` when
-the file is absent). The CLI prints the base it uses after parsing the schemas.
+preference in `.cimtool-global-preferences` (`http://www.ucaiug.org/CIM-generic#`
+when the file is absent). The CLI prints the base it uses after parsing the schemas.
 A project with two Enterprise Architect project files has no base. A flag on
 another file beside an Enterprise Architect project file is ignored, and the CLI
-prints a warning.
+prints a warning. A schema mapping file is never the base, and a flag on one is
+ignored with a warning.
 
 When a project has no base CIM schema, the builders would write output with no
 ontology URI, so the CLI generates nothing. It prints the problem and how to fix
@@ -539,7 +558,7 @@ follows:
 | Code  | Meaning               |
 | ----- | --------------------- |
 | `0`   | Success               |
-| `1`   | Invalid arguments     |
+| `1`   | Invalid arguments, including a project with no schema file the CLI reads (see [Schema Files](#schema-files)) |
 | `2`   | Transformation error, including a project with no base CIM schema (see [Base CIM Schema](#base-cim-schema)) |
 | `3`   | I/O error             |
 

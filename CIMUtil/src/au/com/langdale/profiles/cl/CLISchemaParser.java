@@ -9,18 +9,21 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import au.com.langdale.cim.CIM;
 import au.com.langdale.kena.Format;
 import au.com.langdale.kena.IO;
 import au.com.langdale.kena.ModelFactory;
 import au.com.langdale.kena.OntModel;
 import au.com.langdale.logging.SchemaImportLogger;
 import au.com.langdale.logging.SchemaImportLoggerFactory;
+import au.com.langdale.preferences.GlobalPreferences;
+import au.com.langdale.profiles.SchemaFiles;
 import au.com.langdale.xmi.CIMInterpreter;
 import au.com.langdale.xmi.CIMInterpreterFactory;
 import au.com.langdale.xmi.CIMInterpreterResult;
@@ -34,9 +37,9 @@ import au.com.langdale.xmi.XMIParser;
 /**
  * CLI-friendly schema parser for CIMTool.
  * 
- * <p>This class parses schema files (.eap, .eapx, .qea, .qeax, .xmi) into
- * an OntModel that can be used for profile transformations. It is a simplified
- * version of the Eclipse-dependent parsing logic in {@code Task.parse()}.</p>
+ * <p>This class parses schema files into an OntModel that can be used for
+ * profile transformations. It is a simplified version of the Eclipse-dependent
+ * parsing logic in {@code Task.parse()}.</p>
  * 
  * <h2>Supported File Types</h2>
  * <ul>
@@ -45,7 +48,12 @@ import au.com.langdale.xmi.XMIParser;
  *   <li>{@code .qea} - Enterprise Architect Project (SQLite)</li>
  *   <li>{@code .qeax} - Enterprise Architect Project (SQLite compressed)</li>
  *   <li>{@code .xmi} - XMI export file</li>
+ *   <li>{@code .owl}, {@code .n3} - OWL schema in RDF/XML or N3</li>
+ *   <li>{@code .mapping-owl}, {@code .mapping-ttl} - schema mapping file in RDF/XML or Turtle</li>
  * </ul>
+ * <p>OWL, N3 and mapping files are read as RDF in the syntax
+ * {@link SchemaFiles#syntax(String)} gives for their extension, with the file's
+ * URI followed by {@code #} as the base, as CIMTool reads them.</p>
  * 
  * <h2>Optional Related Files</h2>
  * <p>The parser looks for optional related files in the same directory as the schema:</p>
@@ -62,6 +70,14 @@ public class CLISchemaParser {
 	
 	/** XMI extension */
 	private static final String XMI_EXTENSION = "xmi";
+
+	/**
+	 * Extensions of the Ecore schema files that CIMTool merges into a project's
+	 * schema and cimtool-cli does not read: Ecore models and references to Ecore
+	 * packages registered in the Eclipse runtime.
+	 */
+	public static final List<String> ECORE_EXTENSIONS = Collections
+			.unmodifiableList(Arrays.asList("ecore", "ecore-registry"));
 	
 	private final CLISettings settings;
 	private final File projectDir;
@@ -111,7 +127,19 @@ public class CLISchemaParser {
 			return false;
 		}
 		
-		return ext.equals(XMI_EXTENSION) || EAProjectParserFactory.isEAProject(file.getName());
+		return ext.equals(XMI_EXTENSION) || EAProjectParserFactory.isEAProject(file.getName())
+				|| SchemaFiles.syntax(ext) != null;
+	}
+	
+	/**
+	 * Check if a file is an Ecore schema file, which cimtool-cli does not read.
+	 * 
+	 * @param file the file to check
+	 * @return true if the file's extension is one of {@link #ECORE_EXTENSIONS}
+	 */
+	public static boolean isEcoreSchema(File file) {
+		String ext = getExtension(file);
+		return ext != null && ECORE_EXTENSIONS.contains(ext);
 	}
 	
 	/**
@@ -143,6 +171,9 @@ public class CLISchemaParser {
 	public static String[] getSupportedExtensions() {
 		List<String> result = new ArrayList<String>(EAProjectParserFactory.EXTENSIONS);
 		result.add(XMI_EXTENSION);
+		for (String extension : SchemaFiles.EXTENSIONS)
+			if (SchemaFiles.syntax(extension) != null)
+				result.add(extension);
 		return result.toArray(new String[0]);
 	}
 	
@@ -169,12 +200,27 @@ public class CLISchemaParser {
 		} else if (isEAProject(schemaFile)) {
 			CIMInterpreterResult result = parseEAProject(schemaFile);
 			return result.getModel();
+		} else if (SchemaFiles.syntax(ext) != null) {
+			return parseRDF(schemaFile, SchemaFiles.syntax(ext));
 		} else {
 			throw new SchemaParseException("Unsupported schema file type: " + ext + 
 				". Supported types: " + String.join(", ", getSupportedExtensions()));
 		}
 	}
 	
+	/**
+	 * Parse an OWL, N3 or schema mapping file, which is RDF in the given syntax.
+	 */
+	private OntModel parseRDF(File file, String syntax) throws IOException, SchemaParseException {
+		OntModel model = ModelFactory.createMem();
+		try (BufferedInputStream is = new BufferedInputStream(new FileInputStream(file))) {
+			IO.read(model, is, file.toURI().toString() + "#", syntax);
+		} catch (RuntimeException e) {
+			throw new SchemaParseException("Can't parse schema file " + file.getName() + ": " + e.getMessage(), e);
+		}
+		return model;
+	}
+
 	/**
 	 * Parse an XMI file.
 	 */
@@ -299,23 +345,18 @@ public class CLISchemaParser {
 	}
 	
 	/**
-	 * Get the schema namespace for a file.
-	 * Uses settings if available, otherwise derives from filename.
+	 * Returns the namespace a schema file is read with, as CIMTool chooses it: the
+	 * file's own namespace in {@code .cimtool-settings}, otherwise the project's
+	 * Schema Namespace preference from {@code .cimtool-global-preferences},
+	 * otherwise that preference's default.
 	 */
-	private String getSchemaNamespace(File file) {
-		// Try to get from settings
+	private String getSchemaNamespace(File file) throws IOException {
 		String ns = settings.getSchemaNamespace(file);
-		if (ns != null) {
+		if (ns != null)
 			return ns;
-		}
-		
-		// Default: if filename starts with "cim", use standard CIM namespace
-		if (file.getName().toLowerCase().startsWith("cim")) {
-			return CIM.NS;
-		}
-		
-		// Otherwise, use file URI as namespace
-		return file.toURI().toString() + "#";
+		String preference = new CLIGlobalPreferences(projectDir).getPreference(GlobalPreferences.PREF_SCHEMA_NAMESPACE);
+		return preference != null ? preference
+				: CLIGlobalPreferenceDefaults.getDefault(GlobalPreferences.PREF_SCHEMA_NAMESPACE);
 	}
 	
 	/**

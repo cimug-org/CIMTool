@@ -317,16 +317,21 @@ resource changes. It can also be triggered manually via **Project > Build Projec
 
 ### The Base CIM Schema
 
-`Cache` merges each project's schema files with `SchemaMerger` (see the
-CIMUtil documentation), so that profiles are built against the project's base
-CIM schema (([Issue #391](https://github.com/cimug-org/CIMTool/issues/391))). The base is the project's Enterprise Architect project
-file, otherwise the schema file checked as the base CIM schema, otherwise the
-only schema file, otherwise the one schema file whose namespace is the Schema
-Namespace preference. `Info.getSchemaNamespace(IProject)` returns the base's
-namespace, or the preference when there is no base. The files are merged again
-when one is added or removed, when `.cimtool-settings` changes, and when the
-Schema Namespace preference changes; they are parsed again only when their
-content changes.
+`Cache` merges each project's schema files with `SchemaMerger` (see the CIMUtil
+documentation), so that profiles are built against the project's base CIM schema
+([Issue #391](https://github.com/cimug-org/CIMTool/issues/391)). The files
+merged are those under the `Schema` folder, at any depth, that `SchemaFiles`
+identifies, together with the extensions of the parsers registered through
+`model_parser`, such as the Ecore types. `Info.contributesToSchema()` applies
+the same rule to decide whether a changed file rebuilds the profiles, and
+`Info.getSchemaFiles()` counts the same files. The base is the project's
+Enterprise Architect project file, otherwise the schema file checked as the base
+CIM schema, otherwise the only schema file, otherwise the one schema file whose
+namespace is the Schema Namespace preference. A schema mapping file is never the
+base. `Info.getSchemaNamespace(IProject)` returns the base's namespace, or the
+preference when there is no base. The files are merged again when one is added
+or removed, when `.cimtool-settings` changes, and when the Schema Namespace
+preference changes; they are parsed again only when their content changes.
 
 `SchemaMergeMarkers` shows each problem found choosing the base as a marker of
 type `au.com.langdale.cimtoole.schemaproblem` (a kind of CIMTool problem) on
