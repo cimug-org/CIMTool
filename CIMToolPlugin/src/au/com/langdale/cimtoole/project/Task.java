@@ -295,7 +295,7 @@ public class Task extends Info {
 				}
 				//
 				// Record the namespace on the file as it is stored, with underscores in place
-				// of spaces, not on the name chosen in the wizard (issue #467).
+				// of spaces, not on the name chosen in the wizard.
 				putProperty(targetFile, SCHEMA_NAMESPACE, namespace);
 
 				// The next two settings are project-specific settings and therefore require
