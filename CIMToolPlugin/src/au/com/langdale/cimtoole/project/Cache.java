@@ -405,7 +405,7 @@ public class Cache extends Info {
 		public DynamicMergedModel(IFolder folder) throws CoreException {
 			this.folder = folder;
 			if(folder.exists())
-				folder.accept(this);
+				folder.accept(this, IResource.DEPTH_ONE, false);
 			addCacheListener(this);
 			model = createMergedModel();
 		}

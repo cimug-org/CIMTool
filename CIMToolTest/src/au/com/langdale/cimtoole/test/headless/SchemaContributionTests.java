@@ -56,8 +56,18 @@ public class SchemaContributionTests extends ProjectTest {
 	public final void testMappingFilesContribute() {
 		assertTrue("Turtle mapping", Info.contributesToSchema(schemaFolder.getFile("a.mapping-ttl")));
 		assertTrue("RDF/XML mapping", Info.contributesToSchema(schemaFolder.getFile("a.mapping-owl")));
-		assertTrue("mapping in a subfolder",
-				Info.contributesToSchema(schemaFolder.getFolder("sub").getFile("a.mapping-ttl")));
+	}
+
+	/**
+	 * A file in a folder beneath the Schema folder does not contribute, whatever
+	 * its extension (issue #394).
+	 */
+	public final void testFilesInSubfoldersOfSchemaDoNotContribute() {
+		IFolder sub = schemaFolder.getFolder("sub");
+		assertFalse("mapping in a subfolder", Info.contributesToSchema(sub.getFile("a.mapping-ttl")));
+		assertFalse("XMI schema in a subfolder", Info.contributesToSchema(sub.getFile("a.xmi")));
+		assertFalse("file in the import reports folder",
+				Info.contributesToSchema(schemaFolder.getFolder(".import-reports").getFile("a.owl")));
 	}
 
 	public final void testPrimarySchemaFilesContribute() {
@@ -190,6 +200,21 @@ public class SchemaContributionTests extends ProjectTest {
 		} finally {
 			Job.getJobManager().resume();
 		}
+	}
+
+	/**
+	 * A mapping file in a folder beneath the Schema folder is not merged, while
+	 * one in the Schema folder itself is (issue #394).
+	 */
+	public final void testSchemaFilesInSubfoldersAreNotMerged() throws Exception {
+		setupSchema();
+		IFolder old = schemaFolder.getFolder("Old");
+		old.create(true, true, monitor);
+		workspace.run(Task.createMappings(old.getFile("Old.mapping-ttl"), OTHER_NS, MAPPING_ENVELOPE), monitor);
+		createMapping(MAPPING_NS);
+		OntModel merged = CIMToolPlugin.getCache().getMergedOntologyWait(schemaFolder);
+		assertTrue("mapping file in the Schema folder merged", declaresOntology(merged, MAPPING_NS));
+		assertFalse("mapping file in a subfolder not merged", declaresOntology(merged, OTHER_NS));
 	}
 
 	public final void testMergedOutputInSchemaFolderDoesNotRebuildAgain() throws CoreException {

@@ -86,7 +86,7 @@ CIMUtil/
         │   ├── RDFSGenerator.java    ← RDFS output generator
         │   ├── SchemaGenerator.java  ← XSD schema generator base
         │   ├── SchemaMerger.java     ← Chooses the base CIM schema and merges the schema files
-        │   ├── SchemaFiles.java      ← The files under Schema that the merged schema includes, and how each is read
+        │   ├── SchemaFiles.java      ← The files in Schema that the merged schema includes, and how each is read
         │   ├── ProfileSerializer.java ← Profile serialization
         │   ├── CopyrightTemplates.java ← Copyright template year substitution
         │   ├── ProfileReorganizer.java / Reorganizer.java ← Profile structure operations
@@ -227,16 +227,16 @@ schema that profiles are built against, and makes the project's base CIM schema
 its ontology ([Issue #391](https://github.com/cimug-org/CIMTool/issues/391)). Both the `cimtool-cli` merge and the CIMTool
 plug-in's schema cache use it.
 
-`SchemaFiles` defines which files under a project's `Schema` folder, at any
-depth, the merged schema includes: XMI files, Enterprise Architect project files,
-OWL and N3 files, and schema mapping files (`.mapping-owl` and `.mapping-ttl`),
-together with any extensions the caller adds, such as those of the parsers
-registered with the plug-in. Other files placed in the folder, such as an
-exported `.merged-owl` or the companion files of a schema, are not merged.
-`SchemaFiles.list()` returns the files in the order in which they are merged, by
-name and then by path, and `SchemaFiles.syntax()` gives the RDF syntax of OWL,
-N3 and mapping files, so that the plug-in and `cimtool-cli` read each file the
-same way.
+`SchemaFiles` defines which files directly in a project's `Schema` folder the
+merged schema includes: XMI files, Enterprise Architect project files, OWL and
+N3 files, and schema mapping files (`.mapping-owl` and `.mapping-ttl`), together
+with any extensions the caller adds, such as those of the parsers registered
+with the plug-in. Other files placed in the folder, such as an exported
+`.merged-owl` or the companion files of a schema, are not merged. Nor are files
+in folders beneath it, such as the import reports. `SchemaFiles.list()` returns
+the files in the order in which they are merged, by name, and
+`SchemaFiles.syntax()` gives the RDF syntax of OWL, N3 and mapping files, so
+that the plug-in and `cimtool-cli` read each file the same way.
 
 The base CIM schema is the project's Enterprise Architect project file (`.eap`,
 `.eapx`, `.qea` or `.qeax`), since a project can have only one and it is always

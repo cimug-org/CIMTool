@@ -733,13 +733,14 @@ failed builders is printed at the end of each profile's processing run.
 
 ==== Schema Files
 
-`cimtool-cli` finds a project's schema files in its `Schema` folder and the
-folder's subfolders with `SchemaFiles` (see the CIMUtil documentation), so it
-merges the same files as CIMTool: XMI files, Enterprise Architect project files,
-OWL and N3 files, and schema mapping files. A file listed in `.cimtool-settings`
-but no longer present is ignored. Each file is read with its namespace in
-`.cimtool-settings`, otherwise with the Schema Namespace preference in
-`.cimtool-global-preferences`, otherwise with that preference's default.
+`cimtool-cli` finds a project's schema files directly in its `Schema` folder
+with `SchemaFiles` (see the CIMUtil documentation), so it merges the same files
+as CIMTool: XMI files, Enterprise Architect project files, OWL and N3 files, and
+schema mapping files. Files in folders beneath the `Schema` folder are not
+merged. A file listed in `.cimtool-settings` but no longer present is ignored.
+Each file is read with its namespace in `.cimtool-settings`, otherwise with the
+Schema Namespace preference in `.cimtool-global-preferences`, otherwise with
+that preference's default.
 
 The CLI does not read Ecore schema files (`.ecore` and `.ecore-registry`), which
 CIMTool reads through the `com.cimphony.cimtoole` plug-in. It prints a warning

@@ -119,26 +119,18 @@ class SchemaFilesTest {
 				relative(schema, SchemaFiles.list(schema.toFile(), NONE)));
 	}
 
+	/**
+	 * Schema files in folders beneath the Schema folder are not listed, so a
+	 * copy kept in a folder of its own is not merged (issue #394).
+	 */
 	@Test
-	void listsSchemaFilesInSubfoldersByNameNotByFolder() throws IOException {
+	void schemaFilesInSubfoldersAreNotListed() throws IOException {
 		Path schema = schemaFolder();
 		TestProjects.copyResource("/mapping-project/Schema/European_Mappings.mapping-owl",
 				schema.resolve("Mappings/Additional_Mappings.mapping-owl"));
-		assertEquals(
-				Arrays.asList("Mappings/Additional_Mappings.mapping-owl", "Base.xmi", "European.xmi",
-						"European_Mappings.mapping-owl"),
+		TestProjects.copyResource("/multi-schema-project/Schema/Base.xmi", schema.resolve("Old/Base.xmi"));
+		assertEquals(Arrays.asList("Base.xmi", "European.xmi", "European_Mappings.mapping-owl"),
 				relative(schema, SchemaFiles.list(schema.toFile(), NONE)));
-	}
-
-	@Test
-	void filesWithTheSameNameAreOrderedByTheirPath() throws IOException {
-		Path schema = schemaFolder();
-		TestProjects.copyResource("/mapping-project/Schema/European_Mappings.mapping-owl",
-				schema.resolve("B/Shared.mapping-owl"));
-		TestProjects.copyResource("/mapping-project/Schema/European_Mappings.mapping-owl",
-				schema.resolve("A/Shared.mapping-owl"));
-		List<String> listed = relative(schema, SchemaFiles.list(schema.toFile(), NONE));
-		assertEquals(Arrays.asList("A/Shared.mapping-owl", "B/Shared.mapping-owl"), listed.subList(3, 5));
 	}
 
 	@Test

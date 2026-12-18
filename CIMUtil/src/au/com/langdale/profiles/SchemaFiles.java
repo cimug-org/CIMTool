@@ -25,18 +25,19 @@ import au.com.langdale.xmi.EAProjectParserFactory;
  * project's merged schema includes. CIMTool and cimtool-cli both apply this
  * rule, so that a project is built against the same schema in either tool.
  * <p>
- * A schema file is a file at any depth under the {@code Schema} folder whose
+ * A schema file is a file directly in the {@code Schema} folder whose
  * extension, compared without regard to case, is one of {@link #EXTENSIONS} or
  * one of the extra extensions the caller supplies. CIMTool supplies the
  * extensions of the model parsers registered with it. Every other file is
  * ignored: a merged schema export ({@code .merged-owl}), builder output, and
  * the companion files that are read together with a schema file rather than
  * merged on their own, such as {@code .namespaces} or {@code .annotation}.
+ * Files in folders beneath the {@code Schema} folder are never schema files:
+ * CIMTool imports schema files only into the {@code Schema} folder itself, and
+ * the folders beneath it hold other files, such as the import reports.
  * <p>
  * Files are listed in the order of their names, which is the order in which
- * CIMTool merges them. Where two files in different folders have the same name,
- * their paths relative to the {@code Schema} folder decide the order, so that
- * the list is the same on every run.
+ * CIMTool merges them.
  */
 public final class SchemaFiles {
 
@@ -121,8 +122,8 @@ public final class SchemaFiles {
 	}
 
 	/**
-	 * Lists the schema files under a {@code Schema} folder, at any depth, in the
-	 * order in which they are merged.
+	 * Lists the schema files directly in a {@code Schema} folder, in the order in
+	 * which they are merged.
 	 *
 	 * @param schemaFolder    the project's {@code Schema} folder
 	 * @param extraExtensions further extensions to accept, in lower case, or an
@@ -133,12 +134,10 @@ public final class SchemaFiles {
 	public static List<File> list(File schemaFolder, Collection<String> extraExtensions) throws IOException {
 		if (!schemaFolder.isDirectory())
 			return Collections.emptyList();
-		Path root = schemaFolder.toPath();
-		try (Stream<Path> paths = Files.walk(root)) {
+		try (Stream<Path> paths = Files.list(schemaFolder.toPath())) {
 			return paths.filter(Files::isRegularFile)
 					.filter(path -> isSchemaFile(path.getFileName().toString(), extraExtensions))
-					.sorted(Comparator.comparing((Path path) -> path.getFileName().toString())
-							.thenComparing(path -> root.relativize(path).toString().replace(File.separatorChar, '/')))
+					.sorted(Comparator.comparing((Path path) -> path.getFileName().toString()))
 					.map(Path::toFile)
 					.collect(Collectors.toList());
 		}

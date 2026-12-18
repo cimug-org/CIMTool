@@ -28,7 +28,6 @@ import org.eclipse.core.resources.IFile;
 import org.eclipse.core.resources.IFolder;
 import org.eclipse.core.resources.IProject;
 import org.eclipse.core.resources.IResource;
-import org.eclipse.core.resources.IResourceVisitor;
 import org.eclipse.core.runtime.CoreException;
 import org.eclipse.core.runtime.FileLocator;
 import org.eclipse.core.runtime.IPath;
@@ -149,10 +148,10 @@ public class Info implements QualifiedNames {
 	}
 
 	/**
-	 * Returns true for a file in the project's Schema folder, or in a folder
-	 * beneath it, that the project's merged schema includes, mapping definitions
-	 * among them: a file that {@link SchemaFiles} identifies as a schema file,
-	 * counting the extensions of the registered model parsers. The merge itself
+	 * Returns true for a file directly in the project's Schema folder that the
+	 * project's merged schema includes, mapping definitions among them: a file
+	 * that {@link SchemaFiles} identifies as a schema file, counting the
+	 * extensions of the registered model parsers. The merge itself
 	 * includes exactly these files, and cimtool-cli applies the same rule, whereas
 	 * {@link #isSchema(IResource)} is limited to the primary schema files that are
 	 * imported. A merged schema export ({@code .merged-owl}) is not a schema file:
@@ -165,7 +164,7 @@ public class Info implements QualifiedNames {
 		if (!(resource instanceof IFile))
 			return false;
 		IPath path = resource.getProjectRelativePath();
-		return path.segmentCount() >= 2 && path.segment(0).equals("Schema")
+		return path.segmentCount() == 2 && path.segment(0).equals("Schema")
 				&& SchemaFiles.isSchemaFile(resource.getName(), getModelParserExtensions());
 	}
 
@@ -948,24 +947,19 @@ public class Info implements QualifiedNames {
 	}
 
 	/**
-	 * Lists the files under the project's Schema folder, at any depth, that the
-	 * merged schema includes ({@link #contributesToSchema(IResource)}), sorted by
-	 * name as the merge sorts them, and then by path.
+	 * Lists the files directly in the project's Schema folder that the merged
+	 * schema includes ({@link #contributesToSchema(IResource)}), sorted by name as
+	 * the merge sorts them.
 	 */
 	public static List<IFile> getSchemaFileResources(IProject project) throws CoreException {
 		final List<IFile> schemas = new ArrayList<IFile>();
 		IFolder folder = getSchemaFolder(project.getProject());
 		if (!folder.exists())
 			return schemas;
-		folder.accept(new IResourceVisitor() {
-			public boolean visit(IResource resource) {
-				if (contributesToSchema(resource))
-					schemas.add((IFile) resource);
-				return true;
-			}
-		});
-		schemas.sort(Comparator.comparing(IFile::getName)
-				.thenComparing(file -> file.getProjectRelativePath().toString()));
+		for (IResource resource : folder.members())
+			if (contributesToSchema(resource))
+				schemas.add((IFile) resource);
+		schemas.sort(Comparator.comparing(IFile::getName));
 		return schemas;
 	}
 
