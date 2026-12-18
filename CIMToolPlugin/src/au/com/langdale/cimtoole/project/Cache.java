@@ -181,6 +181,18 @@ public class Cache extends Info {
 		});
 	}
 
+	/**
+	 * Merge a project's schema files again when its settings change. The
+	 * settings decide each file's namespace and which file is the base CIM
+	 * schema, and they change in memory before the settings file is saved in the
+	 * background, so the merged schema is marked as out of date at once rather
+	 * than when the saved file is seen.
+	 * @param project: the project whose settings changed
+	 */
+	public void settingsChanged(IProject project) {
+		remerge(project);
+	}
+
 	private void remergeAll() {
 		IProject[] projects = ResourcesPlugin.getWorkspace().getRoot().getProjects();
 		for (int ix = 0; ix < projects.length; ix++)

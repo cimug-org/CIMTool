@@ -107,12 +107,7 @@ public class BaseSchemaTests extends WorkspaceTest {
 	}
 
 	public final void testProfileIsNotBuiltWithoutABase() throws Exception {
-		IFile profile = Info.getProfilesFolder(project).getFile("MultiSchemaProfile.owl");
-		workspace.run(Task.importProfile(profile, copy("MultiSchemaProfile.owl").getAbsolutePath()), monitor);
-		OntModel model = Task.getProfileModel(profile);
-		xsdBuildlet.setFlagged(model, true);
-		workspace.run(Task.saveProfile(profile, model), monitor);
-		IFile xsd = Info.getRelated(profile, "xsd");
+		IFile xsd = importProfileWithXSDBuilder();
 
 		flag(base, true);
 		flag(european, true);
@@ -124,6 +119,29 @@ public class BaseSchemaTests extends WorkspaceTest {
 		waitFor("the merge to succeed", () -> !hasErrors());
 		workspace.build(IncrementalProjectBuilder.FULL_BUILD, monitor);
 		assertTrue("profile built once the base CIM schema is resolved", xsd.exists());
+	}
+
+	/**
+	 * A build that starts straight after a settings change, before the settings
+	 * file is saved and the schema is merged again in the background, builds from
+	 * the changed settings: no profile while two files are flagged as the base,
+	 * and the profile once one flag is cleared (issue #410).
+	 */
+	public final void testBuildFollowsASettingsChangeMadeJustBeforeIt() throws Exception {
+		IFile xsd = importProfileWithXSDBuilder();
+		Job.getJobManager().suspend();
+		try {
+			flag(base, true);
+			flag(european, true);
+			workspace.build(IncrementalProjectBuilder.FULL_BUILD, monitor);
+			assertFalse("profile not built without a base CIM schema", xsd.exists());
+
+			flag(european, false);
+			workspace.build(IncrementalProjectBuilder.FULL_BUILD, monitor);
+			assertTrue("profile built once the base CIM schema is resolved", xsd.exists());
+		} finally {
+			Job.getJobManager().resume();
+		}
 	}
 
 	public final void testSetBaseSchemaMovesTheFlag() throws Exception {
@@ -249,6 +267,19 @@ public class BaseSchemaTests extends WorkspaceTest {
 		}
 		file.deleteOnExit();
 		return file;
+	}
+
+	/**
+	 * Imports the profile with the XSD builder enabled, and returns the file the
+	 * builder writes.
+	 */
+	private IFile importProfileWithXSDBuilder() throws Exception {
+		IFile profile = Info.getProfilesFolder(project).getFile("MultiSchemaProfile.owl");
+		workspace.run(Task.importProfile(profile, copy("MultiSchemaProfile.owl").getAbsolutePath()), monitor);
+		OntModel model = Task.getProfileModel(profile);
+		xsdBuildlet.setFlagged(model, true);
+		workspace.run(Task.saveProfile(profile, model), monitor);
+		return Info.getRelated(profile, "xsd");
 	}
 
 	private void flag(IFile file, boolean value) {
