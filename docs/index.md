@@ -25,3 +25,6 @@ Emerson | AspenTech is the official corporate sponsor of **CIMTool** and develop
 
 ## Questions and Discussion
 The **CIMTool** community has a [Discussion board on GitHub](https://github.com/CIMug-org/CIMTool/discussions) which you can use to ask questions, get help, and engage with the rest of the community.
+
+## Citing CIMTool
+If you use **CIMTool** in published work, please cite it. The [CIMTool repository](https://github.com/cimug-org/CIMTool) includes a [CITATION.cff](https://github.com/cimug-org/CIMTool/blob/master/CITATION.cff) file, and its **Cite this repository** link provides the citation in APA and BibTeX formats. Please cite the version of **CIMTool** you used.

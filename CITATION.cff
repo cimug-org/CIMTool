@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use CIMTool in your work, please cite it using these metadata."
+title: "CIMTool"
+type: software
+authors:
+  - name: "UCA CIM Users Group (development sponsored by Emerson | AspenTech)"
+abstract: "CIMTool is an open source platform for the creation, development and maintenance of IEC standards-compliant data exchange profiles based on the Common Information Model (CIM), with built-in builders that generate RDFS profiles, XML schemas and JSON schemas from those profiles."
+keywords:
+  - CIM
+  - Common Information Model
+  - IEC 61970
+  - IEC 61968
+  - IEC 62325
+  - CGMES
+  - profiling
+license: LGPL-2.1-only
+repository-code: "https://github.com/cimug-org/CIMTool"
+url: "https://cimtool.ucaiug.io"
+version: "2.3.1"
+date-released: "2026-12-04"
