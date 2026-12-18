@@ -45,8 +45,7 @@ import au.com.langdale.preferences.GlobalPreferences;
  * │   └── MultiSchemaProfile.owl
  * └── Schema
  *     ├── Base.xmi
- *     └── Extensions
- *         └── European.xmi              ← in a subfolder
+ *     └── European.xmi
  * </pre>
  */
 @NoNetwork
@@ -55,7 +54,7 @@ class CLISchemaDiscoveryTest {
 	private static final String RESOURCES = "/multi-schema-project/";
 	private static final String CIM = "http://iec.ch/TC57/CIM100#";
 	private static final String EUROPEAN = "http://iec.ch/TC57/CIM100-European#";
-	private static final String EUROPEAN_FILE = "Schema/Extensions/European.xmi";
+	private static final String EUROPEAN_FILE = "Schema/European.xmi";
 
 	@TempDir
 	Path project;
@@ -128,7 +127,7 @@ class CLISchemaDiscoveryTest {
 				+ "    name=\"grid\" nsURI=\"http://example.com/grid\" nsPrefix=\"grid\">\n"
 				+ "  <eClassifiers xsi:type=\"ecore:EClass\" name=\"Substation\"/>\n" + "</ecore:EPackage>\n",
 				StandardCharsets.UTF_8);
-		Files.writeString(project.resolve("Schema/Extensions/ecore.ecore-registry"),
+		Files.writeString(project.resolve("Schema/ecore.ecore-registry"),
 				"http://www.eclipse.org/emf/2002/Ecore", StandardCharsets.UTF_8);
 	}
 
@@ -150,14 +149,26 @@ class CLISchemaDiscoveryTest {
 
 	@Test
 	void schemaFilesAreFoundInTheSchemaFolderNotInTheSettings() throws IOException {
-		// Base.xmi has an entry, the file in the subfolder has none, and Old.xmi has
-		// an entry but no file
+		// Base.xmi has an entry, European.xmi has none, and Old.xmi has an entry but
+		// no file
 		settings("Schema/Base.xmi", CIM, "true", "Schema/Old.xmi", CIM, "false");
 		assertEquals(Arrays.asList("Schema/Base.xmi", EUROPEAN_FILE), schemaFiles());
 	}
 
+	/**
+	 * A schema file in a folder beneath the Schema folder is not merged, even when
+	 * it is flagged as the base CIM schema (issue #394).
+	 */
 	@Test
-	void aSchemaFileInASubfolderIsReadWithItsOwnNamespace() throws Exception {
+	void aSchemaFileInASubfolderIsNotMerged() throws Exception {
+		TestProjects.copyResource(RESOURCES + "Schema/Base.xmi", project.resolve("Schema/Old/Base.xmi"));
+		settings("Schema/Base.xmi", CIM, "true", "Schema/Old/Base.xmi", CIM, "true");
+		assertEquals(Arrays.asList("Schema/Base.xmi", EUROPEAN_FILE), schemaFiles());
+		assertEquals(CIMToolCLI.EXIT_SUCCESS, run(), errors);
+	}
+
+	@Test
+	void aSchemaFileIsReadWithItsOwnNamespace() throws Exception {
 		settings("Schema/Base.xmi", CIM, "true", EUROPEAN_FILE, EUROPEAN, "false");
 		assertTrue(defines(europeanSchema(), EUROPEAN + "BoundaryPoint"), "BoundaryPoint is in its file's namespace");
 		assertEquals(CIMToolCLI.EXIT_SUCCESS, run(), errors);
@@ -184,7 +195,7 @@ class CLISchemaDiscoveryTest {
 		ecoreSchemaFiles();
 		settings("Schema/Base.xmi", CIM, "true", EUROPEAN_FILE, EUROPEAN, "false");
 		assertEquals(Arrays.asList("Schema/Base.xmi", EUROPEAN_FILE, "Schema/Grid.ecore",
-				"Schema/Extensions/ecore.ecore-registry"), schemaFiles());
+				"Schema/ecore.ecore-registry"), schemaFiles());
 		assertEquals(CIMToolCLI.EXIT_SUCCESS, run(), errors);
 		for (String file : new String[] { "Grid.ecore", "ecore.ecore-registry" })
 			assertTrue(messages.contains("Warning: cimtool-cli does not read Ecore schema files, so " + file

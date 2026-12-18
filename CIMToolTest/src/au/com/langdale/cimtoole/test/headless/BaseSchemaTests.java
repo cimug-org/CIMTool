@@ -191,9 +191,9 @@ public class BaseSchemaTests extends WorkspaceTest {
 
 	/**
 	 * The schema files counted when the base is chosen before parsing are those
-	 * the merge includes: a mapping file and a schema file in a subfolder of the
-	 * Schema folder are counted, in the merge's order, and the choice agrees with
-	 * the merge (issue #394).
+	 * the merge includes: a mapping file is counted, in the merge's order, a
+	 * schema file in a subfolder of the Schema folder is not, and the choice
+	 * agrees with the merge (issue #394).
 	 */
 	public final void testChoiceBeforeParsingCountsTheFilesTheMergeIncludes() throws Exception {
 		IFolder extensions = schemaFolder.getFolder("Extensions");
@@ -208,7 +208,7 @@ public class BaseSchemaTests extends WorkspaceTest {
 		List<String> names = new ArrayList<String>();
 		for (SchemaMerger.SchemaFile file : Info.getSchemaFiles(project))
 			names.add(file.getName());
-		assertEquals(Arrays.asList("Base.xmi", "European.xmi", "European_Mappings.mapping-owl", "Extra.xmi"), names);
+		assertEquals(Arrays.asList("Base.xmi", "European.xmi", "European_Mappings.mapping-owl"), names);
 		assertEquals("chosen before parsing", base.getName(), Info.selectBaseSchema(project).getBase().getName());
 		assertEquals("chosen by the merge", base.getName(), merge().getBase().getName());
 	}
@@ -232,20 +232,21 @@ public class BaseSchemaTests extends WorkspaceTest {
 	}
 
 	/**
-	 * Setting the base removes the flag from a flagged schema file in a subfolder
-	 * of the Schema folder too (issue #394).
+	 * A schema file in a subfolder of the Schema folder is not merged, so a flag
+	 * on it does not compete with the base (issue #394).
 	 */
-	public final void testSetBaseSchemaClearsAFlagInASubfolder() throws Exception {
-		IFolder extensions = schemaFolder.getFolder("Extensions");
-		extensions.create(true, true, monitor);
-		IFile extra = extensions.getFile("Extra.xmi");
+	public final void testAFlaggedFileInASubfolderIsNotMerged() throws Exception {
+		IFolder old = schemaFolder.getFolder("Old");
+		old.create(true, true, monitor);
+		IFile extra = old.getFile("Extra.xmi");
 		try (InputStream in = new FileInputStream(copy("European.xmi"))) {
 			extra.create(in, true, monitor);
 		}
+		flag(base, true);
 		flag(extra, true);
-		workspace.run(Task.setBaseSchema(base), monitor);
-		assertTrue("new base flagged", isFlagged(base));
-		assertFalse("flag in the subfolder removed", isFlagged(extra));
+		SchemaMerger.Result result = merge();
+		assertFalse("no problem choosing the base", result.hasErrors());
+		assertEquals("base CIM schema", base.getName(), result.getBase().getName());
 	}
 
 	private boolean isFlagged(IFile file) {
