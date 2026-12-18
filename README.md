@@ -68,6 +68,20 @@ For further details on how to use CIMTool to create and edit profiles based on t
 
   This repository operates under a Code of Conduct. See [CODE OF CONDUCT](CODE_OF_CONDUCT.md) page for details.
 
+## Citing CIMTool
+
+  If you use **CIMTool** in published work, please cite it. This repository includes a [CITATION.cff](CITATION.cff) file, and the **Cite this repository** link in the GitHub sidebar provides the citation in APA and BibTeX formats. Please cite the version of **CIMTool** you used, for example:
+
+  ```bibtex
+  @software{CIMTool,
+    author  = {{UCA CIM Users Group (development sponsored by Emerson | AspenTech)}},
+    title   = {CIMTool},
+    version = {2.3.1},
+    year    = {2026},
+    url     = {https://github.com/cimug-org/CIMTool}
+  }
+  ```
+
 ## License
 
   Distributed under the LGPL-2.1 license. See [LICENSE](LICENSE) for more information.
