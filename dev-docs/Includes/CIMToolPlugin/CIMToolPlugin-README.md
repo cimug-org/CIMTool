@@ -330,8 +330,16 @@ CIM schema, otherwise the only schema file, otherwise the one schema file whose
 namespace is the Schema Namespace preference. A schema mapping file is never the
 base. `Info.getSchemaNamespace(IProject)` returns the base's namespace, or the
 preference when there is no base. The files are merged again when one is added
-or removed, when `.cimtool-settings` changes, and when the Schema Namespace
-preference changes; they are parsed again only when their content changes.
+or removed, when a project's settings change, and when the Schema Namespace
+preference changes; they are parsed again only when their content changes. The
+parsing and merging run in the background. A file or folder whose model is out
+of date is marked when that work is scheduled, and a change to a project's
+settings marks its `Schema` folder at once, before `.cimtool-settings` is saved.
+`getOntologyWait()`, `getMergedOntologyWait()` and `getSchemaMergeWait()` first
+bring a marked model up to date in the caller's thread, so a build that starts
+before the background work builds from the current schema files and settings.
+The editors read the cache without waiting and are updated when the background
+work completes.
 
 `SchemaMergeMarkers` shows each problem found choosing the base as a marker of
 type `au.com.langdale.cimtoole.schemaproblem` (a kind of CIMTool problem) on

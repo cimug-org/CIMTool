@@ -139,6 +139,9 @@ public class Settings extends Task {
 	private void replaceSettingsStore(IProject project, OntModel store) throws CoreException {
 		IFile settings = getSettings(project);
 		project.setSessionProperty(SETTINGS, store);
+		Cache cache = CIMToolPlugin.getCache();
+		if (cache != null)
+			cache.settingsChanged(project);
 
 		log.info("Saving modified settings for {}", project.getName());
 		Jobs.runJob(saveSettings(project, store), settings, "Saving CIMTool settings");
