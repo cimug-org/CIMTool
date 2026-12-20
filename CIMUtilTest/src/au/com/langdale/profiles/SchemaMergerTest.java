@@ -320,4 +320,48 @@ class SchemaMergerTest {
 		assertEquals(ProblemType.NO_BASE_SCHEMA, onlyProblem(result));
 		assertTrue(result.hasErrors());
 	}
+
+	/**
+	 * The selection lists the files the rules consider, without the mapping
+	 * files, and the flagged ones among them, so that callers such as the Import
+	 * Schema wizard take them from here (issue #391).
+	 */
+	@Test
+	void theSelectionListsTheCandidatesWithoutMappingFiles() {
+		SchemaFile cim = file("cim.xmi", CIM, false);
+		SchemaFile european = file("eu.xmi", EUROPEAN, true);
+		SchemaFile flaggedMapping = mapping("Mappings.mapping-owl", null, true);
+		SchemaMerger.Selection selection = SchemaMerger.selectBase(Arrays.asList(cim, european, flaggedMapping),
+				PREFERENCE);
+		assertEquals(Arrays.asList(cim, european), selection.getCandidates());
+		assertEquals(Collections.singletonList(european), selection.getFlaggedFiles());
+		assertTrue(selection.getEAProjectFiles().isEmpty());
+		assertSame(european, selection.getBase());
+	}
+
+	/**
+	 * The selection lists every flagged candidate, including one whose flag is
+	 * ignored beside the Enterprise Architect project file (issue #391).
+	 */
+	@Test
+	void theSelectionListsTheEAProjectFileAndAnIgnoredFlag() {
+		SchemaFile cim = file("cim.eap", CIM, false);
+		SchemaFile european = file("eu.xmi", EUROPEAN, true);
+		SchemaMerger.Selection selection = SchemaMerger.selectBase(Arrays.asList(cim, european), PREFERENCE);
+		assertSame(cim, selection.getBase());
+		assertEquals(Collections.singletonList(cim), selection.getEAProjectFiles());
+		assertEquals(Collections.singletonList(european), selection.getFlaggedFiles());
+		assertEquals(ProblemType.IGNORED_BASE_FLAG, selection.getProblems().get(0).getType());
+		assertEquals(Collections.singletonList(european), selection.getProblems().get(0).getFiles());
+	}
+
+	/** Mapping files alone leave no candidates (issue #391). */
+	@Test
+	void mappingFilesAloneLeaveNoCandidates() {
+		SchemaMerger.Selection selection = SchemaMerger
+				.selectBase(Collections.singletonList(mapping("Mappings.mapping-ttl", null, false)), PREFERENCE);
+		assertTrue(selection.getCandidates().isEmpty());
+		assertTrue(selection.getFlaggedFiles().isEmpty());
+		assertNull(selection.getBase());
+	}
 }

@@ -216,10 +216,17 @@ public class SchemaMerger {
 	public static final class Selection {
 		private final SchemaFile base;
 		private final List<Problem> problems;
+		private final List<SchemaFile> candidates;
+		private final List<SchemaFile> eaProjectFiles;
+		private final List<SchemaFile> flaggedFiles;
 
-		Selection(SchemaFile base, List<Problem> problems) {
+		Selection(SchemaFile base, List<Problem> problems, List<SchemaFile> candidates,
+				List<SchemaFile> eaProjectFiles, List<SchemaFile> flaggedFiles) {
 			this.base = base;
 			this.problems = Collections.unmodifiableList(problems);
+			this.candidates = Collections.unmodifiableList(candidates);
+			this.eaProjectFiles = Collections.unmodifiableList(eaProjectFiles);
+			this.flaggedFiles = Collections.unmodifiableList(flaggedFiles);
 		}
 
 		/** The base CIM schema file, or null if none was identified. */
@@ -229,6 +236,27 @@ public class SchemaMerger {
 
 		public List<Problem> getProblems() {
 			return problems;
+		}
+
+		/**
+		 * The files that the rules consider as the base, in the order given: every
+		 * file except the schema mapping files.
+		 */
+		public List<SchemaFile> getCandidates() {
+			return candidates;
+		}
+
+		/** The Enterprise Architect project files among the candidates. */
+		public List<SchemaFile> getEAProjectFiles() {
+			return eaProjectFiles;
+		}
+
+		/**
+		 * The candidates flagged as the base, whether or not the flag decided the
+		 * base. A flagged schema mapping file is not among them.
+		 */
+		public List<SchemaFile> getFlaggedFiles() {
+			return flaggedFiles;
 		}
 	}
 
@@ -249,8 +277,12 @@ public class SchemaMerger {
 	 */
 	public static Selection selectBase(List<SchemaFile> files, String schemaNamespacePreference) {
 		List<Problem> problems = new ArrayList<Problem>();
-		SchemaFile base = chooseBase(files, preference(schemaNamespacePreference), problems);
-		return new Selection(base, problems);
+		List<SchemaFile> candidates = new ArrayList<SchemaFile>();
+		List<SchemaFile> eaProjects = new ArrayList<SchemaFile>();
+		List<SchemaFile> flagged = new ArrayList<SchemaFile>();
+		SchemaFile base = chooseBase(files, preference(schemaNamespacePreference), problems, candidates, eaProjects,
+				flagged);
+		return new Selection(base, problems, candidates, eaProjects, flagged);
 	}
 
 	private static String preference(String schemaNamespacePreference) {
@@ -284,8 +316,23 @@ public class SchemaMerger {
 		return new Result(union, base, problems);
 	}
 
-	private static SchemaFile chooseBase(List<SchemaFile> allFiles, String preference, List<Problem> problems) {
-		List<SchemaFile> files = new ArrayList<SchemaFile>();
+	/**
+	 * Applies the rules for choosing the base CIM schema, described on the class.
+	 * They are applied only here. Every user takes them from here, through
+	 * {@link #selectBase} or {@link #merge}, and none restates them: the merge
+	 * itself, the Import Schema wizard's base CIM schema checkbox, and the
+	 * remedy text of the base CIM schema markers and of cimtool-cli. A change to
+	 * a rule here is checked against each of them.
+	 *
+	 * @param candidates filled with the files the rules consider, mapping files
+	 *                   excluded
+	 * @param eaProjects filled with the Enterprise Architect project files among
+	 *                   the candidates
+	 * @param flagged    filled with the candidates flagged as the base
+	 */
+	private static SchemaFile chooseBase(List<SchemaFile> allFiles, String preference, List<Problem> problems,
+			List<SchemaFile> candidates, List<SchemaFile> eaProjects, List<SchemaFile> flagged) {
+		List<SchemaFile> files = candidates;
 		List<SchemaFile> flaggedMappings = new ArrayList<SchemaFile>();
 		for (SchemaFile file : allFiles) {
 			if (!SchemaFiles.isMappingFile(file.getName()))
@@ -304,8 +351,6 @@ public class SchemaMerger {
 			return null;
 		}
 
-		List<SchemaFile> eaProjects = new ArrayList<SchemaFile>();
-		List<SchemaFile> flagged = new ArrayList<SchemaFile>();
 		for (SchemaFile file : files) {
 			if (EAProjectParserFactory.isEAProject(file.getName()))
 				eaProjects.add(file);
@@ -320,10 +365,11 @@ public class SchemaMerger {
 		}
 		if (eaProjects.size() == 1) {
 			SchemaFile eaProject = eaProjects.get(0);
-			flagged.remove(eaProject);
-			if (!flagged.isEmpty())
-				problems.add(new Problem(ProblemType.IGNORED_BASE_FLAG, flagged, names(flagged)
-						+ (flagged.size() == 1 ? " is" : " are") + " marked as the base CIM schema, but "
+			List<SchemaFile> ignored = new ArrayList<SchemaFile>(flagged);
+			ignored.remove(eaProject);
+			if (!ignored.isEmpty())
+				problems.add(new Problem(ProblemType.IGNORED_BASE_FLAG, ignored, names(ignored)
+						+ (ignored.size() == 1 ? " is" : " are") + " marked as the base CIM schema, but "
 						+ eaProject.getName()
 						+ " is the project's Enterprise Architect project file and is always the base, so the flag is ignored"));
 			return eaProject;

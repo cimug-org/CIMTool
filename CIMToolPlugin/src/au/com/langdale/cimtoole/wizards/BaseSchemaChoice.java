@@ -54,21 +54,21 @@ final class BaseSchemaChoice {
 			String schemaNamespacePreference) {
 		if (existing == null)
 			existing = Collections.emptyList();
-		SchemaMerger.SchemaFile base = existing.isEmpty() ? null
-				: SchemaMerger.selectBase(existing, schemaNamespacePreference).getBase();
+		// Every count and candidate comes from SchemaMerger, which alone applies the
+		// rules for choosing the base; schema mapping files are never candidates
+		SchemaMerger.Selection selection = SchemaMerger.selectBase(existing, schemaNamespacePreference);
+		SchemaMerger.SchemaFile base = selection.getBase();
+		List<SchemaMerger.SchemaFile> eaProjects = selection.getEAProjectFiles();
+		SchemaMerger.SchemaFile eaProject = eaProjects.isEmpty() ? null : eaProjects.get(eaProjects.size() - 1);
 		boolean exists = false;
-		SchemaMerger.SchemaFile eaProject = null;
-		for (SchemaMerger.SchemaFile file : existing) {
+		for (SchemaMerger.SchemaFile file : existing)
 			if (file.getName().equals(targetName))
 				exists = true;
-			if (EAProjectParserFactory.isEAProject(file.getName()))
-				eaProject = file;
-		}
 		boolean targetIsEA = EAProjectParserFactory.isEAProject(targetName);
 
-		// W1, W2: the first schema file is the base
-		if (existing.isEmpty())
-			return new BaseSchemaChoice(targetName, null, false, true, false, true, null,
+		// W1, W2: the first schema file is the base; mapping files do not count
+		if (selection.getCandidates().isEmpty())
+			return new BaseSchemaChoice(targetName, null, exists, true, false, true, null,
 					"The first schema file of a project is its base CIM schema.");
 
 		// A project can have only one Enterprise Architect project file, so a
