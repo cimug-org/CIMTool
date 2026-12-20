@@ -634,7 +634,9 @@ The `Import Schema` and `New Project` wizards (`SchemaWizardPage`) have a
 "Make this schema the project's base CIM schema (canonical CIM)" checkbox. Its
 state comes from `BaseSchemaChoice`, which is private to the `wizards` package
 since the wizard is its only user, and is loaded only when the target project
-or file changes, so the user's choice survives re-validation. A line under the
+or file changes, so the user's choice survives re-validation. It takes every
+count and candidate from `SchemaMerger.selectBase()` and applies none of the
+rules itself, so schema mapping files never count. A line under the
 checkbox explains its state: why it cannot be changed (the first schema file,
 a re-import of the base, an Enterprise Architect project file), or what
 ticking it does. When finishing would make the imported file the base in place

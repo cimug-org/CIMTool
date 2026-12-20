@@ -252,8 +252,12 @@ cannot be used, `SchemaMerger` reports the problem with the files involved, and
 the merged schema has no ontology.
 
 `SchemaMerger.selectBase()` makes the same choice from the files' names and
-settings alone, without their models, for callers that need only the base's
-namespace.
+settings alone, without their models, for callers that do not need the merged
+schema. Its result also lists the candidates (every file except the schema
+mapping files), the Enterprise Architect project files among them and the
+flagged ones. Callers that present the choice, such as the Import Schema
+wizard, take every count and candidate from it rather than applying the rules
+themselves, so that a change to a rule reaches them all.
 
 The merged schema combines every schema file's model with one additional graph,
 in which the base's ontology header imports the header of every other schema
