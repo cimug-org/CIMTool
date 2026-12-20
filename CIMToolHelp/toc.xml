@@ -25,6 +25,8 @@
 				href="PLUGINS_ROOT/au.com.langdale.cimtoole.help/html/modeling_extensions_in_the_cim_ea_projects.html"></topic>
 			<topic label="Modeling Extensions When Using an XMI Export - The eight extension types, shadow class rules and exporting for XMI."
 				href="PLUGINS_ROOT/au.com.langdale.cimtoole.help/html/modeling_extensions_in_the_cim_xmi.html"></topic>
+			<topic label="Schema Mapping - Relating classes across schemas with a mapping file and the Mapping Editor."
+				href="PLUGINS_ROOT/au.com.langdale.cimtoole.help/html/modeling_extensions_in_the_cim_schema_mapping.html"></topic>
 		</topic>
 		<topic label="Project Model: Browsing the CIM - The Project Model view, and the Browsing perspective for exploring the CIM."
 			href="PLUGINS_ROOT/au.com.langdale.cimtoole.help/html/browsing_the_cim.html"></topic>

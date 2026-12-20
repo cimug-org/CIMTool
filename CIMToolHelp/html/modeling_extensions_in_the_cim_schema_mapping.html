@@ -1,0 +1,213 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN" "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+      <head>
+        <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+        <title>Schema Mapping</title>
+        <link type="text/css" rel="stylesheet" href="graphic.css" />
+        <script type="text/javascript" src="PLUGINS_ROOT/org.eclipse.help/livehelp.js"></script>
+  <script type="text/javascript" src="viewer.js"></script>
+
+      </head>
+      <body>
+<div id="header">
+  <img class="watermark" src="images/brand_cimug_mark.svg" alt="" />
+  <div class="brand">
+    <img class="logo" src="images/brand_cimtool_logo.svg" alt="CIMTool" />
+    <div class="divider"></div>
+    <div class="title"><span class="cim">CIM</span>Tool Help</div>
+  </div>
+</div>
+
+        <div id="main">
+          <div id="content">
+<h1>Schema Mapping</h1>
+
+<p>A mapping file states how classes in two schemas relate, without changing either schema. You create it in the project's <code>Schema</code> folder and edit it in the <b>Mapping Editor</b>. <b>CIMTool</b> merges it with the project's schema files, and the profiles are built against the result. A mapping can make a CIM class inherit from a class in another schema, declare that two classes mean the same thing, or add a single-valued association between them.</p>
+
+<p>The alternatives are to bring the second schema into the same UML model as the CIM, which you may not be able to do, or to maintain stand-in classes in the UML purely to represent the other schema. A mapping file keeps the relationships in a small file of their own, beside the schemas they relate, where they can be reviewed and versioned on their own.</p>
+
+<div class="wiki-toc">
+<ol>
+<li><a href="#when">When You Need a Mapping</a></li>
+<li><a href="#project">How Mappings Fit into a Project</a></li>
+<li><a href="#creating">Creating a Mapping File</a></li>
+<li><a href="#editor">The Mapping Editor</a></li>
+<li><a href="#kinds">The Three Kinds of Mapping</a></li>
+<li><a href="#example">Worked Example: European Extensions Received as XMI</a></li>
+<li><a href="#existing">Working with an Existing Mapping File</a>
+<ol>
+<li><a href="#adding">Adding a Mapping File You Received or Wrote</a></li>
+</ol>
+</li>
+<li><a href="#related">Related Topics</a></li>
+</ol>
+</div>
+
+<h2 id="when">When You Need a Mapping</h2>
+
+<p>Whether you need a mapping depends on where the relationships between your schemas are, or are not, already modeled:</p>
+<ul>
+<li><b>One EA project file holding the CIM and all your extensions: no mapping needed.</b> The relationships are already in the model, as shadow classes, generalizations and associations, and <b>CIMTool</b> reads them on import (see <a class="internal" href="PLUGINS_ROOT/au.com.langdale.cimtoole.help/html/modeling_extensions_in_the_cim_ea_projects.html#shadow-classes">Shadow Classes</a>).</li>
+<li><b>A second schema beside the CIM, such as an OWL vocabulary or XMI from another party: a mapping may be needed.</b> If a profile only uses the second schema's classes alongside the CIM's, no mapping is needed, because they are already in the merged schema. If the profile needs the two schemas connected, a mapping supplies the connection.</li>
+<li><b>A model you cannot or should not change:</b> a mapping supplies a missing relationship without editing the model, for example in XMI received from another party (see <a href="#example">Worked Example: European Extensions Received as XMI</a>).</li>
+</ul>
+
+<p>Each kind of mapping answers a different need:</p>
+<table class="wiki">
+<tr><th>Mapping</th><th>What it states</th><th>When you would use it</th></tr>
+<tr><td><img class="control" src="images/control_superclass.png" alt="" /> <b>Superclass</b></td><td>One class is a subclass of the other.</td><td>A class should inherit the attributes and associations of a class in the other schema, or a class is missing the parent it should have.</td></tr>
+<tr><td><img class="control" src="images/control_equivalent_class.png" alt="" /> <b>Equivalent class</b></td><td>The two classes mean the same thing.</td><td>Two schemas define the same concept under different names, and you want them treated as one.</td></tr>
+<tr><td><img class="control" src="images/control_functional_property.png" alt="" /> <b>Functional Property</b></td><td>A new single-valued association from one class to the other.</td><td>A profile needs a link that neither schema has.</td></tr>
+</table>
+
+<h2 id="project">How Mappings Fit into a Project</h2>
+
+<p>A mapping file lives in the project's <code>Schema</code> folder, beside the schema files it relates. <b>CIMTool</b> merges every schema file and every mapping file in that folder into one schema, and that merged schema is what the <b>Project Model</b> view shows and what profiles are built against.</p>
+
+<p><img class="zoomable" src="images/modeling_extensions_in_the_cim_schema_mapping_schema_folder.png" alt="The Project Explorer with the Schema folder of SampleProject expanded, showing CIM17v40_BaseCIM.xmi, European_Extensions_External_Party.xmi and ExtTC57CIM_Extensions.xmi" /><br />
+<i>A project with three schema files: the base CIM and two extension schemas, all exported as XMI. A mapping file created in this project is added beside them.</i></p>
+
+<ul>
+<li><b>Saving a mapping file rebuilds the project.</b> The merged schema is updated and the profiles' generated artifacts are rebuilt.</li>
+<li><b>A mapping reaches generated content through the profile.</b> A profile contains only what has been added to it, so a new mapping changes a profile's generated content only once the mapped class or property is part of the profile.</li>
+<li><b>Mapping files work the same way</b> whether the project's base CIM schema is an EA project file or XMI.</li>
+</ul>
+
+<h2 id="creating">Creating a Mapping File</h2>
+
+<p>Create a mapping file with the <b>New Mappings</b> wizard: choose <b>File &gt; New &gt; Other</b>, then <b>CIMTool &gt; CIMTool Mappings</b>. The wizard creates the file in the chosen project's <code>Schema</code> folder and opens it in the <b>Mapping Editor</b>.</p>
+
+<p><img class="zoomable" src="images/modeling_extensions_in_the_cim_schema_mapping_new_mappings_wizard.png" alt="The New Mappings wizard with Namespace URI https://www.ucaiug.io/mappings#, SampleProject ticked, File name European_Extensions_Mappings and Display label Mappings" /><br />
+<i>The <b>New Mappings</b> wizard, ready to create <code>European_Extensions_Mappings.mapping-owl</code> in SampleProject.</i></p>
+
+<table class="wiki">
+<tr><th>Control</th><th>What it does</th></tr>
+<tr><td><span class="callout">1</span> <b>Namespace URI:</b></td><td>The namespace of the mapping file. Every property the <b>Mapping Editor</b> creates in this file is named in it, so choose it deliberately: it is fixed when the file is created. It starts with the <b>Default Mapping Namespace</b> preference (<b>Window &gt; Preferences &gt; CIMTool</b>).</td></tr>
+<tr><td><span class="callout">2</span> <b>Project</b></td><td>The project whose <code>Schema</code> folder the file is created in. Tick one project.</td></tr>
+<tr><td><span class="callout">3</span> <b>File name:</b></td><td>The name of the file, without its extension. The wizard adds <code>.mapping-owl</code>. A file of that name must not already exist in the <code>Schema</code> folder.</td></tr>
+<tr><td><span class="callout">4</span> <b>Display label:</b></td><td>A readable name for the mapping file, recorded in the file itself. It starts with the <b>Default Mapping Label</b> preference.</td></tr>
+<tr><td><span class="callout">5</span> <b>?</b> (help)</td><td>Opens the <b>Help</b> panel beside the wizard.</td></tr>
+<tr><td><span class="callout">6</span> <b>Finish</b></td><td>Creates the file and opens it in the <b>Mapping Editor</b>.</td></tr>
+<tr><td><span class="callout">7</span> <b>Cancel</b></td><td>Closes the wizard without creating a file.</td></tr>
+</table>
+
+<h2 id="editor">The Mapping Editor</h2>
+
+<p>The <b>Mapping Editor</b> opens a mapping file. Its two trees both show the project's whole merged schema, so either side can show a class from any schema in the project. You select one class on each side, choose the kind of mapping, and add it.</p>
+
+<p><img class="zoomable" src="images/modeling_extensions_in_the_cim_schema_mapping_editor.png" alt="The Mapping Editor with BoundaryPoint selected in the left tree, PowerSystemResource selected in the right tree, the Superclass option selected, and the Outline view listing two mappings" /><br />
+<i>The <b>Mapping Editor</b> with two mappings in the file, listed in the <b>Outline</b> view.</i></p>
+
+<table class="wiki">
+<tr><th>Control</th><th>What it does</th></tr>
+<tr><td><span class="callout">1</span> <img class="control" src="images/control_search.png" alt="" /> <b>Search 'from' Class</b> button</td><td>Searches the schema for the class to select in the left tree.</td></tr>
+<tr><td><span class="callout">2</span> <img class="control" src="images/control_search.png" alt="" /> <b>Search 'to' Class</b> button</td><td>Searches the schema for the class to select in the right tree.</td></tr>
+<tr><td><span class="callout">3</span> <b>Select CIM (common) class</b></td><td>The left tree. Select the class the mapping is stated about: the subclass of a Superclass mapping, or the domain of a Functional Property.</td></tr>
+<tr><td><span class="callout">4</span> <b>Select extension class or type</b></td><td>The right tree. Select the class the left class is mapped to: the superclass of a Superclass mapping, or the range of a Functional Property.</td></tr>
+<tr><td><span class="callout">5</span> <b>Property Name:</b></td><td>The name of the property a Functional Property mapping creates. It is filled in from the two selections, as <code>LeftClass.RightClass</code>, and can be changed. It is used only for a property; a class mapping creates no property.</td></tr>
+<tr><td><span class="callout">6</span> <img class="control" src="images/control_functional_property.png" alt="" /> <b>Functional Property</b></td><td>Map with a new single-valued association from the left class to the right class (see <a href="#kinds">The Three Kinds of Mapping</a>).</td></tr>
+<tr><td><span class="callout">7</span> <img class="control" src="images/control_equivalent_class.png" alt="" /> <b>Equivalent class</b></td><td>Map the two classes as equivalent.</td></tr>
+<tr><td><span class="callout">8</span> <img class="control" src="images/control_superclass.png" alt="" /> <b>Superclass</b></td><td>Make the right class a superclass of the left class.</td></tr>
+<tr><td><span class="callout">9</span> <img class="control" src="images/control_add_mapping.png" alt="" /> <b>Add Mapping</b> button</td><td>Adds the mapping. Enabled when the two selections are not yet mapped this way and, for a Functional Property, a property name is entered.</td></tr>
+<tr><td><span class="callout">10</span> <img class="control" src="images/control_remove_mapping.png" alt="" /> <b>Remove Mapping</b> button</td><td>Removes the mapping. Enabled when the two selections are already mapped this way.</td></tr>
+<tr><td><span class="callout">11</span> <b>Outline</b> view</td><td>Lists the mappings in the file. Selecting one loads it back into the editor, to review or remove (see <a href="#existing">Working with an Existing Mapping File</a>).</td></tr>
+</table>
+
+<div class="note">
+<p class="note-title">The left tree is the subclass side, whatever its label says</p>
+<p>The trees are labelled for the most common case, a CIM class on the left and an extension class on the right, but <b>CIMTool</b> doesn't enforce it. A mapping is always stated about the class selected on the left. So to give an extension class a CIM class as its parent, select the extension class on the left and the CIM class on the right, as in the second mapping of the worked example.</p>
+</div>
+
+<p>When the class selected on the right is a datatype rather than a class, the three options are disabled and the mapping adds a datatype property, named in <b>Property Name</b> <span class="callout ref">5</span>, from the left class to that datatype.</p>
+
+<h2 id="kinds">The Three Kinds of Mapping</h2>
+
+<table class="wiki">
+<tr><th>Mapping</th><th>What it adds to the merged schema</th></tr>
+<tr><td><img class="control" src="images/control_superclass.png" alt="" /> <b>Superclass</b></td><td>The left class becomes a subclass of the right class. The left class then inherits the right class's attributes and associations, which can be added to profiles like any others.</td></tr>
+<tr><td><img class="control" src="images/control_equivalent_class.png" alt="" /> <b>Equivalent class</b></td><td>Each class becomes a subclass of the other, so the two are treated as the same class.</td></tr>
+<tr><td><img class="control" src="images/control_functional_property.png" alt="" /> <b>Functional Property</b></td><td>A new single-valued association from the left class to the right class, named with the mapping file's namespace and the <b>Property Name</b>.</td></tr>
+</table>
+
+<div class="note">
+<p class="note-title">A Superclass mapping is not merged like a shadow class</p>
+<p>A Superclass mapping is drawn in the same direction as a shadow class's generalization in an EA project file, but the result is different. In an EA project file, <b>CIMTool</b> merges a shadow class's members into the CIM class on import (see <a class="internal" href="PLUGINS_ROOT/au.com.langdale.cimtoole.help/html/modeling_extensions_in_the_cim_ea_projects.html#shadow-classes">Shadow Classes</a>). A Superclass mapping is never merged: both classes stay in the schema, and the left class gains the right class as a parent, in addition to any parent it already has. Profiles and generated artifacts show that parent.</p>
+</div>
+
+<h2 id="example">Worked Example: European Extensions Received as XMI</h2>
+
+<p>The ENTSO-E European extensions are published in the EA project file style. If you receive them exported as XMI as they are published, without remodeling them in the XMI style, two kinds of relationship to the CIM are missing:</p>
+<ul>
+<li><b>Generalizations to CIM classes are lost in the export.</b> <code>BoundaryPoint</code> is drawn as a subclass of <code>Core::PowerSystemResource</code>, but a link to a class outside the exported package does not survive the export, so <code>BoundaryPoint</code> has no parent.</li>
+<li><b>Prefixed shadow classes are not merged.</b> <code>ExtEuIdentifiedObject</code> carries the attributes the extensions add to <code>IdentifiedObject</code>, such as <code>energyIdentCodeEic</code>. With XMI it remains a separate class, so <code>IdentifiedObject</code> does not have those attributes.</li>
+</ul>
+
+<p>When the model is yours to change, remodel it in the XMI style (see <a class="internal" href="PLUGINS_ROOT/au.com.langdale.cimtoole.help/html/modeling_extensions_in_the_cim_xmi.html#cgmes-example">CGMES Worked Example</a>). When it came from another party, two Superclass mappings supply what is missing, without changing the XMI.</p>
+
+<p><b>The first mapping, with the CIM class on the left:</b> <code>IdentifiedObject</code> on the left, <code>ExtEuIdentifiedObject</code> on the right, <b>Superclass</b>. <code>IdentifiedObject</code> gains <code>ExtEuIdentifiedObject</code> as a parent and inherits <code>energyIdentCodeEic</code> and <code>shortName</code>.</p>
+
+<p><img class="zoomable" src="images/modeling_extensions_in_the_cim_schema_mapping_editor_identifiedobject.png" alt="The Mapping Editor with IdentifiedObject selected in the left tree, ExtEuIdentifiedObject selected in the right tree, and Superclass selected" /><br />
+<i>The first mapping, ready to add.</i></p>
+
+<p>Once a mapping is added, it is listed in the <b>Outline</b> view, <b>Add Mapping</b> is disabled and <b>Remove Mapping</b> is enabled, and the editor's tab shows <code>*</code> until the file is saved.</p>
+
+<p><img class="zoomable" src="images/modeling_extensions_in_the_cim_schema_mapping_editor_identifiedobject_added.png" alt="The Mapping Editor after the first mapping is added: Add Mapping disabled, Remove Mapping enabled, and the Outline view listing IdentifiedObject -> ExtEuIdentifiedObject" /><br />
+<i>The first mapping added, before the file is saved.</i></p>
+
+<p><b>The second mapping, with the extension class on the left:</b> <code>BoundaryPoint</code> on the left, <code>PowerSystemResource</code> on the right, <b>Superclass</b>. <code>BoundaryPoint</code> gains the parent it has in the published model. This is the case where the left tree's label, "Select CIM (common) class", does not describe what is selected (see <a href="#editor">The Mapping Editor</a>). The editor screenshot above shows this mapping, with both mappings in the file.</p>
+
+<p>After saving, the project is rebuilt with the mappings merged into the schema. In the <b>Project Model</b> view, <code>IdentifiedObject</code> now lists <b>SuperClass: ExtEuIdentifiedObject</b> <span class="callout">1</span> among its members.</p>
+
+<p><img class="zoomable" src="images/modeling_extensions_in_the_cim_schema_mapping_project_model_superclass.png" alt="The Project Model view with IdentifiedObject expanded, listing SuperClass: ExtEuIdentifiedObject after its attributes and associations" /><br />
+<i><code>IdentifiedObject</code> in the <b>Project Model</b> view after the mapping file is saved.</i></p>
+
+<p>A profile that uses <code>BoundaryPoint</code>, such as CGMES EquipmentBoundary, accepts it as a subclass of <code>PowerSystemResource</code>.</p>
+
+<h2 id="existing">Working with an Existing Mapping File</h2>
+
+<p>To open an existing mapping file, double-click it in the project's <code>Schema</code> folder, or right-click it and choose <b>Open With &gt; Mapping Editor</b>. Choosing <b>Text Editor</b> instead shows the file as RDF/XML (or Turtle for a <code>*.mapping-ttl</code> file). If you edit it there and save, <b>CIMTool</b> reads it again and merges the changed mappings into the schema.</p>
+
+<p><img class="zoomable" src="images/modeling_extensions_in_the_cim_schema_mapping_open_with.png" alt="The Project Explorer context menu for European_Extensions_Mappings.mapping-owl, with Open With expanded and Mapping Editor highlighted" /><br />
+<i>Opening a mapping file in the <b>Mapping Editor</b> from the <b>Project Explorer</b>.</i></p>
+
+<table class="wiki">
+<tr><th>Item</th><th>What it is</th></tr>
+<tr><td><span class="callout">1</span> The mapping file</td><td>A mapping file in the project's <code>Schema</code> folder, shown with the mapping icon.</td></tr>
+<tr><td><span class="callout">2</span> <b>Open With</b></td><td>Lists the editors that can open the file.</td></tr>
+<tr><td><span class="callout">3</span> <b>Mapping Editor</b></td><td>Opens the file in the <b>Mapping Editor</b>, as a double-click or <b>Open</b> (F3) does.</td></tr>
+</table>
+
+<ul>
+<li><b>Review or remove a mapping</b> by selecting it in the <b>Outline</b> view. Its classes are selected in the two trees and its kind is chosen, and <b>Remove Mapping</b> removes it.</li>
+<li><b>Change a mapping</b> by removing it and adding the new one.</li>
+<li><b>Save</b> with <b>Ctrl+S</b>. The project is rebuilt (see <a href="#project">How Mappings Fit into a Project</a>).</li>
+<li><b>Delete the file</b> from the <code>Schema</code> folder to remove all its mappings. The project is rebuilt without them.</li>
+</ul>
+
+<h3 id="adding">Adding a Mapping File You Received or Wrote</h3>
+
+<p>A mapping file carries its own namespace and label in its header, so it needs no import and no entry in the project settings. To add one, copy it into the project's <code>Schema</code> folder, either by pasting or dragging it into the folder in the <b>Project Explorer</b>, or by copying it there outside <b>CIMTool</b>. <b>CIMTool</b> merges its mappings into the schema as soon as the workspace sees the file. If a file copied outside <b>CIMTool</b> doesn't appear in the <b>Project Explorer</b>, select the folder and press F5 (<b>Refresh</b>). Removing a mapping file, or editing it outside <b>CIMTool</b>, is picked up the same way.</p>
+
+<p>A mapping file can be written in RDF/XML and named <code>*.mapping-owl</code>, as the <b>New Mappings</b> wizard creates it, or written in Turtle and named <code>*.mapping-ttl</code>. Turtle is easier to read and to write by hand. <b>CIMTool</b> treats both the same way, and the <b>Mapping Editor</b> saves each in the format it was read in.</p>
+
+<h2 id="related">Related Topics</h2>
+<ul>
+<li><a href="PLUGINS_ROOT/au.com.langdale.cimtoole.help/html/modeling_extensions_in_the_cim.html">Modeling Extensions in the CIM</a></li>
+<li><a href="PLUGINS_ROOT/au.com.langdale.cimtoole.help/html/modeling_extensions_in_the_cim_namespaces.html">Namespaces for Extensions</a></li>
+<li><a href="PLUGINS_ROOT/au.com.langdale.cimtoole.help/html/modeling_extensions_in_the_cim_ea_projects.html">Modeling Extensions When Using an EA Project File Directly</a></li>
+<li><a href="PLUGINS_ROOT/au.com.langdale.cimtoole.help/html/modeling_extensions_in_the_cim_xmi.html">Modeling Extensions When Using an XMI Export</a></li>
+<li><a href="PLUGINS_ROOT/au.com.langdale.cimtoole.help/html/project_explorer.html">Project Explorer and Project Folders</a></li>
+<li><a href="PLUGINS_ROOT/au.com.langdale.cimtoole.help/html/browsing_the_cim.html">Project Model: Browsing the CIM</a></li>
+<li><a href="PLUGINS_ROOT/au.com.langdale.cimtoole.help/html/searching_schemas_and_profiles.html">Searching Schemas and Profiles</a></li>
+</ul>
+
+</div>
+
+        </div>
+
+<div id="footer">
+  <a href="https://cimtool.ucaiug.io">cimtool.ucaiug.io</a>
+  <div class="sponsor"><span>Developed and sponsored by</span><a href="https://www.aspentech.com/en/products/suites/digital-grid-management"><img src="images/brand_emerson_aspentech.svg" alt="Emerson | AspenTech" /></a></div>
+</div>
+      </body>
+    </html>
