@@ -83,6 +83,7 @@ CIMToolHelp/
     ├── modeling_extensions_in_the_cim_namespaces.html
     ├── modeling_extensions_in_the_cim_ea_projects.html
     ├── modeling_extensions_in_the_cim_xmi.html
+    ├── modeling_extensions_in_the_cim_schema_mapping.html
     ├── using_cimtool_with_protege_and_top_braid.html
     ├── searching_schemas_and_profiles.html
     ├── profile_maintenance.html
