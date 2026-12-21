@@ -77,7 +77,7 @@ CIMToolPlugin/
         │   ├── pandoc/           ← Pandoc path resolution and conversion (not currently invoked)
         │   ├── preferences/      ← Preference pages and initializer
         │   ├── project/          ← Core project model — Cache, Settings, Task, importers
-        │   ├── properties/       ← CIMTool and PlantUML Builder Preferences property pages, and their property tester
+        │   ├── properties/       ← CIMTool and PlantUML Builder Preferences property pages, the rules of the base CIM schema checkbox, and their property tester
         │   ├── registries/       ← Model parser and profile buildlet registry infrastructure
         │   │   └── config/       ← JSON serialization for buildlet configuration
         │   ├── reporting/        ← CIM modelling guide violation report generation
@@ -344,7 +344,9 @@ work completes.
 `SchemaMergeMarkers` shows each problem found choosing the base as a marker of
 type `au.com.langdale.cimtoole.schemaproblem` (a kind of CIMTool problem) on
 the schema files involved. The marker states what is wrong and how to resolve
-it. The markers are written in a background job after each merge, and are
+it: the checkbox on a schema file's Properties page, or, for a flag on a
+schema mapping file, which has no such page, the project's `.cimtool-settings`
+file. The markers are written in a background job after each merge, and are
 replaced each time, so they disappear once the problem is resolved.
 
 When the problem is an error, there is no usable base, and output built now
@@ -374,6 +376,22 @@ the new base and removes it from every other file through
 project never has two bases or none. Every import leaves the project with an
 explicit base. Since the import changes a schema file, `CIMBuilder` rebuilds the
 project's profiles, including any skipped while there was no base.
+
+A schema file's **Properties > CIMTool** page (`PropertyPage`) has a "This
+schema is the project's base CIM schema (canonical CIM)" checkbox, with a line
+under it that explains its state. The state comes from `BaseSchemaState`, which
+is private to the `properties` package and, like `BaseSchemaChoice`, takes every
+count and candidate from `SchemaMerger.selectBase()`. The base is ticked and
+cannot be changed there. Another file can be ticked to replace it, after the
+user confirms, or to become the base of a project that has none. A file beside
+the Enterprise Architect project file cannot be ticked, and with two Enterprise
+Architect project files no file can. A flag that does not decide the base, on a
+file beside the Enterprise Architect project file or on one of several flagged
+files, shows ticked and can be unticked, which removes that file's flag alone
+(`Settings.removeSetting()`). The confirmation comes before anything is
+written, so Cancel leaves the page open with nothing changed. On every Apply,
+after the namespace is written, `Info.writeBaseSchemaFlag()` flags a base that
+was chosen without a flag, and changes no other file's flag.
 
 ### Regeneration After an Upgrade
 

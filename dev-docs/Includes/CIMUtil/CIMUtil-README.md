@@ -245,7 +245,8 @@ the base; otherwise the one schema file flagged with `tool:canonical_schema` in
 file whose `tool:schema_namespace` equals the Schema Namespace preference
 (by default `http://www.ucaiug.org/CIM-generic#`, the default in
 `GlobalPreferences`). A schema mapping file is never the base. It is left out of
-every rule, and a flag on one is ignored with a warning. Two Enterprise Architect
+every rule, and a flag on one is ignored with a warning of its own type
+(`IGNORED_MAPPING_BASE_FLAG`), since its remedy differs. Two Enterprise Architect
 project files are an error. A flag on another file beside an Enterprise Architect project file
 is ignored with a warning. When there is no base, or the base's ontology header
 cannot be used, `SchemaMerger` reports the problem with the files involved, and
@@ -258,6 +259,10 @@ mapping files), the Enterprise Architect project files among them and the
 flagged ones. Callers that present the choice, such as the Import Schema
 wizard, take every count and candidate from it rather than applying the rules
 themselves, so that a change to a rule reaches them all.
+
+`SchemaMerger.BASE_SCHEMA_PROPERTY_LABEL` is the label of the base CIM schema
+checkbox on a schema file's Properties page in CIMTool. The remedy text of
+CIMTool's markers and of `cimtool-cli` names it, so it is defined once, here.
 
 The merged schema combines every schema file's model with one additional graph,
 in which the base's ontology header imports the header of every other schema
