@@ -161,6 +161,7 @@ CIMToolPlugin contributes to the following Eclipse platform extension points via
 | `org.eclipse.core.resources.builders` | Registers `CIMBuilder` as an incremental project builder that runs automatically on workspace resource changes to produce all configured CIM profile output artefacts |
 | `org.eclipse.core.resources.natures` | Registers `CIMNature` as the Eclipse project nature that marks a project as a CIMTool project and associates it with `CIMBuilder` |
 | `org.eclipse.core.resources.markers` | Defines CIMTool-specific problem markers used to display build errors and validation warnings in the Eclipse Problems view and editor gutter, including the base CIM schema problems on schema files (see The Base CIM Schema below) |
+| `org.eclipse.ui.ide.markerResolution` | Registers `BaseSchemaMarkerResolutions`, the Quick Fixes for the base CIM schema problems (see The Base CIM Schema below) |
 | `org.eclipse.core.contenttype.contentTypes` | Defines the "CIMTool Profile" content type (XML-based, for `.owl` files) to which the Profile Editor is bound, and associates `.xml-log` files with plain text and `.rdfs` files with XML |
 | `org.eclipse.ui.perspectives` | Registers the CIMTool Perspective, CIMTool Browsing Perspective, and Validation Perspective, defining the initial layout of views, editors, and toolbars for each |
 | `org.eclipse.ui.editors` | Registers the Model Browser (`.xmi`, `.simple-owl`, `.merged-owl`, and the EA project files `.eap`, `.eapx`, `.qea`, `.qeax`, `.feap`), Profile Editor (`.owl`), Diagnostic Browser (`.diagnostic`), Profile Repair Editor (`.repair`) and Mapping Editor (`.mapping-ttl`, `.mapping-owl`) |
@@ -348,6 +349,16 @@ it: the checkbox on a schema file's Properties page, or, for a flag on a
 schema mapping file, which has no such page, the project's `.cimtool-settings`
 file. The markers are written in a background job after each merge, and are
 replaced each time, so they disappear once the problem is resolved.
+
+`BaseSchemaMarkerResolutions` offers Quick Fixes on these markers, running the
+same operations as the Properties page. When the project has no base, or
+several files are flagged, the fix on a schema file makes it the base through
+`Task.setBaseSchema()`. A flag that does not decide the base, beside the
+Enterprise Architect project file or on a schema mapping file, is cleared
+through `Settings.removeSetting()`; for a mapping file this is the only remedy
+in the user interface. No fix makes a schema mapping file the base, or a file
+without a namespace of its own, which would leave the project without a
+namespace. The marker's remedy text mentions Quick Fix wherever one applies.
 
 When the problem is an error, there is no usable base, and output built now
 would have no ontology URI. `ProfileBuildlet.run()` therefore builds none of the

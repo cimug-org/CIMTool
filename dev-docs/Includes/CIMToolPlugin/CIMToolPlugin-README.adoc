@@ -296,6 +296,10 @@ CIMToolPlugin contributes to the following Eclipse platform extension points via
   validation warnings in the Eclipse Problems view and editor gutter, including
   the base CIM schema problems on schema files (see <<The Base CIM Schema>>)
 
+| `org.eclipse.ui.ide.markerResolution`
+| Registers `BaseSchemaMarkerResolutions`, the Quick Fixes for the base CIM
+  schema problems (see <<The Base CIM Schema>>)
+
 | `org.eclipse.core.contenttype.contentTypes`
 | Defines the "CIMTool Profile" content type (XML-based, for `.owl` files) to
   which the Profile Editor is bound, and associates `.xml-log` files with plain
@@ -625,6 +629,16 @@ it: the checkbox on a schema file's Properties page, or, for a flag on a
 schema mapping file, which has no such page, the project's `.cimtool-settings`
 file. The markers are written in a background job after each merge, and are
 replaced each time, so they disappear once the problem is resolved.
+
+`BaseSchemaMarkerResolutions` offers Quick Fixes on these markers, running the
+same operations as the Properties page. When the project has no base, or
+several files are flagged, the fix on a schema file makes it the base through
+`Task.setBaseSchema()`. A flag that does not decide the base, beside the
+Enterprise Architect project file or on a schema mapping file, is cleared
+through `Settings.removeSetting()`; for a mapping file this is the only remedy
+in the user interface. No fix makes a schema mapping file the base, or a file
+without a namespace of its own, which would leave the project without a
+namespace. The marker's remedy text mentions Quick Fix wherever one applies.
 
 When the problem is an error, there is no usable base, and output built now
 would have no ontology URI. `ProfileBuildlet.run()` therefore builds none of the
