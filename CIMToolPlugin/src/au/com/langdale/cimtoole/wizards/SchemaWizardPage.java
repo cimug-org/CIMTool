@@ -129,18 +129,12 @@ public class SchemaWizardPage extends FurnishedWizardPage {
 	private LocalFileBinding filename;
 	/**
 	 * The Namespace URI field. It starts empty and the user chooses, except on a
-	 * re-import, where it starts at the file's own namespace (issue #391). It is
-	 * checked only once a file is chosen, so a new project without a schema is
-	 * not held up.
+	 * re-import, where it starts at the file's own namespace (issue #391). It has
+	 * no validator of its own: the page checks it at the end of its validate(),
+	 * once a file is chosen, since a binding's message would stop the page's
+	 * validate() from refreshing the rest of the page.
 	 */
-	private RadioTextBinding namespace = new RadioTextBinding(new Validator() {
-		@Override
-		public String validate(String value) {
-			if (source.getText().length() == 0)
-				return null;
-			return ImportNamespace.validate(value);
-		}
-	}, "");
+	private RadioTextBinding namespace = new RadioTextBinding(Validators.NONE, "");
 	/** The value the page last filled into the Namespace URI field. */
 	private String namespaceFilled = "";
 	/** The target file the Namespace URI field was last filled for. */
@@ -502,7 +496,8 @@ public class SchemaWizardPage extends FurnishedWizardPage {
 
 				if (check != null)
 					return check;
-				return null;
+				// Last, so that everything above is refreshed while the field is empty
+				return ImportNamespace.validate(namespace.getText());
 			}
 
 			/**
