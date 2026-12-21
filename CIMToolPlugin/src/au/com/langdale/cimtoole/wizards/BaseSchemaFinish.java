@@ -43,9 +43,10 @@ final class BaseSchemaFinish {
 			// one replaces the old, which is always removed
 			String old = choice.getReplacedFile();
 			String c = target.getName();
-			if (!MessageDialog.openConfirm(shell, "Replace the Enterprise Architect project file", "Replace " + old
-					+ " with " + c + " as the project's base CIM schema? " + old
-					+ " and its companion files will be removed from the project, and all profiles are rebuilt."))
+			if (!MessageDialog.openConfirm(shell, "Replace the Enterprise Architect project file",
+					"Replace:\n   " + old + "\nwith:\n   " + c + "\nas the project's base CIM schema?\n\n"
+							+ "The current file and its companion files will be removed from the project, "
+							+ "and all profiles will be rebuilt."))
 				return null;
 			previous = folder.getFile(old);
 		} else if (choice.needsConfirmation(ticked)) {
@@ -53,11 +54,10 @@ final class BaseSchemaFinish {
 			String c = target.getName();
 			MessageDialogWithToggle dialog = MessageDialogWithToggle.openOkCancelConfirm(shell,
 					"Change the base CIM schema",
-					"Make " + c + " the project's base CIM schema in place of " + a + "? " + c
-							+ "'s ontology becomes the project's ontology and imports the other schemas, and all profiles are rebuilt.\n\n"
-							+ "Remove " + a + " if " + c
-							+ " replaces it, for example a later CIM release in a differently named file.",
-					"Also remove " + a + " and its companion files from the project",
+					Task.setBaseSchemaConfirmation(c, a) + "\n\n"
+							+ "Remove the current base if the new file replaces it, "
+							+ "for example a later CIM release in a differently named file.",
+					"Also remove the current base and its companion files from the project",
 					false, null, null);
 			if (dialog.getReturnCode() != IDialogConstants.OK_ID)
 				return null;

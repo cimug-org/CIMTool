@@ -6,6 +6,7 @@ package au.com.langdale.cimtoole.properties;
 
 import java.util.List;
 
+import au.com.langdale.cimtoole.project.Task;
 import au.com.langdale.profiles.SchemaMerger;
 
 /**
@@ -176,7 +177,6 @@ final class BaseSchemaState {
 
 	/** The confirmation's text, naming this file and the base it replaces. */
 	String getConfirmation() {
-		return "Make " + fileName + " the project's base CIM schema in place of " + base.getName() + "? " + fileName
-				+ "'s ontology becomes the project's ontology and imports the other schemas, and all profiles are rebuilt.";
+		return Task.setBaseSchemaConfirmation(fileName, base.getName());
 	}
 }

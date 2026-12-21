@@ -86,9 +86,9 @@ public class BaseSchemaStateTest extends TestCase {
 		assertTrue("ticked: confirm replacing A", state.needsConfirmation(true));
 		assertEquals(Action.KEEP, state.getAction(false));
 		assertFalse(state.needsConfirmation(false));
-		assertEquals("Make B.xmi the project's base CIM schema in place of A.xmi? B.xmi's ontology becomes the "
-				+ "project's ontology and imports the other schemas, and all profiles are rebuilt.",
-				state.getConfirmation());
+		assertEquals("Make:\n   B.xmi\nthe project's base CIM schema in place of:\n   A.xmi\n\n"
+				+ "The project's schema namespace will become the new file's namespace, "
+				+ "and all profiles will be rebuilt.", state.getConfirmation());
 	}
 
 	public void testWithNoBaseAFileCanBecomeTheBase() {
