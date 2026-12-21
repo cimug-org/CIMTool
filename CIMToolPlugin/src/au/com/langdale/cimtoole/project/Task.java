@@ -255,16 +255,21 @@ public class Task extends Info {
 	}
 
 	/**
+	 * What a change of base CIM schema does, in the words of every dialog that
+	 * confirms one (issue #391).
+	 */
+	public static final String BASE_SCHEMA_CHANGE_EFFECT = "The project's schema namespace will become the new file's "
+			+ "namespace, and all profiles will be rebuilt.";
+
+	/**
 	 * The confirmation shown before {@link #setBaseSchema(IFile)} makes
-	 * {@code newBase} the base CIM schema in place of {@code currentBase}, shared
-	 * by the schema file's Properties page and the schema import wizard (issue
-	 * #391). Each file name is on a line of its own, since schema file names are
-	 * often long.
+	 * {@code newBase} the base CIM schema in place of {@code currentBase} on the
+	 * schema file's Properties page (issue #391). Each file name is on a line of
+	 * its own, since schema file names are often long.
 	 */
 	public static String setBaseSchemaConfirmation(String newBase, String currentBase) {
 		return "Make:\n   " + newBase + "\nthe project's base CIM schema in place of:\n   " + currentBase + "\n\n"
-				+ "The project's schema namespace will become the new file's namespace, "
-				+ "and all profiles will be rebuilt.";
+				+ BASE_SCHEMA_CHANGE_EFFECT;
 	}
 
 	/**
