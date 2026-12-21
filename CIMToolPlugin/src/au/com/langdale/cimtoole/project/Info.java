@@ -971,6 +971,25 @@ public class Info implements QualifiedNames {
 		return "true".equalsIgnoreCase(CIMToolPlugin.getSettings().getSetting(schema, CANONICAL_SCHEMA));
 	}
 
+	/**
+	 * Writes the base CIM schema flag on the project's base when the base was
+	 * chosen without one: as the Enterprise Architect project file, the only
+	 * schema file, or the one file with the Schema Namespace preference. Only that
+	 * file's flag is written, and a flag on any other file is left for the user to
+	 * clear. Nothing is written when there is no base or the base is flagged.
+	 *
+	 * @param project the project
+	 * @return the file whose flag was written, or null if none was
+	 */
+	public static IFile writeBaseSchemaFlag(IProject project) throws CoreException {
+		SchemaMerger.SchemaFile base = selectBaseSchema(project).getBase();
+		if (base == null || base.isFlaggedAsBase())
+			return null;
+		IFile file = getSchemaFolder(project).getFile(base.getName());
+		CIMToolPlugin.getSettings().putSetting(file, CANONICAL_SCHEMA, "true");
+		return file;
+	}
+
 	public static String getSchemaNamespace(IResource schemaFile) throws CoreException {
 		IResource[] schemas = getSchemaFolder(schemaFile.getProject()).members();
 		for (int ix = 0; ix < schemas.length; ix++) {

@@ -253,10 +253,12 @@ public class CIMToolCLI {
 					+ "  and remove the others from the folder and from .cimtool-settings.";
 		case MULTIPLE_BASE_SCHEMAS:
 			return "  To fix: keep tool:canonical_schema \"true\" on one schema file only in .cimtool-settings,\n"
-					+ "  or in CIMTool check \"Base CIM schema\" on the properties of the file that is the base.";
+					+ "  or in CIMTool untick \"" + SchemaMerger.BASE_SCHEMA_PROPERTY_LABEL
+					+ "\" on the Properties page of all but one of them.";
 		case NO_BASE_SCHEMA:
 		case AMBIGUOUS_BASE_SCHEMA:
-			return "  To fix: in CIMTool, check \"Base CIM schema\" on the properties of the schema file that is the base,\n"
+			return "  To fix: in CIMTool, tick \"" + SchemaMerger.BASE_SCHEMA_PROPERTY_LABEL
+					+ "\" on the Properties page of the schema file that is the base,\n"
 					+ "  or mark that file in .cimtool-settings, for example:\n" + example;
 		case BASE_SCHEMA_HEADERS:
 			return "  To fix: edit " + file + " so that it declares one owl:Ontology header,\n"

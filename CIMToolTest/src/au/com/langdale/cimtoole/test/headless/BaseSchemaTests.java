@@ -93,7 +93,7 @@ public class BaseSchemaTests extends WorkspaceTest {
 		assertEquals(SchemaMerger.ProblemType.MULTIPLE_BASE_SCHEMAS.name(),
 				marker.getAttribute(SchemaMergeMarkers.PROBLEM_TYPE, ""));
 		assertTrue("marker states the action",
-				marker.getAttribute(IMarker.MESSAGE, "").contains("Base CIM schema"));
+				marker.getAttribute(IMarker.MESSAGE, "").contains(SchemaMerger.BASE_SCHEMA_PROPERTY_LABEL));
 		assertNull("no base", merge().getBase());
 	}
 
@@ -247,6 +247,50 @@ public class BaseSchemaTests extends WorkspaceTest {
 		SchemaMerger.Result result = merge();
 		assertFalse("no problem choosing the base", result.hasErrors());
 		assertEquals("base CIM schema", base.getName(), result.getBase().getName());
+	}
+
+	/**
+	 * A base chosen without a flag, here by the Schema Namespace preference, gets
+	 * its flag written, and no other file's flag changes (issue #391).
+	 */
+	public final void testWriteBaseSchemaFlagFlagsAnUnflaggedBase() throws Exception {
+		assertFalse(isFlagged(base));
+		assertEquals("the flag written", base, Info.writeBaseSchemaFlag(project));
+		assertTrue("base flagged", isFlagged(base));
+		assertFalse("other file unchanged", isFlagged(european));
+		waitFor("the flagged file to stay the base", () -> base.getName().equals(baseName()));
+	}
+
+	/** Nothing is written when the base is already flagged (issue #391). */
+	public final void testWriteBaseSchemaFlagLeavesAFlaggedBase() throws Exception {
+		flag(european, true);
+		assertNull("nothing written", Info.writeBaseSchemaFlag(project));
+		assertTrue(isFlagged(european));
+		assertFalse("the preference's file not flagged", isFlagged(base));
+	}
+
+	/** Nothing is written when there is no base (issue #391). */
+	public final void testWriteBaseSchemaFlagWritesNothingWithoutABase() throws Exception {
+		flag(base, true);
+		flag(european, true);
+		assertNull("no base, nothing written", Info.writeBaseSchemaFlag(project));
+		assertTrue(isFlagged(base));
+		assertTrue(isFlagged(european));
+	}
+
+	/**
+	 * Unticking one of several flags on its Properties page removes that flag
+	 * alone, and the remaining flag makes its file the base (issue #391).
+	 */
+	public final void testClearingOneOfTwoFlagsLeavesTheOther() throws Exception {
+		flag(base, true);
+		flag(european, true);
+		waitFor("markers on both files", () -> isMarked(base) && isMarked(european));
+		CIMToolPlugin.getSettings().removeSetting(european, Info.CANONICAL_SCHEMA);
+		assertNull("the flag is removed", CIMToolPlugin.getSettings().getSetting(european, Info.CANONICAL_SCHEMA));
+		assertTrue("the other flag stays", isFlagged(base));
+		waitFor("markers removed", () -> !isMarked(base) && !isMarked(european));
+		assertEquals(base.getName(), baseName());
 	}
 
 	private boolean isFlagged(IFile file) {

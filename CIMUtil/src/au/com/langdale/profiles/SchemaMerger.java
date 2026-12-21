@@ -60,6 +60,13 @@ public class SchemaMerger {
 	public static final String DEFAULT_SCHEMA_NAMESPACE = (String) new GlobalPreferences() {
 	}.getPreferenceDefaults().get(GlobalPreferences.PREF_SCHEMA_NAMESPACE);
 
+	/**
+	 * The label of the checkbox on a schema file's Properties page that makes the
+	 * file the base CIM schema. The remedy text of the problems, in CIMTool's
+	 * markers and in cimtool-cli's output, names it, so it is defined once here.
+	 */
+	public static final String BASE_SCHEMA_PROPERTY_LABEL = "This schema is the project's base CIM schema (canonical CIM)";
+
 	/** A schema file to merge. */
 	public static final class SchemaFile {
 		private final String name;
@@ -109,10 +116,12 @@ public class SchemaMerger {
 		/** More than one schema file is an Enterprise Architect project file. */
 		MULTIPLE_EA_SCHEMAS(true),
 		/**
-		 * A schema file other than the Enterprise Architect project file, or a schema
-		 * mapping file, is flagged as the base.
+		 * A schema file other than the Enterprise Architect project file is flagged as
+		 * the base.
 		 */
 		IGNORED_BASE_FLAG(false),
+		/** A schema mapping file is flagged as the base, which it can never be. */
+		IGNORED_MAPPING_BASE_FLAG(false),
 		/** Several schema files, none flagged, and none has the Schema Namespace. */
 		NO_BASE_SCHEMA(true),
 		/** No schema file is flagged and several have the Schema Namespace. */
@@ -320,9 +329,10 @@ public class SchemaMerger {
 	 * Applies the rules for choosing the base CIM schema, described on the class.
 	 * They are applied only here. Every user takes them from here, through
 	 * {@link #selectBase} or {@link #merge}, and none restates them: the merge
-	 * itself, the Import Schema wizard's base CIM schema checkbox, and the
-	 * remedy text of the base CIM schema markers and of cimtool-cli. A change to
-	 * a rule here is checked against each of them.
+	 * itself, the Import Schema wizard's base CIM schema checkbox, the checkbox
+	 * on a schema file's Properties page, and the remedy text of the base CIM
+	 * schema markers and of cimtool-cli. A change to a rule here is checked
+	 * against each of them.
 	 *
 	 * @param candidates filled with the files the rules consider, mapping files
 	 *                   excluded
@@ -341,7 +351,7 @@ public class SchemaMerger {
 				flaggedMappings.add(file);
 		}
 		if (!flaggedMappings.isEmpty())
-			problems.add(new Problem(ProblemType.IGNORED_BASE_FLAG, flaggedMappings, names(flaggedMappings)
+			problems.add(new Problem(ProblemType.IGNORED_MAPPING_BASE_FLAG, flaggedMappings, names(flaggedMappings)
 					+ (flaggedMappings.size() == 1 ? " is" : " are")
 					+ " marked as the base CIM schema, but a schema mapping file is never the base, so the flag is ignored"));
 		if (files.isEmpty()) {

@@ -114,12 +114,16 @@ public final class SchemaMergeMarkers {
 		case MULTIPLE_EA_SCHEMAS:
 			return "Remove all but one of them from the Schema folder.";
 		case IGNORED_BASE_FLAG:
-			return "Clear \"Base CIM schema\" on the file's Properties page.";
+			return "Untick \"" + SchemaMerger.BASE_SCHEMA_PROPERTY_LABEL + "\" on the file's Properties page.";
+		case IGNORED_MAPPING_BASE_FLAG:
+			return "Remove tool:canonical_schema from the file's entry in the project's .cimtool-settings file.";
 		case MULTIPLE_BASE_SCHEMAS:
-			return "Clear \"Base CIM schema\" on the Properties page of all but one of them.";
+			return "Untick \"" + SchemaMerger.BASE_SCHEMA_PROPERTY_LABEL
+					+ "\" on the Properties page of all but one of them.";
 		case NO_BASE_SCHEMA:
 		case AMBIGUOUS_BASE_SCHEMA:
-			return "Check \"Base CIM schema\" on the Properties page of the schema file that is the base.";
+			return "Tick \"" + SchemaMerger.BASE_SCHEMA_PROPERTY_LABEL
+					+ "\" on the Properties page of the schema file that is the base.";
 		case BASE_SCHEMA_HEADERS:
 			return "Edit the file so that it declares one owl:Ontology header, or make another schema file the base.";
 		case BASE_SCHEMA_INVALID_URI:

@@ -300,14 +300,17 @@ class SchemaMergerTest {
 		assertTrue(result.getProblems().isEmpty(), result.getProblems().toString());
 	}
 
-	/** A flag on a mapping file is ignored, with a warning (issue #391). */
+	/**
+	 * A flag on a mapping file is ignored, with a warning of its own type, since
+	 * its remedy differs from a schema file's (issue #391).
+	 */
 	@Test
 	void aFlagOnAMappingFileIsIgnored() {
 		SchemaFile extensions = file("ext.xmi", EXTENSIONS, false);
 		SchemaFile flaggedMapping = mapping("Mappings.mapping-owl", null, true);
 		Result result = SchemaMerger.merge(Arrays.asList(extensions, flaggedMapping), PREFERENCE);
 		assertSame(extensions, result.getBase());
-		assertEquals(ProblemType.IGNORED_BASE_FLAG, onlyProblem(result));
+		assertEquals(ProblemType.IGNORED_MAPPING_BASE_FLAG, onlyProblem(result));
 		assertEquals(Collections.singletonList(flaggedMapping), result.getProblems().get(0).getFiles());
 		assertFalse(result.hasErrors(), "an ignored flag is a warning");
 	}
