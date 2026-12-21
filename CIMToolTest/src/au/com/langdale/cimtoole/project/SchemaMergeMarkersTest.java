@@ -38,24 +38,34 @@ public class SchemaMergeMarkersTest extends TestCase {
 
 	public void testAnIgnoredFlagIsUntickedOnTheFilesPage() {
 		String message = message(ProblemType.IGNORED_BASE_FLAG, file("A.eap", CIM, false), file("B.xmi", EU, true));
-		assertTrue(message, message.contains("Untick " + LABEL + " on the file's Properties page."));
+		assertTrue(message,
+				message.contains("Untick " + LABEL + " on the file's Properties page, or use Quick Fix on this problem."));
 	}
 
 	public void testAFlagOnAMappingFileIsRemovedFromTheSettingsFile() {
 		String message = message(ProblemType.IGNORED_MAPPING_BASE_FLAG, file("A.xmi", CIM, false),
 				file("Mappings.mapping-owl", null, true));
+		assertTrue(message, message.contains("Use Quick Fix on this problem, or remove tool:canonical_schema"));
 		assertTrue(message, message.contains(".cimtool-settings"));
 		assertFalse("a mapping file has no schema Properties page", message.contains("Properties page"));
 	}
 
 	public void testSeveralFlagsAreUntickedOnAllButOne() {
 		String message = message(ProblemType.MULTIPLE_BASE_SCHEMAS, file("A.xmi", CIM, true), file("B.xmi", EU, true));
-		assertTrue(message, message.contains("Untick " + LABEL + " on the Properties page of all but one of them."));
+		assertTrue(message, message.contains(
+				"Untick " + LABEL + " on the Properties page of all but one of them, or use Quick Fix on this problem."));
 	}
 
 	public void testNoBaseIsTickedOnTheBase() {
 		String message = message(ProblemType.NO_BASE_SCHEMA, file("A.xmi", "http://example.com/a#", false),
 				file("B.xmi", EU, false));
-		assertTrue(message, message.contains("Tick " + LABEL + " on the Properties page of the schema file that is the base."));
+		assertTrue(message, message.contains("Tick " + LABEL
+				+ " on the Properties page of the schema file that is the base, or use Quick Fix on this problem."));
+	}
+
+	public void testOnlyMappingFilesHaveNoQuickFix() {
+		String message = message(ProblemType.NO_BASE_SCHEMA, file("Mappings.mapping-owl", null, false));
+		assertTrue(message, message.contains("on the Properties page of the schema file that is the base."));
+		assertFalse(message, message.contains("Quick Fix"));
 	}
 }

@@ -17,10 +17,12 @@ import org.eclipse.core.resources.IResource;
 import org.eclipse.core.resources.IncrementalProjectBuilder;
 import org.eclipse.core.runtime.CoreException;
 import org.eclipse.core.runtime.jobs.Job;
+import org.eclipse.ui.IMarkerResolution;
 import org.eclipse.jface.preference.IPreferenceStore;
 
 import au.com.langdale.cimtoole.CIMToolPlugin;
 import au.com.langdale.cimtoole.builder.ProfileBuildlets.XSDBuildlet;
+import au.com.langdale.cimtoole.project.BaseSchemaMarkerResolutions;
 import au.com.langdale.cimtoole.project.Info;
 import au.com.langdale.cimtoole.project.SchemaMergeMarkers;
 import au.com.langdale.cimtoole.project.Settings;
@@ -368,6 +370,88 @@ public class BaseSchemaTests extends WorkspaceTest {
 		reloadSettings();
 		assertTrue(isFlagged(european));
 		assertFalse(isFlagged(base));
+	}
+
+	/**
+	 * Without a flag, the Quick Fix on a schema file's marker makes that file the
+	 * base, and the markers clear (issue #391).
+	 */
+	public final void testQuickFixMakesAFileTheBase() throws Exception {
+		waitFor("markers on both files", () -> isMarked(base) && isMarked(european));
+		IMarkerResolution[] fixes = quickFixes(european);
+		assertEquals(1, fixes.length);
+		assertEquals("Make European.xmi the base CIM schema", fixes[0].getLabel());
+		fixes[0].run(markers(european)[0]);
+		assertTrue(isFlagged(european));
+		assertFalse(isFlagged(base));
+		waitFor("the markers to clear", () -> !isMarked(base) && !isMarked(european));
+		assertEquals(european.getName(), baseName());
+	}
+
+	/**
+	 * With two flags, the Quick Fix on one file's marker makes it the only base,
+	 * and the markers clear (issue #391).
+	 */
+	public final void testQuickFixMakesAFileTheOnlyBase() throws Exception {
+		flag(base, true);
+		flag(european, true);
+		waitFor("markers on both files", () -> isMarked(base) && isMarked(european));
+		IMarkerResolution[] fixes = quickFixes(base);
+		assertEquals(1, fixes.length);
+		assertEquals("Make Base.xmi the only base CIM schema", fixes[0].getLabel());
+		fixes[0].run(markers(base)[0]);
+		assertTrue(isFlagged(base));
+		assertFalse(isFlagged(european));
+		waitFor("the markers to clear", () -> !isMarked(base) && !isMarked(european));
+	}
+
+	/**
+	 * A file without a namespace of its own is not offered the Quick Fix that makes
+	 * it the base, since the project would have no namespace (issue #391).
+	 */
+	public final void testNoQuickFixMakesAFileWithoutANamespaceTheBase() throws Exception {
+		CIMToolPlugin.getSettings().removeSetting(european, Info.SCHEMA_NAMESPACE);
+		waitFor("markers on both files", () -> isMarked(base) && isMarked(european));
+		assertEquals("no fix on the file without a namespace", 0, quickFixes(european).length);
+		assertEquals("a fix on the file with one", 1, quickFixes(base).length);
+	}
+
+	/**
+	 * The Quick Fix on a flagged schema mapping file clears its flag, which no
+	 * Properties page can do, and its marker clears (issue #391).
+	 */
+	public final void testQuickFixClearsAFlagOnAMappingFile() throws Exception {
+		flag(base, true);
+		IFile mappings = schemaFolder.getFile("European_Mappings.mapping-owl");
+		workspace.run(Task.createMappings(mappings, "http://www.ucaiug.io/mapping#", "European_Mappings"), monitor);
+		flag(mappings, true);
+		waitFor("a marker on the mapping file", () -> isMarked(mappings));
+		IMarkerResolution[] fixes = quickFixes(mappings);
+		assertEquals(1, fixes.length);
+		assertEquals("Clear the base CIM schema flag on European_Mappings.mapping-owl", fixes[0].getLabel());
+		fixes[0].run(markers(mappings)[0]);
+		assertFalse(isFlagged(mappings));
+		waitFor("the marker to clear", () -> !isMarked(mappings));
+	}
+
+	/**
+	 * A project holding only schema mapping files has no base, and no Quick Fix
+	 * makes a mapping file the base (issue #391).
+	 */
+	public final void testNoQuickFixMakesAMappingFileTheBase() throws Exception {
+		workspace.run(Task.removeSchema(base), monitor);
+		workspace.run(Task.removeSchema(european), monitor);
+		IFile mappings = schemaFolder.getFile("European_Mappings.mapping-owl");
+		workspace.run(Task.createMappings(mappings, "http://www.ucaiug.io/mapping#", "European_Mappings"), monitor);
+		waitFor("the no-base marker on the mapping file", () -> isMarked(mappings));
+		assertEquals(0, quickFixes(mappings).length);
+	}
+
+	/** The Quick Fixes offered on the file's base CIM schema marker. */
+	private IMarkerResolution[] quickFixes(IFile file) throws CoreException {
+		IMarker[] markers = markers(file);
+		assertEquals("one marker on " + file.getName(), 1, markers.length);
+		return new BaseSchemaMarkerResolutions().getResolutions(markers[0]);
 	}
 
 	/**

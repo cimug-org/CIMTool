@@ -12,6 +12,7 @@ import org.eclipse.core.runtime.IProgressMonitor;
 import org.eclipse.core.runtime.IStatus;
 import org.eclipse.core.runtime.Status;
 
+import au.com.langdale.profiles.SchemaFiles;
 import au.com.langdale.profiles.SchemaMerger;
 
 /**
@@ -109,20 +110,36 @@ public final class SchemaMergeMarkers {
 		return text.toString();
 	}
 
+	/** Ends the remedy of a problem that BaseSchemaMarkerResolutions offers a Quick Fix for. */
+	private static final String QUICK_FIX = ", or use Quick Fix on this problem.";
+
+	/** Whether the problem names only schema mapping files, which are never made the base. */
+	private static boolean onlyMappingFiles(SchemaMerger.Problem problem) {
+		for (SchemaMerger.SchemaFile file : problem.getFiles())
+			if (!SchemaFiles.isMappingFile(file.getName()))
+				return false;
+		return true;
+	}
+
 	private static String action(SchemaMerger.Problem problem) {
 		switch (problem.getType()) {
 		case MULTIPLE_EA_SCHEMAS:
 			return "Remove all but one of them from the Schema folder.";
 		case IGNORED_BASE_FLAG:
-			return "Untick \"" + SchemaMerger.BASE_SCHEMA_PROPERTY_LABEL + "\" on the file's Properties page.";
+			return "Untick \"" + SchemaMerger.BASE_SCHEMA_PROPERTY_LABEL + "\" on the file's Properties page"
+					+ QUICK_FIX;
 		case IGNORED_MAPPING_BASE_FLAG:
-			return "Remove tool:canonical_schema from the file's entry in the project's .cimtool-settings file.";
+			return "Use Quick Fix on this problem, or remove tool:canonical_schema from the file's entry in the "
+					+ "project's .cimtool-settings file.";
 		case MULTIPLE_BASE_SCHEMAS:
 			return "Untick \"" + SchemaMerger.BASE_SCHEMA_PROPERTY_LABEL
-					+ "\" on the Properties page of all but one of them.";
+					+ "\" on the Properties page of all but one of them" + QUICK_FIX;
 		case NO_BASE_SCHEMA:
+			if (onlyMappingFiles(problem))
+				return "Tick \"" + SchemaMerger.BASE_SCHEMA_PROPERTY_LABEL
+						+ "\" on the Properties page of the schema file that is the base.";
 			return "Tick \"" + SchemaMerger.BASE_SCHEMA_PROPERTY_LABEL
-					+ "\" on the Properties page of the schema file that is the base.";
+					+ "\" on the Properties page of the schema file that is the base" + QUICK_FIX;
 		case BASE_SCHEMA_HEADERS:
 			return "Edit the file so that it declares one owl:Ontology header, or make another schema file the base.";
 		case BASE_SCHEMA_INVALID_URI:
