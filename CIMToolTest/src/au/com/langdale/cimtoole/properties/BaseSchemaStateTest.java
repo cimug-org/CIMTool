@@ -31,7 +31,7 @@ public class BaseSchemaStateTest extends TestCase {
 
 	private static BaseSchemaState decide(String fileName, SchemaFile... files) {
 		List<SchemaFile> list = Arrays.asList(files);
-		return BaseSchemaState.decide(list, fileName, CIM);
+		return BaseSchemaState.decide(list, fileName);
 	}
 
 	private static void assertCheckbox(BaseSchemaState state, Row row, boolean checked, boolean enabled) {
@@ -48,10 +48,14 @@ public class BaseSchemaStateTest extends TestCase {
 		assertEquals(Action.KEEP, state.getAction(true));
 	}
 
-	public void testABaseChosenByThePreferenceIsTheBase() {
+	/**
+	 * Several unflagged schema files have no base, whatever their namespaces: no
+	 * namespace selects the base (Reference D-42).
+	 */
+	public void testSeveralUnflaggedFilesHaveNoBase() {
 		BaseSchemaState state = decide("A.xmi", file("A.xmi", CIM, false), file("B.xmi", EU, false));
-		assertCheckbox(state, Row.BASE, true, false);
-		assertFalse("not flagged yet", state.getBase().isFlaggedAsBase());
+		assertCheckbox(state, Row.NO_BASE, false, true);
+		assertNull(state.getBase());
 	}
 
 	public void testTheOnlySchemaFileIsTheBase() {

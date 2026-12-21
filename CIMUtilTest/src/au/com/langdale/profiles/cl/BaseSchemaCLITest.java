@@ -119,11 +119,13 @@ class BaseSchemaCLITest {
 	}
 
 	@Test
-	void withoutAFlagTheSchemaNamespacePreferenceChoosesTheBase() throws IOException {
+	void withoutAFlagTheSchemaNamespacePreferenceChoosesNoBase() throws IOException {
+		// Base.xmi has the project's exported Schema Namespace preference; no
+		// namespace selects the base (issue #391, Reference D-42)
 		settings(CIM, false, EUROPEAN, false);
-		assertEquals(CIMToolCLI.EXIT_SUCCESS, run(), errors);
-		assertTrue(profileXml().contains("ontologyURI=\"http://iec.ch/TC57/CIM100\""),
-				"the schema with the default Schema Namespace is the base");
+		assertEquals(CIMToolCLI.EXIT_TRANSFORM_ERROR, run());
+		assertEquals(0, outputCount(), "no output is written");
+		assertTrue(errors.contains("Error: No base CIM schema is identified"), errors);
 	}
 
 	@Test

@@ -499,8 +499,7 @@ public class SchemaWizardPage extends FurnishedWizardPage {
 						existing = new ArrayList<SchemaMerger.SchemaFile>();
 					}
 				}
-				baseChoice = BaseSchemaChoice.decide(existing, stored.getName(),
-						Info.getPreference(Info.SCHEMA_NAMESPACE));
+				baseChoice = BaseSchemaChoice.decide(existing, stored.getName());
 				Button base = getButton("base");
 				String target = stored.getFullPath().toString();
 				if (!target.equals(baseChoiceTarget)) {

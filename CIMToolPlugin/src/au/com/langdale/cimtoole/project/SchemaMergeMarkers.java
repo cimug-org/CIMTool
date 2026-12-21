@@ -121,7 +121,6 @@ public final class SchemaMergeMarkers {
 			return "Untick \"" + SchemaMerger.BASE_SCHEMA_PROPERTY_LABEL
 					+ "\" on the Properties page of all but one of them.";
 		case NO_BASE_SCHEMA:
-		case AMBIGUOUS_BASE_SCHEMA:
 			return "Tick \"" + SchemaMerger.BASE_SCHEMA_PROPERTY_LABEL
 					+ "\" on the Properties page of the schema file that is the base.";
 		case BASE_SCHEMA_HEADERS:

@@ -929,7 +929,7 @@ public class Info implements QualifiedNames {
 	 * found only when the files are merged.
 	 */
 	public static SchemaMerger.Selection selectBaseSchema(IProject project) throws CoreException {
-		return SchemaMerger.selectBase(getSchemaFiles(project), getPreference(SCHEMA_NAMESPACE));
+		return SchemaMerger.selectBase(getSchemaFiles(project));
 	}
 
 	/**
@@ -973,10 +973,10 @@ public class Info implements QualifiedNames {
 
 	/**
 	 * Writes the base CIM schema flag on the project's base when the base was
-	 * chosen without one: as the Enterprise Architect project file, the only
-	 * schema file, or the one file with the Schema Namespace preference. Only that
-	 * file's flag is written, and a flag on any other file is left for the user to
-	 * clear. Nothing is written when there is no base or the base is flagged.
+	 * chosen without one: as the Enterprise Architect project file or the only
+	 * schema file. Only that file's flag is written, and a flag on any other file
+	 * is left for the user to clear. Nothing is written when there is no base or
+	 * the base is flagged.
 	 *
 	 * @param project the project
 	 * @return the file whose flag was written, or null if none was

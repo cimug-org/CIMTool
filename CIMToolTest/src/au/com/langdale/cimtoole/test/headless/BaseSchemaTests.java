@@ -35,8 +35,10 @@ import au.com.langdale.profiles.SchemaMerger;
  * the base is shown as markers on the schema files, and the project's profiles
  * are not built until it is resolved.
  * <p>
- * The project has two small XMI schemas: {@code Base.xmi}, whose namespace is the
- * Schema Namespace preference, and {@code European.xmi}, an extension.
+ * The project has two small XMI schemas, neither flagged: {@code Base.xmi}, whose
+ * namespace is also the Schema Namespace preference, and {@code European.xmi}, an
+ * extension. No namespace selects the base (Reference D-42), so until a file is
+ * flagged the project has no base.
  */
 public class BaseSchemaTests extends WorkspaceTest {
 
@@ -69,13 +71,37 @@ public class BaseSchemaTests extends WorkspaceTest {
 		super.tearDown();
 	}
 
-	public final void testPreferenceChoosesTheBase() throws Exception {
-		// Base.xmi has the Schema Namespace preference and is not flagged
+	/**
+	 * Without a flag, two schema files have no base, even though one has the
+	 * Schema Namespace preference, and the project's schema namespace is that
+	 * preference, the default used when nothing else is provided (issue #391).
+	 */
+	public final void testWithoutAFlagThereIsNoBase() throws Exception {
 		SchemaMerger.Result result = merge();
-		assertEquals("base CIM schema", base.getName(), result.getBase().getName());
-		assertFalse(result.hasErrors());
+		assertNull("no base CIM schema", result.getBase());
+		assertTrue(result.hasErrors());
 		assertEquals(BASE_NS, Info.getSchemaNamespace(project));
-		assertEquals("no markers", 0, markers(base).length + markers(european).length);
+		waitFor("markers on both files", () -> isMarked(base) && isMarked(european));
+	}
+
+	/**
+	 * Changing the Schema Namespace preference changes no project's base and
+	 * adds or removes no marker: a workspace preference never decides a
+	 * per-project fact (issue #391, Reference D-42).
+	 */
+	public final void testChangingTheSchemaNamespacePreferenceChangesNoBase() throws Exception {
+		waitFor("markers on both files", () -> isMarked(base) && isMarked(european));
+		store.setValue(Info.SCHEMA_NAMESPACE.getLocalName(), EUROPEAN_NS);
+		Job.getJobManager().join(SchemaMergeMarkers.JOB_FAMILY, monitor);
+		assertNull("still no base", merge().getBase());
+		assertTrue("markers stay", isMarked(base) && isMarked(european));
+
+		flag(base, true);
+		waitFor("the flagged file to be the base", () -> base.getName().equals(baseName()));
+		store.setValue(Info.SCHEMA_NAMESPACE.getLocalName(), "http://www.ucaiug.org/CIM-generic#");
+		Job.getJobManager().join(SchemaMergeMarkers.JOB_FAMILY, monitor);
+		assertEquals("the base stays", base.getName(), baseName());
+		assertFalse("no markers", isMarked(base) || isMarked(european));
 	}
 
 	public final void testFlagChoosesTheBase() throws Exception {
@@ -196,6 +222,7 @@ public class BaseSchemaTests extends WorkspaceTest {
 	 * agrees with the merge (issue #394).
 	 */
 	public final void testChoiceBeforeParsingCountsTheFilesTheMergeIncludes() throws Exception {
+		flag(base, true);
 		IFolder extensions = schemaFolder.getFolder("Extensions");
 		extensions.create(true, true, monitor);
 		IFile extra = extensions.getFile("Extra.xmi");
@@ -250,14 +277,14 @@ public class BaseSchemaTests extends WorkspaceTest {
 	}
 
 	/**
-	 * A base chosen without a flag, here by the Schema Namespace preference, gets
-	 * its flag written, and no other file's flag changes (issue #391).
+	 * A base chosen without a flag, here the project's only schema file, gets its
+	 * flag written (issue #391).
 	 */
 	public final void testWriteBaseSchemaFlagFlagsAnUnflaggedBase() throws Exception {
+		workspace.run(Task.removeSchema(european), monitor);
 		assertFalse(isFlagged(base));
 		assertEquals("the flag written", base, Info.writeBaseSchemaFlag(project));
 		assertTrue("base flagged", isFlagged(base));
-		assertFalse("other file unchanged", isFlagged(european));
 		waitFor("the flagged file to stay the base", () -> base.getName().equals(baseName()));
 	}
 

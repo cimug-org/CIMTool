@@ -43,11 +43,11 @@ import au.com.langdale.xmi.Translator;
  * <li>the project's Enterprise Architect project file, of which a project may
  * have only one;</li>
  * <li>the one schema file flagged as the base ({@code tool:canonical_schema});</li>
- * <li>the only schema file, when there is just one;</li>
- * <li>the one schema file whose namespace equals the Schema Namespace
- * preference.</li>
+ * <li>the only schema file, when there is just one.</li>
  * </ol>
- * Otherwise there is no base, and the problem is reported. A schema mapping file
+ * Otherwise there is no base, and the problem is reported. No namespace, and no
+ * preference, selects the base: a project's base is a fact about the project,
+ * recorded in its settings. A schema mapping file
  * ({@link SchemaFiles#isMappingFile(String)}) is never the base: it is merged,
  * but none of these rules counts it, and a flag on it is ignored.
  */
@@ -55,7 +55,9 @@ public class SchemaMerger {
 
 	/**
 	 * The default of the Schema Namespace preference, which CIMTool and
-	 * cimtool-cli both take from {@link GlobalPreferences}.
+	 * cimtool-cli both take from {@link GlobalPreferences}. It is the namespace of
+	 * the header built for a base that declares no ontology header and has no
+	 * namespace of its own. It never selects the base.
 	 */
 	public static final String DEFAULT_SCHEMA_NAMESPACE = (String) new GlobalPreferences() {
 	}.getPreferenceDefaults().get(GlobalPreferences.PREF_SCHEMA_NAMESPACE);
@@ -122,10 +124,8 @@ public class SchemaMerger {
 		IGNORED_BASE_FLAG(false),
 		/** A schema mapping file is flagged as the base, which it can never be. */
 		IGNORED_MAPPING_BASE_FLAG(false),
-		/** Several schema files, none flagged, and none has the Schema Namespace. */
+		/** Several schema files, and none is flagged as the base. */
 		NO_BASE_SCHEMA(true),
-		/** No schema file is flagged and several have the Schema Namespace. */
-		AMBIGUOUS_BASE_SCHEMA(true),
 		/** More than one schema file is flagged as the base. */
 		MULTIPLE_BASE_SCHEMAS(true),
 		/** The base schema file declares more than one ontology header. */
@@ -273,42 +273,31 @@ public class SchemaMerger {
 	}
 
 	/**
-	 * Chooses the base CIM schema from the schema files' names, namespaces and
-	 * flags alone, without their models. It applies the same rules as
+	 * Chooses the base CIM schema from the schema files' names and flags alone,
+	 * without their models. It applies the same rules as
 	 * {@link #merge}, apart from the checks on the base's ontology header, which
 	 * need the base's model.
 	 * 
-	 * @param files                     the schema files, in a stable order; their
-	 *                                  models may be null
-	 * @param schemaNamespacePreference the Schema Namespace preference, or null
-	 *                                  for its default
+	 * @param files the schema files, in a stable order; their models may be null
 	 * @return the base CIM schema, if any, and the problems found
 	 */
-	public static Selection selectBase(List<SchemaFile> files, String schemaNamespacePreference) {
+	public static Selection selectBase(List<SchemaFile> files) {
 		List<Problem> problems = new ArrayList<Problem>();
 		List<SchemaFile> candidates = new ArrayList<SchemaFile>();
 		List<SchemaFile> eaProjects = new ArrayList<SchemaFile>();
 		List<SchemaFile> flagged = new ArrayList<SchemaFile>();
-		SchemaFile base = chooseBase(files, preference(schemaNamespacePreference), problems, candidates, eaProjects,
-				flagged);
+		SchemaFile base = chooseBase(files, problems, candidates, eaProjects, flagged);
 		return new Selection(base, problems, candidates, eaProjects, flagged);
-	}
-
-	private static String preference(String schemaNamespacePreference) {
-		return schemaNamespacePreference != null && !schemaNamespacePreference.isEmpty() ? schemaNamespacePreference
-				: DEFAULT_SCHEMA_NAMESPACE;
 	}
 
 	/**
 	 * Merges the schema files.
 	 *
-	 * @param files                     the schema files, in a stable order
-	 * @param schemaNamespacePreference the Schema Namespace preference, or null
-	 *                                  for its default
+	 * @param files the schema files, in a stable order
 	 * @return the merged schema, the base CIM schema and any problems
 	 */
-	public static Result merge(List<SchemaFile> files, String schemaNamespacePreference) {
-		Selection selection = selectBase(files, schemaNamespacePreference);
+	public static Result merge(List<SchemaFile> files) {
+		Selection selection = selectBase(files);
 		List<Problem> problems = new ArrayList<Problem>(selection.getProblems());
 
 		SchemaFile base = selection.getBase();
@@ -340,8 +329,8 @@ public class SchemaMerger {
 	 *                   the candidates
 	 * @param flagged    filled with the candidates flagged as the base
 	 */
-	private static SchemaFile chooseBase(List<SchemaFile> allFiles, String preference, List<Problem> problems,
-			List<SchemaFile> candidates, List<SchemaFile> eaProjects, List<SchemaFile> flagged) {
+	private static SchemaFile chooseBase(List<SchemaFile> allFiles, List<Problem> problems, List<SchemaFile> candidates,
+			List<SchemaFile> eaProjects, List<SchemaFile> flagged) {
 		List<SchemaFile> files = candidates;
 		List<SchemaFile> flaggedMappings = new ArrayList<SchemaFile>();
 		for (SchemaFile file : allFiles) {
@@ -396,22 +385,8 @@ public class SchemaMerger {
 		if (files.size() == 1)
 			return files.get(0);
 
-		List<SchemaFile> matching = new ArrayList<SchemaFile>();
-		for (SchemaFile file : files)
-			if (preference.equals(file.getNamespace()))
-				matching.add(file);
-
-		if (matching.size() == 1)
-			return matching.get(0);
-		if (matching.size() > 1) {
-			problems.add(new Problem(ProblemType.AMBIGUOUS_BASE_SCHEMA, matching, names(matching)
-					+ " all have the namespace " + preference + ", so the base CIM schema cannot be identified"));
-			return null;
-		}
-
 		problems.add(new Problem(ProblemType.NO_BASE_SCHEMA, files,
-				"No base CIM schema is identified: no schema file is marked as the base, and none has the namespace "
-						+ preference));
+				"No base CIM schema is identified: no schema file is marked as the base"));
 		return null;
 	}
 

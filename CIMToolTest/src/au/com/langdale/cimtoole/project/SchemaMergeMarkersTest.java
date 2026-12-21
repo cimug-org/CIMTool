@@ -29,7 +29,7 @@ public class SchemaMergeMarkersTest extends TestCase {
 	}
 
 	private static String message(ProblemType type, SchemaFile... files) {
-		for (Problem problem : SchemaMerger.selectBase(Arrays.asList(files), CIM).getProblems())
+		for (Problem problem : SchemaMerger.selectBase(Arrays.asList(files)).getProblems())
 			if (problem.getType() == type)
 				return SchemaMergeMarkers.message(problem);
 		fail("no " + type + " problem");
@@ -57,10 +57,5 @@ public class SchemaMergeMarkersTest extends TestCase {
 		String message = message(ProblemType.NO_BASE_SCHEMA, file("A.xmi", "http://example.com/a#", false),
 				file("B.xmi", EU, false));
 		assertTrue(message, message.contains("Tick " + LABEL + " on the Properties page of the schema file that is the base."));
-	}
-
-	public void testAnAmbiguousBaseIsTickedOnTheBase() {
-		String message = message(ProblemType.AMBIGUOUS_BASE_SCHEMA, file("A.xmi", CIM, false), file("B.xmi", CIM, false));
-		assertTrue(message, message.contains("Tick " + LABEL));
 	}
 }

@@ -66,8 +66,8 @@ class MergedSchemaCIMDatatypeTest {
 		extension.createClass(EXTENSIONS + "#ExtensionClass");
 
 		SchemaMerger.Result merged = SchemaMerger.merge(Arrays.asList(
-				new SchemaMerger.SchemaFile("CIMDatatypeSchema.owl", base, CIM, false),
-				new SchemaMerger.SchemaFile("Extensions.owl", extension, EXTENSIONS + "#", false)), null);
+				new SchemaMerger.SchemaFile("CIMDatatypeSchema.owl", base, CIM, true),
+				new SchemaMerger.SchemaFile("Extensions.owl", extension, EXTENSIONS + "#", false)));
 		assertTrue(merged.getProblems().isEmpty(), merged.getProblems().toString());
 
 		CLIProfileTransformer transformer = new CLIProfileTransformer(new CLIBuilderPreferences(project.toFile()));

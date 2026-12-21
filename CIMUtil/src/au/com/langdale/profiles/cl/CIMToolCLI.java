@@ -208,9 +208,7 @@ public class CIMToolCLI {
 		// Merge the schemas into one whose ontology is the base CIM schema (issue #391).
 		// Without a base CIM schema the builders would write output with no ontology
 		// URI, so nothing is generated and the reason and the remedy are reported.
-		CLIGlobalPreferences globalPreferences = new CLIGlobalPreferences(options.getProjectDir());
-		SchemaMerger.Result merged = SchemaMerger.merge(parsedSchemas,
-				globalPreferences.getPreference(GlobalPreferences.PREF_SCHEMA_NAMESPACE));
+		SchemaMerger.Result merged = SchemaMerger.merge(parsedSchemas);
 		for (SchemaMerger.Problem problem : merged.getProblems()) {
 			if (!problem.isError())
 				System.out.println("Warning: " + problem.getDescription() + ".");
@@ -256,7 +254,6 @@ public class CIMToolCLI {
 					+ "  or in CIMTool untick \"" + SchemaMerger.BASE_SCHEMA_PROPERTY_LABEL
 					+ "\" on the Properties page of all but one of them.";
 		case NO_BASE_SCHEMA:
-		case AMBIGUOUS_BASE_SCHEMA:
 			return "  To fix: in CIMTool, tick \"" + SchemaMerger.BASE_SCHEMA_PROPERTY_LABEL
 					+ "\" on the Properties page of the schema file that is the base,\n"
 					+ "  or mark that file in .cimtool-settings, for example:\n" + example;

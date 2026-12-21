@@ -27,7 +27,7 @@ public class BaseSchemaChoiceTest extends TestCase {
 	}
 
 	private static BaseSchemaChoice decide(List<SchemaFile> existing, String target) {
-		return BaseSchemaChoice.decide(existing, target, CIM);
+		return BaseSchemaChoice.decide(existing, target);
 	}
 
 	private static void assertCheckbox(BaseSchemaChoice choice, boolean checked, boolean enabled) {
@@ -107,8 +107,8 @@ public class BaseSchemaChoiceTest extends TestCase {
 	}
 
 	public void testFallbackBaseIsKeptWhenUnticked() {
-		BaseSchemaChoice choice = decide(Arrays.asList(file("A.xmi", CIM, false), file("B.xmi", EU, false)), "C.xmi");
-		assertEquals("chosen by the Schema Namespace preference", "A.xmi", choice.getCurrentBase().getName());
+		BaseSchemaChoice choice = decide(Arrays.asList(file("A.xmi", CIM, false)), "C.xmi");
+		assertEquals("the only schema file, not flagged", "A.xmi", choice.getCurrentBase().getName());
 		assertEquals("the wizard writes A's flag explicitly", "A.xmi", choice.getBaseAfterImport(false));
 	}
 

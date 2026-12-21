@@ -112,8 +112,7 @@ public class PropertyPage extends FurnishedPropertyPage {
 				if (!Info.isSchema(resource))
 					return;
 				try {
-					baseState = BaseSchemaState.decide(Info.getSchemaFiles(resource.getProject()), resource.getName(),
-							Info.getPreference(Info.SCHEMA_NAMESPACE));
+					baseState = BaseSchemaState.decide(Info.getSchemaFiles(resource.getProject()), resource.getName());
 				} catch (CoreException e) {
 					throw new RuntimeException(e);
 				}

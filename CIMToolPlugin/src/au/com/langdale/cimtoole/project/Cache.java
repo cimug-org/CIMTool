@@ -29,7 +29,6 @@ import org.eclipse.core.resources.ResourcesPlugin;
 import org.eclipse.core.runtime.CoreException;
 import org.eclipse.core.runtime.IProgressMonitor;
 import org.eclipse.core.runtime.ListenerList;
-import org.eclipse.core.runtime.Preferences;
 import org.eclipse.core.runtime.QualifiedName;
 
 
@@ -166,20 +165,6 @@ public class Cache extends Info {
 			merger = (DynamicMergedModel) folder.getSessionProperty(ONTMODEL);
 		return merger;
 	}
-	/**
-	 * Merge every open project's schema files again when the Schema Namespace
-	 * preference changes, since it can decide which file is the base CIM schema.
-	 * The files are not parsed again.
-	 * @param preferences: the plugin's preferences
-	 */
-	public void watchSchemaNamespacePreference(Preferences preferences) {
-		preferences.addPropertyChangeListener(new Preferences.IPropertyChangeListener() {
-			public void propertyChange(Preferences.PropertyChangeEvent event) {
-				if( SCHEMA_NAMESPACE.getLocalName().equals(event.getProperty()))
-					remergeAll();
-			}
-		});
-	}
 
 	/**
 	 * Merge a project's schema files again when its settings change. The
@@ -191,12 +176,6 @@ public class Cache extends Info {
 	 */
 	public void settingsChanged(IProject project) {
 		remerge(project);
-	}
-
-	private void remergeAll() {
-		IProject[] projects = ResourcesPlugin.getWorkspace().getRoot().getProjects();
-		for (int ix = 0; ix < projects.length; ix++)
-			remerge(projects[ix]);
 	}
 
 	/**
@@ -445,7 +424,7 @@ public class Cache extends Info {
 		public OntModel createMergedModel() {
 			if( ! folder.isAccessible()) {
 				// The project is closed or deleted: there is nothing to merge
-				result = SchemaMerger.merge(new ArrayList<SchemaMerger.SchemaFile>(), null);
+				result = SchemaMerger.merge(new ArrayList<SchemaMerger.SchemaFile>());
 				return ModelFactory.createMem(result.getGraph());
 			}
 			List files = new ArrayList(inputs.keySet());
@@ -464,7 +443,7 @@ public class Cache extends Info {
 						settings.getSetting(file, SCHEMA_NAMESPACE), flaggedAsBase));
 			}
 
-			result = SchemaMerger.merge(schemaFiles, getPreference(SCHEMA_NAMESPACE));
+			result = SchemaMerger.merge(schemaFiles);
 			SchemaMergeMarkers.update(folder, result);
 			return ModelFactory.createMem(result.getGraph());
 		}

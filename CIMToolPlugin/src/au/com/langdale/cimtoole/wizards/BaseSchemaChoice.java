@@ -47,16 +47,13 @@ final class BaseSchemaChoice {
 	 *                                  needed and may be null
 	 * @param targetName                the name the imported file will have in
 	 *                                  the Schema folder
-	 * @param schemaNamespacePreference the Schema Namespace preference, used when
-	 *                                  no file is flagged as the base
 	 */
-	static BaseSchemaChoice decide(List<SchemaMerger.SchemaFile> existing, String targetName,
-			String schemaNamespacePreference) {
+	static BaseSchemaChoice decide(List<SchemaMerger.SchemaFile> existing, String targetName) {
 		if (existing == null)
 			existing = Collections.emptyList();
 		// Every count and candidate comes from SchemaMerger, which alone applies the
 		// rules for choosing the base; schema mapping files are never candidates
-		SchemaMerger.Selection selection = SchemaMerger.selectBase(existing, schemaNamespacePreference);
+		SchemaMerger.Selection selection = SchemaMerger.selectBase(existing);
 		SchemaMerger.SchemaFile base = selection.getBase();
 		List<SchemaMerger.SchemaFile> eaProjects = selection.getEAProjectFiles();
 		SchemaMerger.SchemaFile eaProject = eaProjects.isEmpty() ? null : eaProjects.get(eaProjects.size() - 1);

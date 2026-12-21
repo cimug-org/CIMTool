@@ -67,11 +67,9 @@ final class BaseSchemaState {
 	 *                                  namespaces and flags; their models are not
 	 *                                  needed and may be null
 	 * @param fileName                  the name of the file the page is for
-	 * @param schemaNamespacePreference the Schema Namespace preference
 	 */
-	static BaseSchemaState decide(List<SchemaMerger.SchemaFile> files, String fileName,
-			String schemaNamespacePreference) {
-		SchemaMerger.Selection selection = SchemaMerger.selectBase(files, schemaNamespacePreference);
+	static BaseSchemaState decide(List<SchemaMerger.SchemaFile> files, String fileName) {
+		SchemaMerger.Selection selection = SchemaMerger.selectBase(files);
 		SchemaMerger.SchemaFile base = selection.getBase();
 		boolean isBase = base != null && base.getName().equals(fileName);
 		boolean flagged = false;
