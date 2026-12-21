@@ -412,6 +412,17 @@ change of base states its effect in the words of
 after the namespace is written, `Info.writeBaseSchemaFlag()` flags a base that
 was chosen without a flag, and changes no other file's flag.
 
+Projects whose settings have no base CIM schema flag, such as those from
+releases before the flag existed, get one when their settings load, if their
+base is still identified. After `Settings` loads a project's `.cimtool-settings`
+and keeps it for the session, it checks whether any schema file is flagged. If
+none is, it calls `Info.writeBaseSchemaFlag()`, which flags the Enterprise
+Architect project file or the only schema file and writes nothing otherwise. A
+project with several schema files and no flag has no base, so it keeps its
+marker until the user ticks the base on a schema file's Properties page. Once a
+file is flagged, later loads find it and do nothing. A failure is logged as a
+warning and never stops the settings from loading.
+
 ### Regeneration After an Upgrade
 
 `CIMBuilder` rebuilds only the outputs of resources that change, so a newer
