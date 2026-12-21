@@ -49,6 +49,7 @@ public class BaseSchemaTests extends WorkspaceTest {
 	private static final String BASE_NS = "http://iec.ch/TC57/CIM100#";
 	private static final String EUROPEAN_NS = "http://iec.ch/TC57/CIM100-European#";
 	private static final long TIMEOUT_MILLIS = 30000;
+	private static final SchemaMerger.ProblemType MULTIPLE = SchemaMerger.ProblemType.MULTIPLE_BASE_SCHEMAS;
 
 	private static final XSDBuildlet xsdBuildlet = new XSDBuildlet("xsd", "xsd");
 
@@ -121,7 +122,8 @@ public class BaseSchemaTests extends WorkspaceTest {
 	public final void testTwoFlagsAreMarkedAsErrors() throws Exception {
 		flag(base, true);
 		flag(european, true);
-		waitFor("markers on both files", () -> isMarked(base) && isMarked(european));
+		waitFor("the two-flag markers on both files",
+				() -> hasProblem(base, MULTIPLE) && hasProblem(european, MULTIPLE));
 		IMarker marker = markers(base)[0];
 		assertEquals(IMarker.SEVERITY_ERROR, marker.getAttribute(IMarker.SEVERITY, -1));
 		assertEquals(SchemaMerger.ProblemType.MULTIPLE_BASE_SCHEMAS.name(),
@@ -134,7 +136,8 @@ public class BaseSchemaTests extends WorkspaceTest {
 	public final void testMarkersClearWhenResolved() throws Exception {
 		flag(base, true);
 		flag(european, true);
-		waitFor("markers on both files", () -> isMarked(base) && isMarked(european));
+		waitFor("the two-flag markers on both files",
+				() -> hasProblem(base, MULTIPLE) && hasProblem(european, MULTIPLE));
 		flag(european, false);
 		waitFor("markers removed", () -> !isMarked(base) && !isMarked(european));
 		assertEquals(base.getName(), baseName());
@@ -320,7 +323,8 @@ public class BaseSchemaTests extends WorkspaceTest {
 	public final void testClearingOneOfTwoFlagsLeavesTheOther() throws Exception {
 		flag(base, true);
 		flag(european, true);
-		waitFor("markers on both files", () -> isMarked(base) && isMarked(european));
+		waitFor("the two-flag markers on both files",
+				() -> hasProblem(base, MULTIPLE) && hasProblem(european, MULTIPLE));
 		CIMToolPlugin.getSettings().removeSetting(european, Info.CANONICAL_SCHEMA);
 		assertNull("the flag is removed", CIMToolPlugin.getSettings().getSetting(european, Info.CANONICAL_SCHEMA));
 		assertTrue("the other flag stays", isFlagged(base));
@@ -395,7 +399,8 @@ public class BaseSchemaTests extends WorkspaceTest {
 	public final void testQuickFixMakesAFileTheOnlyBase() throws Exception {
 		flag(base, true);
 		flag(european, true);
-		waitFor("markers on both files", () -> isMarked(base) && isMarked(european));
+		waitFor("the two-flag markers on both files",
+				() -> hasProblem(base, MULTIPLE) && hasProblem(european, MULTIPLE));
 		IMarkerResolution[] fixes = quickFixes(base);
 		assertEquals(1, fixes.length);
 		assertEquals("Make Base.xmi the only base CIM schema", fixes[0].getLabel());
@@ -540,6 +545,22 @@ public class BaseSchemaTests extends WorkspaceTest {
 	private boolean isMarked(IFile file) {
 		try {
 			return markers(file).length > 0;
+		} catch (CoreException e) {
+			throw new RuntimeException(e);
+		}
+	}
+
+	/**
+	 * Whether the file has a marker for the given problem. A wait after a settings
+	 * change checks the problem type, since every test starts with the no-base
+	 * markers already on both files (issue #391).
+	 */
+	private boolean hasProblem(IFile file, SchemaMerger.ProblemType problem) {
+		try {
+			for (IMarker marker : markers(file))
+				if (problem.name().equals(marker.getAttribute(SchemaMergeMarkers.PROBLEM_TYPE, "")))
+					return true;
+			return false;
 		} catch (CoreException e) {
 			throw new RuntimeException(e);
 		}
