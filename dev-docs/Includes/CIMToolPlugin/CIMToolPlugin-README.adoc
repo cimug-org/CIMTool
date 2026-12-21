@@ -603,12 +603,12 @@ such as the Ecore types. `Info.contributesToSchema()` applies the same rule to
 decide whether a changed file rebuilds the profiles, and `Info.getSchemaFiles()`
 counts the same files. The base is the project's Enterprise Architect project
 file, otherwise the schema file checked as the base CIM schema, otherwise the
-only schema file, otherwise the one schema file whose namespace is the Schema
-Namespace preference. A schema mapping file is never the base.
+only schema file; no namespace selects it. A schema mapping file is never the
+base.
 `Info.getSchemaNamespace(IProject)` returns the base's namespace, or the
 preference when there is no base. The files are merged again when one is added
-or removed, when a project's settings change, and when the Schema Namespace
-preference changes; they are parsed again only when their content changes. The
+or removed, and when a project's settings change; they are parsed again only
+when their content changes. The
 parsing and merging run in the background. A file or folder whose model is out
 of date is marked when that work is scheduled, and a change to a project's
 settings marks its `Schema` folder at once, before `.cimtool-settings` is saved.

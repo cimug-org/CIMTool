@@ -241,10 +241,10 @@ that the plug-in and `cimtool-cli` read each file the same way.
 The base CIM schema is the project's Enterprise Architect project file (`.eap`,
 `.eapx`, `.qea` or `.qeax`), since a project can have only one and it is always
 the base; otherwise the one schema file flagged with `tool:canonical_schema` in
-`.cimtool-settings`; otherwise the only schema file; otherwise the one schema
-file whose `tool:schema_namespace` equals the Schema Namespace preference
-(by default `http://www.ucaiug.org/CIM-generic#`, the default in
-`GlobalPreferences`). A schema mapping file is never the base. It is left out of
+`.cimtool-settings`; otherwise the only schema file. Otherwise there is no base,
+which is an error. No namespace selects the base, and the Schema Namespace
+preference plays no part: it is only the default namespace used when nothing
+else is provided. A schema mapping file is never the base. It is left out of
 every rule, and a flag on one is ignored with a warning of its own type
 (`IGNORED_MAPPING_BASE_FLAG`), since its remedy differs. Two Enterprise Architect
 project files are an error. A flag on another file beside an Enterprise Architect project file
