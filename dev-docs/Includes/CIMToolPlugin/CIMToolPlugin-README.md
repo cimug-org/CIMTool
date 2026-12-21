@@ -365,8 +365,12 @@ rules itself, so schema mapping files never count. A line under the
 checkbox explains its state: why it cannot be changed (the first schema file,
 a re-import of the base, an Enterprise Architect project file), or what
 ticking it does. When finishing would make the imported file the base in place
-of another, `BaseSchemaFinish` asks the user to confirm, with the option to
-remove the previous base and its companion files. A project can have only one
+of another, `BaseSchemaFinish` explains why (the user ticked the checkbox, or
+the file is an Enterprise Architect project file) and asks the user to choose:
+Remove It, which also removes the previous base and its companion files; Keep
+It, which keeps the previous base as one of the project's schema files, for
+example an extension that was the base only because it was imported first; or
+Cancel, the default, which imports nothing. A project can have only one
 Enterprise Architect project file, so importing a differently named one, such
 as a later CIM release, replaces it: after the user confirms, the old file and
 its companion files are always removed. The import, `Task.setBaseSchema()` and, if chosen, `Task.removeSchema()`
@@ -389,10 +393,11 @@ Architect project files no file can. A flag that does not decide the base, on a
 file beside the Enterprise Architect project file or on one of several flagged
 files, shows ticked and can be unticked, which removes that file's flag alone
 (`Settings.removeSetting()`). The confirmation comes before anything is
-written, so Cancel leaves the page open with nothing changed. Both
-confirmations take their text from `Task.setBaseSchemaConfirmation()`, which
-puts each file name on a line of its own, since schema file names are often
-long. On every Apply,
+written, so Cancel leaves the page open with nothing changed. Its text comes
+from `Task.setBaseSchemaConfirmation()`, which puts each file name on a line of
+its own, since schema file names are often long. Every dialog that confirms a
+change of base states its effect in the words of
+`Task.BASE_SCHEMA_CHANGE_EFFECT`. On every Apply,
 after the namespace is written, `Info.writeBaseSchemaFlag()` flags a base that
 was chosen without a flag, and changes no other file's flag.
 
