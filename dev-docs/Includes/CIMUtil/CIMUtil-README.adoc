@@ -515,6 +515,16 @@ imports the one it depends on, so an extension file that imports the base would
 otherwise point the opposite way to the imports added for the merge. Nothing is
 written to the schema files' models, which are cached and shared.
 
+A base file normally declares one ontology header. It may declare several, as
+a merged schema file written by CIMTool does when renamed to `.owl` and imported
+as another project's schema: the base is then used when exactly one of its
+headers is imported by none of the others through the file's own `owl:imports`,
+the same test `getValidOntology()` applies to the merged schema. That header is
+the project's ontology, and since the base's own imports are hidden like every
+file's, the additional graph imports the base's other headers too. Headers that
+are not connected to one root, or that import each other in a cycle, are
+reported as `BASE_SCHEMA_HEADERS`, and the project has no base.
+
 
 
 === CLI Entry Point
