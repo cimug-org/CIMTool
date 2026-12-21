@@ -24,7 +24,7 @@ import au.com.langdale.profiles.SchemaMerger.ProblemType;
 
 /**
  * Offers Quick Fixes for the base CIM schema problems that {@link
- * SchemaMergeMarkers} shows on schema files (issue #391). A fix runs the same
+ * SchemaMergeMarkers} shows on schema files. A fix runs the same
  * operation as the schema file's Properties page: {@link Task#setBaseSchema(IFile)}
  * to make a file the base, or {@link Settings#removeSetting} to clear a flag
  * that does not decide the base. Registered in plugin.xml for the marker type

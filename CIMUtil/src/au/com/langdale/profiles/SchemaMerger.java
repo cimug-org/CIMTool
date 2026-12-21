@@ -27,7 +27,7 @@ import au.com.langdale.xmi.Translator;
 
 /**
  * Merges a project's schema files into one schema whose ontology is the
- * project's base CIM schema (issue #391).
+ * project's base CIM schema.
  * <p>
  * One schema file is chosen as the base CIM schema. The merged schema contains
  * every file's content and an additional graph in which the base's ontology

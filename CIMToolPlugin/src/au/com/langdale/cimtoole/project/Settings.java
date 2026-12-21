@@ -140,8 +140,8 @@ public class Settings extends Task {
 	}
 
 	/**
-	 * Writes the base CIM schema flag of a project whose settings have none (issue
-	 * #391): when no schema file is flagged and the base is still identified, as
+	 * Writes the base CIM schema flag of a project whose settings have none:
+	 * when no schema file is flagged and the base is still identified, as
 	 * the Enterprise Architect project file or the only schema file, that file's
 	 * flag is written ({@link Info#writeBaseSchemaFlag(IProject)}). A project with
 	 * several schema files and no flag has no base, so nothing is written and it
@@ -224,8 +224,7 @@ public class Settings extends Task {
 	 * Sets one setting on several resources of a project in a single change to
 	 * the project's settings, which is saved once. A null value removes the
 	 * resource's setting. Used to move the base CIM schema flag from one schema
-	 * file to another, so that the project never has two bases or none
-	 * (issue #391).
+	 * file to another, so that the project never has two bases or none.
 	 *
 	 * @param project the project whose resources are changed
 	 * @param symbol  the setting

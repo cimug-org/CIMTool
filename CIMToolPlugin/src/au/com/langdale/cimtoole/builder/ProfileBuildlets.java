@@ -148,7 +148,7 @@ public class ProfileBuildlets extends Task {
 			else if (hasBaseSchemaErrors(file))
 				// Without a valid base CIM schema the output would have no ontology URI,
 				// so nothing is built and the existing output is left as it is. The
-				// problem is shown as markers on the schema files (issue #391).
+				// problem is shown as markers on the schema files.
 				return;
 			else
 				build(result, monitor);

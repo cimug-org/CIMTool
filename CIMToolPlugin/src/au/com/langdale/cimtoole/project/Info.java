@@ -910,7 +910,7 @@ public class Info implements QualifiedNames {
 	}
 
 	/**
-	 * Returns the namespace of the project's base CIM schema (issue #391), or the
+	 * Returns the namespace of the project's base CIM schema, or the
 	 * Schema Namespace preference when the project has no base CIM schema. The base
 	 * is chosen from the schema files' names and settings alone, without parsing
 	 * them.
@@ -924,7 +924,7 @@ public class Info implements QualifiedNames {
 
 	/**
 	 * Chooses the project's base CIM schema from its schema files' names and
-	 * settings alone, without parsing them (issue #391). The selection's problems
+	 * settings alone, without parsing them. The selection's problems
 	 * are those of the choice itself; problems with the base's ontology header are
 	 * found only when the files are merged.
 	 */

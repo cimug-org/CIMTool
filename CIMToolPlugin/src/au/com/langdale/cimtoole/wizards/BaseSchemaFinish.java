@@ -10,7 +10,7 @@ import org.eclipse.swt.widgets.Shell;
 import au.com.langdale.cimtoole.project.Task;
 
 /**
- * Completes a schema import with the project's base CIM schema (issue #391):
+ * Completes a schema import with the project's base CIM schema:
  * asks the user to confirm a change of base, and adds to the import the steps
  * that set the base and, if the user chose, remove the previous base.
  */

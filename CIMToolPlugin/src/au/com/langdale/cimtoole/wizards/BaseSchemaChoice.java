@@ -8,7 +8,7 @@ import au.com.langdale.xmi.EAProjectParserFactory;
 
 /**
  * Decides how the "base CIM schema" checkbox of the schema import wizard
- * behaves when a schema file is imported into a project (issue #391, rules W1
+ * behaves when a schema file is imported into a project (rules W1
  * to W9 and the Enterprise Architect project file rules).
  * <p>
  * The decision depends only on the project's existing schema files, with their

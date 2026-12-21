@@ -25,7 +25,7 @@ public class EAProjectParserFactory {
 	 * in lower case and without the dot. {@link #createParser} has a parser for
 	 * each of them, and the two must be kept in step. This list is the one
 	 * definition of an Enterprise Architect project file, used by the CIMTool
-	 * plug-in and the command line alike (issue #391).
+	 * plug-in and the command line alike.
 	 */
 	public static final List<String> EXTENSIONS = Collections
 			.unmodifiableList(Arrays.asList("eap", "eapx", "qea", "qeax"));

@@ -17,7 +17,7 @@ import au.com.langdale.profiles.SchemaMerger;
 
 /**
  * Shows the problems found while choosing a project's base CIM schema as
- * problem markers on the schema files involved (issue #391).
+ * problem markers on the schema files involved.
  * <p>
  * The markers are replaced each time the project's schema files are merged, so
  * they disappear as soon as the problem is resolved. Each marker states what is

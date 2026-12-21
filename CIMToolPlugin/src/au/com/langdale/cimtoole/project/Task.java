@@ -228,13 +228,13 @@ public class Task extends Info {
 
 	/**
 	 * The companion files the schema import brings in beside a schema file, which
-	 * are removed with it (issue #391).
+	 * are removed with it.
 	 */
 	public static final String[] SCHEMA_COMPANION_EXTENSIONS = { "namespaces", "namespace-prefixes",
 			"stereotype-extensions", "annotation" };
 
 	/**
-	 * Makes a schema file the project's base CIM schema (issue #391): its flag is
+	 * Makes a schema file the project's base CIM schema: its flag is
 	 * set and every other schema file's flag is removed, in one change to the
 	 * project's settings, so the project never has two bases or none.
 	 *
@@ -256,7 +256,7 @@ public class Task extends Info {
 
 	/**
 	 * What a change of base CIM schema does, in the words of every dialog that
-	 * confirms one (issue #391).
+	 * confirms one.
 	 */
 	public static final String BASE_SCHEMA_CHANGE_EFFECT = "The project's schema namespace will become the new file's "
 			+ "namespace, and all profiles will be rebuilt.";
@@ -264,7 +264,7 @@ public class Task extends Info {
 	/**
 	 * The confirmation shown before {@link #setBaseSchema(IFile)} makes
 	 * {@code newBase} the base CIM schema in place of {@code currentBase} on the
-	 * schema file's Properties page (issue #391). Each file name is on a line of
+	 * schema file's Properties page. Each file name is on a line of
 	 * its own, since schema file names are often long.
 	 */
 	public static String setBaseSchemaConfirmation(String newBase, String currentBase) {
@@ -275,7 +275,7 @@ public class Task extends Info {
 	/**
 	 * Removes a schema file from its project, with the companion files imported
 	 * beside it ({@link #SCHEMA_COMPANION_EXTENSIONS}). Its settings are removed
-	 * when the file is deleted (issue #391).
+	 * when the file is deleted.
 	 *
 	 * @param schema the schema file to remove
 	 */

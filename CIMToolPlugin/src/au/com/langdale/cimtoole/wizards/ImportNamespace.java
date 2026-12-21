@@ -7,7 +7,7 @@ package au.com.langdale.cimtoole.wizards;
 import au.com.langdale.ui.binding.Validators;
 
 /**
- * Decides the Namespace URI field of the schema import wizard (issue #391). The
+ * Decides the Namespace URI field of the schema import wizard. The
  * field starts at a namespace only when the project already holds one for the
  * file: on a re-import, the file's own namespace. Otherwise it starts empty and
  * the user chooses, so the workspace Schema Namespace preference is applied only

@@ -129,7 +129,7 @@ public class SchemaWizardPage extends FurnishedWizardPage {
 	private LocalFileBinding filename;
 	/**
 	 * The Namespace URI field. It starts empty and the user chooses, except on a
-	 * re-import, where it starts at the file's own namespace (issue #391). It has
+	 * re-import, where it starts at the file's own namespace. It has
 	 * no validator of its own: the page checks it at the end of its validate(),
 	 * once a file is chosen, since a binding's message would stop the page's
 	 * validate() from refreshing the rest of the page.
@@ -256,14 +256,14 @@ public class SchemaWizardPage extends FurnishedWizardPage {
 		this.newProject = newProject;
 	}
 
-	/** The base CIM schema decision for the current target file (issue #391). */
+	/** The base CIM schema decision for the current target file. */
 	private BaseSchemaChoice baseChoice;
 	/** The project and target file the checkbox state was last loaded for. */
 	private String baseChoiceTarget;
 
 	/**
 	 * The base CIM schema decision for the file being imported, or null before a
-	 * target file is chosen (issue #391).
+	 * target file is chosen.
 	 */
 	BaseSchemaChoice getBaseSchemaChoice() {
 		return baseChoice;
@@ -503,8 +503,7 @@ public class SchemaWizardPage extends FurnishedWizardPage {
 
 			/**
 			 * Loads the "base CIM schema" checkbox from the project's schema files when
-			 * the project or target file changes, and otherwise keeps the user's choice
-			 * (issue #391).
+			 * the project or target file changes, and otherwise keeps the user's choice.
 			 */
 			private void refreshBaseSchemaCheckbox(IProject project) {
 				IFile stored = getStoredFile();
@@ -538,7 +537,7 @@ public class SchemaWizardPage extends FurnishedWizardPage {
 			/**
 			 * Fills the Namespace URI field when the target file changes: a re-import
 			 * takes the file's own namespace, and any other file starts empty, unless
-			 * the user typed or chose the field's value (issue #391).
+			 * the user typed or chose the field's value.
 			 */
 			private void refreshNamespaceField(boolean exists) {
 				String target = file.getFullPath().toString();

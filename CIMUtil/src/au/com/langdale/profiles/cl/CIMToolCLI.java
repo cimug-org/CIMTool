@@ -205,7 +205,7 @@ public class CIMToolCLI {
 			}
 		}
 
-		// Merge the schemas into one whose ontology is the base CIM schema (issue #391).
+		// Merge the schemas into one whose ontology is the base CIM schema.
 		// Without a base CIM schema the builders would write output with no ontology
 		// URI, so nothing is generated and the reason and the remedy are reported.
 		SchemaMerger.Result merged = SchemaMerger.merge(parsedSchemas);

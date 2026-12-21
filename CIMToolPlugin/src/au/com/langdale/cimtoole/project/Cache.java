@@ -138,7 +138,7 @@ public class Cache extends Info {
 	}
 	/**
 	 * Return the result of merging a schema folder's files: the base CIM schema
-	 * and any problems found choosing it (issue #391). Parse and merge the files
+	 * and any problems found choosing it. Parse and merge the files
 	 * first if necessary.
 	 * @param folder: the folder containing the schema files
 	 * @return: the result of the merge, or null if the folder does not exist
@@ -181,7 +181,7 @@ public class Cache extends Info {
 	/**
 	 * Merge a project's schema files again if they are merged already. Otherwise
 	 * check the choice of the base CIM schema without parsing the files, so that
-	 * its markers are current (issue #391); the files are parsed and merged when
+	 * its markers are current; the files are parsed and merged when
 	 * the merged schema is first needed.
 	 */
 	private void remerge(IProject project) {
@@ -419,7 +419,7 @@ public class Cache extends Info {
 
 		/**
 		 * Merge the schema files around the project's base CIM schema, and show
-		 * any problem found choosing it as markers on the files (issue #391).
+		 * any problem found choosing it as markers on the files.
 		 */
 		public OntModel createMergedModel() {
 			if( ! folder.isAccessible()) {
@@ -515,7 +515,7 @@ public class Cache extends Info {
 				IFile file = (IFile) raw;
 				if( SETTINGS_EXTENSION.equals(file.getFileExtension()) && delta.getKind() == IResourceDelta.CHANGED ) {
 					// A schema file's settings, such as its base CIM schema flag, decide
-					// how the schema files are merged (issue #391). Merge them again.
+					// how the schema files are merged. Merge them again.
 					projects.add(file.getProject());
 					return false;
 				}
