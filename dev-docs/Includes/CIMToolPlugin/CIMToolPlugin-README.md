@@ -381,6 +381,17 @@ project never has two bases or none. Every import leaves the project with an
 explicit base. Since the import changes a schema file, `CIMBuilder` rebuilds the
 project's profiles, including any skipped while there was no base.
 
+The same page's Namespace URI field starts empty, with no namespace button
+selected, so the user chooses the namespace of every imported schema. The one
+exception is a re-import of a file of the same name, where the field starts at
+that file's own namespace from the project's settings. While a file is chosen
+and the field is empty, the page asks "Choose or enter the namespace URI for
+this schema." and Finish is disabled. The workspace Schema Namespace preference
+is applied only when the user picks its button. The field's value is decided by
+`ImportNamespace`, which is private to the `wizards` package, and is replaced
+when the target file changes only if the page filled it in, so a namespace the
+user typed or chose is kept.
+
 A schema file's **Properties > CIMTool** page (`PropertyPage`) has a "This
 schema is the project's base CIM schema (canonical CIM)" checkbox, with a line
 under it that explains its state. The state comes from `BaseSchemaState`, which
