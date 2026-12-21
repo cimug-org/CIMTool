@@ -23,6 +23,7 @@ import au.com.langdale.cimtoole.CIMToolPlugin;
 import au.com.langdale.cimtoole.builder.ProfileBuildlets.XSDBuildlet;
 import au.com.langdale.cimtoole.project.Info;
 import au.com.langdale.cimtoole.project.SchemaMergeMarkers;
+import au.com.langdale.cimtoole.project.Settings;
 import au.com.langdale.cimtoole.project.Task;
 import au.com.langdale.cimtoole.test.ProjectTest;
 import au.com.langdale.cimtoole.test.WorkspaceTest;
@@ -293,7 +294,7 @@ public class BaseSchemaTests extends WorkspaceTest {
 		flag(european, true);
 		assertNull("nothing written", Info.writeBaseSchemaFlag(project));
 		assertTrue(isFlagged(european));
-		assertFalse("the preference's file not flagged", isFlagged(base));
+		assertFalse("the other file not flagged", isFlagged(base));
 	}
 
 	/** Nothing is written when there is no base (issue #391). */
@@ -318,6 +319,70 @@ public class BaseSchemaTests extends WorkspaceTest {
 		assertTrue("the other flag stays", isFlagged(base));
 		waitFor("markers removed", () -> !isMarked(base) && !isMarked(european));
 		assertEquals(base.getName(), baseName());
+	}
+
+	/**
+	 * When a project's settings load with no file flagged and one schema file, that
+	 * file gets its flag, which is saved (issue #391).
+	 */
+	public final void testLoadingSettingsFlagsTheOnlySchemaFile() throws Exception {
+		workspace.run(Task.removeSchema(european), monitor);
+		assertFalse(isFlagged(base));
+		reloadSettings();
+		assertTrue("the only schema file flagged on load", isFlagged(base));
+		waitForSettingsSaves();
+		assertEquals("one flag saved", 1, countFlagsSaved());
+	}
+
+	/**
+	 * An older project with several schema files and no flag has no base, so
+	 * loading its settings flags nothing and its marker stays until the user
+	 * chooses the base (issue #391).
+	 */
+	public final void testLoadingSettingsFlagsNothingWithSeveralFiles() throws Exception {
+		reloadSettings();
+		assertFalse(isFlagged(base));
+		assertFalse(isFlagged(european));
+		waitForSettingsSaves();
+		assertEquals("no flag saved", 0, countFlagsSaved());
+		waitFor("the no-base markers on both files", () -> isMarked(base) && isMarked(european));
+	}
+
+	/** Two flags are left for the user to resolve on load (issue #391). */
+	public final void testLoadingSettingsLeavesTwoFlags() throws Exception {
+		flag(base, true);
+		flag(european, true);
+		reloadSettings();
+		assertTrue(isFlagged(base));
+		assertTrue(isFlagged(european));
+	}
+
+	/** A flagged file stays the only flag on load (issue #391). */
+	public final void testLoadingSettingsLeavesAFlaggedBase() throws Exception {
+		flag(european, true);
+		reloadSettings();
+		assertTrue(isFlagged(european));
+		assertFalse(isFlagged(base));
+	}
+
+	/**
+	 * Waits for the project's settings to be saved and drops them from the
+	 * session, so that the next read loads .cimtool-settings again.
+	 */
+	private void reloadSettings() throws Exception {
+		waitForSettingsSaves();
+		project.setSessionProperty(Settings.SETTINGS, null);
+	}
+
+	/** The number of base CIM schema flags in the saved .cimtool-settings file. */
+	private int countFlagsSaved() throws Exception {
+		IFile settings = Info.getSettings(project);
+		settings.refreshLocal(IResource.DEPTH_ZERO, monitor);
+		String text;
+		try (InputStream in = settings.getContents()) {
+			text = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+		}
+		return text.split(Info.CANONICAL_SCHEMA.getLocalName(), -1).length - 1;
 	}
 
 	private boolean isFlagged(IFile file) {

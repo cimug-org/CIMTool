@@ -132,8 +132,36 @@ public class Settings extends Task {
 				project.setSessionProperty(SETTINGS, store);
 			} else
 				store = migrateSettings(project);
+			migrateBaseSchemaFlag(project);
+			// The migration may have replaced the store
+			store = (OntModel) project.getSessionProperty(SETTINGS);
 		}
 		return store;
+	}
+
+	/**
+	 * Writes the base CIM schema flag of a project whose settings have none (issue
+	 * #391): when no schema file is flagged and the base is still identified, as
+	 * the Enterprise Architect project file or the only schema file, that file's
+	 * flag is written ({@link Info#writeBaseSchemaFlag(IProject)}). A project with
+	 * several schema files and no flag has no base, so nothing is written and it
+	 * keeps its marker until the user chooses the base. Runs when the project's
+	 * settings are loaded, after they are cached, so the reads it makes use them.
+	 * Once a file is flagged there is nothing left to do. A failure is logged and
+	 * never stops the settings from loading.
+	 *
+	 * @param project the project whose settings were loaded
+	 */
+	private void migrateBaseSchemaFlag(IProject project) {
+		try {
+			if (!Info.selectBaseSchema(project).getFlaggedFiles().isEmpty())
+				return;
+			IFile flagged = Info.writeBaseSchemaFlag(project);
+			if (flagged != null)
+				log.info("Recorded {} as the base CIM schema of {}", flagged.getName(), project.getName());
+		} catch (CoreException | RuntimeException e) {
+			log.warn("Could not record the base CIM schema of " + project.getName(), e);
+		}
 	}
 
 	private void replaceSettingsStore(IProject project, OntModel store) throws CoreException {

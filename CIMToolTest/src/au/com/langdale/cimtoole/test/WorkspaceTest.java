@@ -45,7 +45,7 @@ public class WorkspaceTest extends TestUtility {
 	 * otherwise write that test's settings into the project this test creates
 	 * (issue #391). Returns at once when no save is pending.
 	 */
-	private static void waitForSettingsSaves() throws InterruptedException {
+	protected static void waitForSettingsSaves() throws InterruptedException {
 		long deadline = System.currentTimeMillis() + SETTINGS_SAVE_TIMEOUT_MILLIS;
 		while (isSettingsSavePending()) {
 			if (System.currentTimeMillis() > deadline)
