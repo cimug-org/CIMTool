@@ -666,7 +666,10 @@ Architect project files no file can. A flag that does not decide the base, on a
 file beside the Enterprise Architect project file or on one of several flagged
 files, shows ticked and can be unticked, which removes that file's flag alone
 (`Settings.removeSetting()`). The confirmation comes before anything is
-written, so Cancel leaves the page open with nothing changed. On every Apply,
+written, so Cancel leaves the page open with nothing changed. Both
+confirmations take their text from `Task.setBaseSchemaConfirmation()`, which
+puts each file name on a line of its own, since schema file names are often
+long. On every Apply,
 after the namespace is written, `Info.writeBaseSchemaFlag()` flags a base that
 was chosen without a flag, and changes no other file's flag.
 
