@@ -64,6 +64,11 @@ public class BaseSchemaTests extends WorkspaceTest {
 		schemaFolder = Info.getSchemaFolder(project);
 		base = importSchema("Base.xmi", BASE_NS);
 		european = importSchema("European.xmi", EUROPEAN_NS);
+		// The settings first load during the first import, when Base.xmi is the only
+		// schema file, so the base CIM schema migration flags it. Every test starts
+		// from an older two-file project with no flag, so the flag is removed.
+		CIMToolPlugin.getSettings().removeSetting(base, Info.CANONICAL_SCHEMA);
+		waitForSettingsSaves();
 	}
 
 	@Override
