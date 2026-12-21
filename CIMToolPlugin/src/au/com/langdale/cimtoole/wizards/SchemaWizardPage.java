@@ -27,6 +27,7 @@ import org.eclipse.jface.viewers.IStructuredSelection;
 import org.eclipse.swt.widgets.Button;
 import org.eclipse.swt.widgets.Label;
 
+import au.com.langdale.cimtoole.CIMToolPlugin;
 import au.com.langdale.cimtoole.project.Info;
 import au.com.langdale.cimtoole.project.Task;
 import au.com.langdale.cimtoole.registries.ModelParserRegistry;
@@ -126,7 +127,24 @@ public class SchemaWizardPage extends FurnishedWizardPage {
 
 	private TextBinding source = new TextBinding(Validators.OPTIONAL_EXTANT_FILE);
 	private LocalFileBinding filename;
-	private RadioTextBinding namespace = new RadioTextBinding(Validators.NAMESPACE, NAMESPACE);
+	/**
+	 * The Namespace URI field. It starts empty and the user chooses, except on a
+	 * re-import, where it starts at the file's own namespace (issue #391). It is
+	 * checked only once a file is chosen, so a new project without a schema is
+	 * not held up.
+	 */
+	private RadioTextBinding namespace = new RadioTextBinding(new Validator() {
+		@Override
+		public String validate(String value) {
+			if (source.getText().length() == 0)
+				return null;
+			return ImportNamespace.validate(value);
+		}
+	}, "");
+	/** The value the page last filled into the Namespace URI field. */
+	private String namespaceFilled = "";
+	/** The target file the Namespace URI field was last filled for. */
+	private String namespaceTarget;
 	private CheckBoxBinding mergeShadowExtensions;
 	private CheckBoxBinding selfHealingOnScheamImport;
 	private DependentCheckBoxBinding shouldGenerateReport;
@@ -207,7 +225,8 @@ public class SchemaWizardPage extends FurnishedWizardPage {
 		public void refresh() {
 			super.refresh();
 			for (int ix = 0; ix < radios.length; ix++) {
-				boolean selected = values[ix].equals(getValue());
+				// An empty field selects no button, even one whose value is empty
+				boolean selected = getText().length() > 0 && values[ix].equals(getValue());
 				// Only touch a radio button whose state changes: setting the
 				// selection again on every refresh leaves Windows not painting
 				// the radio buttons until the mouse passes over them.
@@ -468,6 +487,8 @@ public class SchemaWizardPage extends FurnishedWizardPage {
 					populateCurrentSchemaNS(file);
 				else
 					populateCurrentSchemaNS(project);
+
+				refreshNamespaceField(exists);
 				
 				if (exists && !getButton("replace").getSelection()) {
 					return "The selected schema already exists in the project. Check 'Replace existing schema' to proceed.";
@@ -516,6 +537,27 @@ public class SchemaWizardPage extends FurnishedWizardPage {
 				if (!baseChoice.isEnabled())
 					base.setSelection(baseChoice.isChecked());
 				baseButton = base;
+			}
+
+			/**
+			 * Fills the Namespace URI field when the target file changes: a re-import
+			 * takes the file's own namespace, and any other file starts empty, unless
+			 * the user typed or chose the field's value (issue #391).
+			 */
+			private void refreshNamespaceField(boolean exists) {
+				String target = file.getFullPath().toString();
+				if (target.equals(namespaceTarget))
+					return;
+				namespaceTarget = target;
+				String own = exists ? CIMToolPlugin.getSettings().getSetting(file, Info.SCHEMA_NAMESPACE) : null;
+				String next = ImportNamespace.afterTargetChange(own, namespace.getText(), namespaceFilled);
+				if (next == null)
+					return;
+				namespaceFilled = next;
+				if (!next.equals(namespace.getText())) {
+					namespace.setText(next);
+					namespace.refresh();
+				}
 			}
 
 			private void populateCurrentSchemaNS(IProject project) {
