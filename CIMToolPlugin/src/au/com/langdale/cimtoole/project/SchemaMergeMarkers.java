@@ -141,7 +141,8 @@ public final class SchemaMergeMarkers {
 			return "Tick \"" + SchemaMerger.BASE_SCHEMA_PROPERTY_LABEL
 					+ "\" on the Properties page of the schema file that is the base" + QUICK_FIX;
 		case BASE_SCHEMA_HEADERS:
-			return "Edit the file so that it declares one owl:Ontology header, or make another schema file the base.";
+			return "Edit the file so that one of its owl:Ontology headers imports the others, or so that it declares "
+					+ "only one, or make another schema file the base.";
 		case BASE_SCHEMA_INVALID_URI:
 			return "Correct the file's owl:Ontology header so that its URI is the schema namespace without the trailing '#'.";
 		case BASE_SCHEMA_NO_HEADER:

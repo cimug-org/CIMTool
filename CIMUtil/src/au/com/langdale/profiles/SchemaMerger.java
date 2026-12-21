@@ -128,7 +128,10 @@ public class SchemaMerger {
 		NO_BASE_SCHEMA(true),
 		/** More than one schema file is flagged as the base. */
 		MULTIPLE_BASE_SCHEMAS(true),
-		/** The base schema file declares more than one ontology header. */
+		/**
+		 * The base schema file declares several ontology headers, and not exactly one
+		 * of them is imported by none of the others.
+		 */
 		BASE_SCHEMA_HEADERS(true),
 		/** The base schema file's ontology header is a blank node or its URI contains '#'. */
 		BASE_SCHEMA_INVALID_URI(true),
@@ -391,7 +394,14 @@ public class SchemaMerger {
 	}
 
 	/**
-	 * Adds the base's header and its imports of every other file's headers.
+	 * Adds the base's header and its imports of every other header: the other
+	 * files' headers and, when the base declares several, the base's own other
+	 * headers. A base with several headers is used when exactly one of them is
+	 * imported by none of the others, through the base's own
+	 * {@code owl:imports}, which is the test {@link OntModel#getValidOntology()}
+	 * applies to the merged schema; a merged schema file written by CIMTool has
+	 * that shape. The base's own imports are hidden from the merged schema like
+	 * every file's, so its other headers are imported again here.
 	 *
 	 * @return false if the base's header cannot be used
 	 */
@@ -400,15 +410,21 @@ public class SchemaMerger {
 		Set baseHeaders = headers(base.getModel());
 		OntResource header;
 
+		OntResource declared = null;
 		if (baseHeaders.size() > 1) {
-			problems.add(new Problem(ProblemType.BASE_SCHEMA_HEADERS, Collections.singletonList(base),
-					base.getName() + " declares more than one ontology header (" + uris(baseHeaders)
-							+ "), so the base CIM ontology cannot be identified"));
-			return false;
+			declared = rootHeader(baseHeaders);
+			if (declared == null) {
+				problems.add(new Problem(ProblemType.BASE_SCHEMA_HEADERS, Collections.singletonList(base),
+						base.getName() + " declares several ontology headers (" + uris(baseHeaders)
+								+ "), and not exactly one of them is imported by none of the others,"
+								+ " so the base CIM ontology cannot be identified"));
+				return false;
+			}
+		} else if (baseHeaders.size() == 1) {
+			declared = (OntResource) baseHeaders.iterator().next();
 		}
 
-		if (baseHeaders.size() == 1) {
-			OntResource declared = (OntResource) baseHeaders.iterator().next();
+		if (declared != null) {
 			if (!declared.isURIResource() || declared.getURI().contains("#")) {
 				problems.add(new Problem(ProblemType.BASE_SCHEMA_INVALID_URI, Collections.singletonList(base),
 						base.getName() + "'s ontology header " + (declared.isURIResource() ? declared.getURI() : "has no URI")
@@ -427,8 +443,6 @@ public class SchemaMerger {
 		}
 
 		for (SchemaFile file : files) {
-			if (file == base)
-				continue;
 			for (Iterator it = headers(file.getModel()).iterator(); it.hasNext();) {
 				OntResource other = (OntResource) it.next();
 				if (!other.equals(header))
@@ -436,6 +450,28 @@ public class SchemaMerger {
 			}
 		}
 		return true;
+	}
+
+	/**
+	 * The one header that no other header imports, or null if there is none (a
+	 * cycle) or more than one (headers not connected to one root).
+	 */
+	private static OntResource rootHeader(Set headers) {
+		OntResource root = null;
+		for (Iterator it = headers.iterator(); it.hasNext();) {
+			OntResource candidate = (OntResource) it.next();
+			boolean imported = false;
+			for (Iterator others = headers.iterator(); others.hasNext() && !imported;) {
+				OntResource other = (OntResource) others.next();
+				imported = !other.equals(candidate) && other.hasProperty(OWL2.imports, candidate);
+			}
+			if (!imported) {
+				if (root != null)
+					return null;
+				root = candidate;
+			}
+		}
+		return root;
 	}
 
 	private static Set headers(OntModel model) {

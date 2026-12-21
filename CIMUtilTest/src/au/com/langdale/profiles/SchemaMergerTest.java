@@ -134,6 +134,58 @@ class SchemaMergerTest {
 		assertNull(ontology(result));
 	}
 
+	/**
+	 * A base file whose headers have one root, the shape of a merged schema file
+	 * written by CIMTool, is accepted: the root is the project's ontology, and the
+	 * merged schema imports the base's other headers too, since the file's own
+	 * imports are hidden (issue #391).
+	 */
+	@Test
+	void baseWhoseHeadersHaveOneRootIsAccepted() {
+		SchemaFile base = file("merged.owl", CIM, true);
+		OntModel model = base.getModel();
+		OntResource root = model.createIndividual(CIM, OWL2.Ontology);
+		root.addProperty(OWL2.imports, model.createIndividual(EXTENSIONS, OWL2.Ontology));
+		root.addProperty(OWL2.imports, model.createIndividual(MAPPING, OWL2.Ontology));
+		Result result = SchemaMerger.merge(Arrays.asList(base, file("eu.xmi", EUROPEAN, false)));
+		assertSame(base, result.getBase());
+		assertTrue(result.getProblems().isEmpty(), result.getProblems().toString());
+		assertEquals(CIM, ontology(result));
+	}
+
+	/**
+	 * A chain of imports has one root, the header no other imports, so the base
+	 * is accepted, as getValidOntology() would accept the merged schema
+	 * (issue #391).
+	 */
+	@Test
+	void baseWhoseHeadersFormAChainIsAccepted() {
+		SchemaFile base = file("merged.owl", CIM, true);
+		OntModel model = base.getModel();
+		OntResource extensions = model.createIndividual(EXTENSIONS, OWL2.Ontology);
+		model.createIndividual(CIM, OWL2.Ontology).addProperty(OWL2.imports, extensions);
+		extensions.addProperty(OWL2.imports, model.createIndividual(MAPPING, OWL2.Ontology));
+		Result result = SchemaMerger.merge(Arrays.asList(base, file("eu.xmi", EUROPEAN, false)));
+		assertSame(base, result.getBase());
+		assertTrue(result.getProblems().isEmpty(), result.getProblems().toString());
+		assertEquals(CIM, ontology(result));
+	}
+
+	/** Headers that import each other have no root, so the base is a problem (issue #391). */
+	@Test
+	void baseWhoseHeadersImportEachOtherHasNoBase() {
+		SchemaFile base = file("merged.owl", CIM, true);
+		OntModel model = base.getModel();
+		OntResource cim = model.createIndividual(CIM, OWL2.Ontology);
+		OntResource extensions = model.createIndividual(EXTENSIONS, OWL2.Ontology);
+		cim.addProperty(OWL2.imports, extensions);
+		extensions.addProperty(OWL2.imports, cim);
+		Result result = SchemaMerger.merge(Arrays.asList(base, file("eu.xmi", EUROPEAN, false)));
+		assertNull(result.getBase());
+		assertEquals(ProblemType.BASE_SCHEMA_HEADERS, onlyProblem(result));
+		assertNull(ontology(result));
+	}
+
 	@Test
 	void baseHeaderWithHashHasNoBase() {
 		SchemaFile base = file("cim.owl", CIM + "#", true);

@@ -258,8 +258,8 @@ public class CIMToolCLI {
 					+ "\" on the Properties page of the schema file that is the base,\n"
 					+ "  or mark that file in .cimtool-settings, for example:\n" + example;
 		case BASE_SCHEMA_HEADERS:
-			return "  To fix: edit " + file + " so that it declares one owl:Ontology header,\n"
-					+ "  or make another schema file the base CIM schema.";
+			return "  To fix: edit " + file + " so that one of its owl:Ontology headers imports the others,\n"
+					+ "  or so that it declares only one, or make another schema file the base CIM schema.";
 		case BASE_SCHEMA_INVALID_URI:
 			return "  To fix: correct the owl:Ontology header in " + file
 					+ " so that its URI is the schema namespace without the trailing '#'.";

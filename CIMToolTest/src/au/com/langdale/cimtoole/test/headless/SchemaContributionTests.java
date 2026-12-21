@@ -21,6 +21,7 @@ import au.com.langdale.cimtoole.project.Task;
 import au.com.langdale.cimtoole.test.ProjectTest;
 import au.com.langdale.kena.Format;
 import au.com.langdale.kena.OntModel;
+import au.com.langdale.profiles.SchemaMerger;
 
 /**
  * Every file in a project's Schema folder that the merged schema includes,
@@ -224,6 +225,44 @@ public class SchemaContributionTests extends ProjectTest {
 		long artifact = artifact().getModificationStamp();
 		build();
 		assertEquals("profile artifact left alone", artifact, artifact().getModificationStamp());
+	}
+
+	/**
+	 * The merged schema export of a project with a mapping file takes the base CIM
+	 * schema's ontology, not the mapping's, as its default namespace (issue #391).
+	 */
+	public final void testMergedSchemaExportWithAMappingHasTheBaseNamespace() throws CoreException {
+		buildProject(MERGED_SCHEMA);
+		createMapping(MAPPING_NS);
+		build();
+		String base = CIMToolPlugin.getCache().getMergedOntologyWait(schemaFolder).getValidOntology().getURI();
+		assertEquals(base + "#", export().getNsPrefixMap().getNsPrefixURI(""));
+		assertFalse("not the mapping's namespace", MAPPING_NS.equals(base + "#"));
+	}
+
+	/**
+	 * A merged schema export, which declares the base's header and the mapping's,
+	 * imported as the only schema file of a project, is accepted as its base CIM
+	 * schema with no problem, and gives the same ontology (issue #391).
+	 */
+	public final void testMergedSchemaExportIsAcceptedAsABaseSchema() throws Exception {
+		buildProject(MERGED_SCHEMA);
+		createMapping(MAPPING_NS);
+		build();
+		String base = CIMToolPlugin.getCache().getMergedOntologyWait(schemaFolder).getValidOntology().getURI();
+		java.io.File copy = java.io.File.createTempFile("merged", ".owl");
+		copy.deleteOnExit();
+		java.nio.file.Files.copy(project.getFile(MERGED_SCHEMA).getLocation().toFile().toPath(), copy.toPath(),
+				java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+		workspace.run(Task.removeSchema(schema), monitor);
+		mapping.delete(true, monitor);
+		IFile merged = schemaFolder.getFile("Merged.owl");
+		workspace.run(Task.importSchema(merged, copy.getAbsolutePath(), base + "#", MERGE_SHADOW_EXTENSIONS,
+				SELF_HEAL_ON_IMPORT), monitor);
+		SchemaMerger.Result result = CIMToolPlugin.getCache().getSchemaMergeWait(schemaFolder);
+		assertEquals(merged.getName(), result.getBase().getName());
+		assertTrue(result.getProblems().toString(), result.getProblems().isEmpty());
+		assertEquals(base, CIMToolPlugin.getCache().getMergedOntologyWait(schemaFolder).getValidOntology().getURI());
 	}
 
 	/**
