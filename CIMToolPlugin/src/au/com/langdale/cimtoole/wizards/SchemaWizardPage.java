@@ -354,6 +354,7 @@ public class SchemaWizardPage extends FurnishedWizardPage {
 						Group(CheckBox("replace", "Replace existing schema.")),
 						Group(CheckBox("base", "Make this schema the project's base CIM schema (canonical CIM)")),
 						Group(Label("base-hint", "")),
+						Group(Label("")),
 						Group(Label("* Set this under Window > Preferences > CIMTool")), Group(Label("")),
 						Group(HRule()),
 						Group(Grid(Group(Label("CIMTool Model Integrity Reporting:")),
