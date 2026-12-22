@@ -319,8 +319,7 @@ resource changes. It can also be triggered manually via **Project > Build Projec
 ### The Base CIM Schema
 
 `Cache` merges each project's schema files with `SchemaMerger` (see the CIMUtil
-documentation), so that profiles are built against the project's base CIM schema
-([Issue #391](https://github.com/cimug-org/CIMTool/issues/391)). The files
+documentation), so that profiles are built against the project's base CIM schema. The files
 merged are those directly in the `Schema` folder that `SchemaFiles` identifies,
 together with the extensions of the parsers registered through `model_parser`,
 such as the Ecore types. `Info.contributesToSchema()` applies the same rule to

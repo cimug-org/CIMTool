@@ -224,7 +224,7 @@ The compliance check runs when an EA project schema is imported through the New 
 
 `SchemaMerger` in `profiles/` merges a project's schema files into the single
 schema that profiles are built against, and makes the project's base CIM schema
-its ontology ([Issue #391](https://github.com/cimug-org/CIMTool/issues/391)). Both the `cimtool-cli` merge and the CIMTool
+its ontology. Both the `cimtool-cli` merge and the CIMTool
 plug-in's schema cache use it.
 
 `SchemaFiles` defines which files directly in a project's `Schema` folder the
