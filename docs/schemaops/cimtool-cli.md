@@ -276,6 +276,18 @@ The `--list-builders` output shows each builder's type in parentheses. There are
 
 The eight AsciiDoc builders were registered as `TEXT` in 2.3.0 and are registered as `ASCIIDOC` beginning with 2.3.1.
 
+### Changes in 2.4.0
+
+If you are upgrading from 2.3.1, the following behavior changed. A project whose base CIM schema can't be identified, or has a problem, now stops the run with exit code `2`, and the CLI prints how to fix it, so check your projects before upgrading your pipeline.
+
+| Change | 2.3.1 behavior | 2.4.0 behavior |
+|---|---|---|
+| Schema the profiles are built against | All schema files were merged with no base CIM schema, so output from a project whose files declared more than one ontology could have an empty ontology URI | The project's base CIM schema: its Enterprise Architect project file, otherwise the schema file flagged as the base in `.cimtool-settings`, otherwise its only schema file. The CLI prints the base it uses |
+| Several schema files, none flagged as the base, and no Enterprise Architect project file | Every profile was built | Nothing is generated; the CLI prints the problem and how to choose a base, and exits with code `2` |
+| Two schema files flagged as the base, two Enterprise Architect project files, a base whose ontology headers have no single root, or a base whose ontology URI is not valid | Every profile was built | Nothing is generated; the CLI prints the problem and how to fix it, and exits with code `2` |
+
+A project with an Enterprise Architect project file, or with only one schema file, needs no change. For any other project, open it in **CIMTool** 2.4.0 and choose the base once, with **Quick Fix** on the error marker or on a schema file's **Properties -> CIMTool** page, then commit the updated `.cimtool-settings`. A base schema file may declare several ontology headers when exactly one of them is imported by none of the others.
+
 ### Changes in 2.3.1
 
 If you are upgrading from 2.3.0, the following behavior changed. The first three convert command lines that 2.3.0 accepted into invalid arguments errors (exit code `1`), so review your pipeline scripts before upgrading.
