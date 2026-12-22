@@ -461,6 +461,7 @@ public class SchemaWizardPage extends FurnishedWizardPage {
 			@Override
 			public String validate() {
 				if (source.getText().length() == 0) {
+					clearFileChoices();
 					if (expectNewProject) {
 						return null;
 					} else {
@@ -470,8 +471,10 @@ public class SchemaWizardPage extends FurnishedWizardPage {
 				}
 				IProject project = expectNewProject ? newProject : projects.getProject();
 				file = filename.getFile(Info.getSchemaFolder(project));
-				if (file == null)
+				if (file == null) {
+					clearFileChoices();
 					return "A project resource name is required";
+				}
 
 				boolean exists = file.exists();
 				getButton("replace").setEnabled(exists);
@@ -499,6 +502,28 @@ public class SchemaWizardPage extends FurnishedWizardPage {
 					return check;
 				// Last, so that everything above is refreshed while the field is empty
 				return ImportNamespace.validate(namespace.getText());
+			}
+
+			/**
+			 * Disables and clears the "Replace existing schema." and "base CIM schema"
+			 * checkboxes and the hint line while no file or resource name is known,
+			 * since nothing can be replaced and there is no base CIM schema choice to
+			 * make. Called only on the paths of validate() that return before the
+			 * checkboxes are set, so a choice the user made for a file is kept.
+			 */
+			private void clearFileChoices() {
+				Button replace = getButton("replace");
+				replace.setEnabled(false);
+				replace.setSelection(false);
+				Button base = getButton("base");
+				base.setEnabled(false);
+				base.setSelection(false);
+				baseChoiceTarget = null;
+				Label hint = getLabel("base-hint");
+				if (!hint.getText().isEmpty()) {
+					hint.setText("");
+					hint.requestLayout();
+				}
 			}
 
 			/**
