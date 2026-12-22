@@ -70,17 +70,25 @@ Format | Description | Pros | Cons
 
 ## Importing a Schema File into a CIMTool Project 
 
-To import an `.xmi`, `.eap` or `.eapx` file into **CIMTool**, open the project you'd like to use the schema with and the navigation to the **Select File -> Import** menu. In the Import dialog, expand the CIMTool folder and select Import Schema and click the "Finish" button.
+To import an `.xmi`, `.eap` or `.eapx` file into **CIMTool**, open the project you'd like to use the schema with and navigate to the **File -> Import** menu. In the Import dialog, expand the CIMTool folder, select Import Schema and click the **Next** button.
 
 ![Select Import Schema](../images/ImportSchema.png)
 
-Browse to find the `.xmi`, `.eap` or `.eapx` file then select the checkboxes next to the project(s) you want to import the schema file into. 
+Browse to find the `.xmi`, `.eap` or `.eapx` file, then select the checkboxes next to the project(s) you want to import the schema file into.
 
-Next specify the namespace to be associated with your imported CIM schema. The set of radio buttons provide the default namespaces for the most recent release of the CIM. The "Preference*" radio button option gives a generic namespace which commonly is edited as needed. If importing an `.xmi` file containing your own custom extension packages you should provide a unique namespace to associate with this "extensions schema". For more information on extensions visit the topic [CIMTool Support for Extension Namespaces](https://cimtool.ucaiug.io/how-to/cimtool-support-for-extension-namespaces/). 
+Next, choose the namespace to associate with the imported schema. The "Namespace URI" field starts empty, with no radio button selected, and the **Finish** button stays disabled until the field holds a namespace. Pick one of the radio buttons or type the URI yourself. The "CIM 16 (2013)", "CIM 17 (CIM100)" and "CIM 18 (CIM101)" radio buttons fill in the normative namespace of that CIM release. "Current Schema NS" fills in the namespace already recorded for a schema file of the same name. "Preference*" fills in the Schema Namespace preference set under **Window -> Preferences -> CIMTool**, a generic placeholder unless you have changed it. When you re-import a schema file that is already in the project, the field starts at that file's recorded namespace, so the namespace stays the same unless you change it. If importing an `.xmi` file containing your own custom extension packages you should provide a unique namespace to associate with this "extensions schema". For more information on extensions visit the topic [CIMTool Support for Extension Namespaces](https://cimtool.ucaiug.io/how-to/cimtool-support-for-extension-namespaces/).
 
-Finally, if loading changes over an existing schema with the same name be sure to select the "Replace existig schema" checkbox.
+If the file has the same name as a schema already in the project, select the "Replace existing schema" checkbox to load it over that schema.
 
-![Import Schema Dialog](../images/ImportSchemaDialog.png "Import Schema Dailog")
+![Import Schema Dialog](../images/ImportSchemaDialog.png "Import Schema Dialog")
+
+### The Project's Base CIM Schema
+
+Every project has one base CIM schema: the schema file against which its profiles are built, and whose namespace becomes the project's namespace. The "Make this schema the project's base CIM schema (canonical CIM)" checkbox decides whether the imported file becomes it, and the line beneath the checkbox explains the choice. The first schema file of a project is always its base CIM schema, and so is an Enterprise Architect project file, since a project holds only one. Leave the checkbox unselected for an extension schema imported alongside the base.
+
+When an import would change the base CIM schema, **CIMTool** asks first. The "Change the base CIM schema" dialog explains why the file becomes the base and offers three choices: **Remove It** removes the previous base and its companion files from the project, for example when the new file is a later CIM release; **Keep It** keeps the previous base as one of the project's schema files, for example an extension that was the base only because it was imported first; **Cancel**, the default, stops the import. Importing an Enterprise Architect project file into a project that already has one opens the "Replace the Enterprise Architect project file" dialog, which offers **Replace** or **Cancel**.
+
+You can also change the base CIM schema later, on a schema file's **Properties -> CIMTool** page, with the "This schema is the project's base CIM schema (canonical CIM)" checkbox. When a project has no base CIM schema, or more than one schema file is marked as its base, the **Problems** view shows an error on the schema files and the project's profiles are not built until it is resolved. Use **Quick Fix** on the error to choose the base.
 
 Once imported the CIM UML will be stored in the **Schema** folder of the project.
 
