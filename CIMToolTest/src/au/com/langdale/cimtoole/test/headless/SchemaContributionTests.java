@@ -4,6 +4,10 @@
  */
 package au.com.langdale.cimtoole.test.headless;
 
+import java.io.InputStream;
+
+import javax.xml.parsers.DocumentBuilderFactory;
+
 import org.eclipse.core.resources.IFile;
 import org.eclipse.core.resources.IFolder;
 import org.eclipse.core.resources.IncrementalProjectBuilder;
@@ -231,12 +235,12 @@ public class SchemaContributionTests extends ProjectTest {
 	 * The merged schema export of a project with a mapping file takes the base CIM
 	 * schema's ontology, not the mapping's, as its default namespace (issue #391).
 	 */
-	public final void testMergedSchemaExportWithAMappingHasTheBaseNamespace() throws CoreException {
+	public final void testMergedSchemaExportWithAMappingHasTheBaseNamespace() throws Exception {
 		buildProject(MERGED_SCHEMA);
 		createMapping(MAPPING_NS);
 		build();
 		String base = CIMToolPlugin.getCache().getMergedOntologyWait(schemaFolder).getValidOntology().getURI();
-		assertEquals(base + "#", export().getNsPrefixMap().getNsPrefixURI(""));
+		assertEquals(base + "#", defaultNamespace(project.getFile(MERGED_SCHEMA)));
 		assertFalse("not the mapping's namespace", MAPPING_NS.equals(base + "#"));
 	}
 
@@ -279,6 +283,18 @@ public class SchemaContributionTests extends ProjectTest {
 		workspace.build(IncrementalProjectBuilder.FULL_BUILD, monitor);
 		assertTrue("profile artifact built", artifact().exists());
 		assertTrue("merged schema built", project.getFile(mergedSchemaPath).exists());
+	}
+
+	/**
+	 * The default namespace the file's root element declares. Read from the XML,
+	 * since a parsed model does not keep the file's namespace prefixes.
+	 */
+	private static String defaultNamespace(IFile file) throws Exception {
+		DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+		factory.setNamespaceAware(true);
+		try (InputStream in = file.getContents()) {
+			return factory.newDocumentBuilder().parse(in).getDocumentElement().lookupNamespaceURI(null);
+		}
 	}
 
 	/** Reads the merged schema export written by the build. */
