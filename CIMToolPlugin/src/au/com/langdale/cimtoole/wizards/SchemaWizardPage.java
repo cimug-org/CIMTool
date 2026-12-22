@@ -382,6 +382,12 @@ public class SchemaWizardPage extends FurnishedWizardPage {
 					selfHealingOnScheamImport.bind(Info.SELF_HEAL_ON_IMPORT.getLocalName(), this);
 				} else {
 					projects.bind("projects", this);
+					// While no project is ticked, the project list's own check stops the
+					// page's validate() from running, so the file choices are cleared here.
+					getCheckboxTableViewer("projects").addCheckStateListener(event -> {
+						if (getCheckboxTableViewer("projects").getCheckedElements().length == 0)
+							clearFileChoices();
+					});
 					if (projects.getProject() != null) {
 						String ns;
 						try {
@@ -421,6 +427,9 @@ public class SchemaWizardPage extends FurnishedWizardPage {
 					getButton("include-extensions").setEnabled(false);
 					getButton("include-normative").setEnabled(false);
 				}
+				// A binding's own check can stop validate() from running at all, so the
+				// file choices start cleared rather than at SWT's enabled default.
+				clearFileChoices();
 			}
 
 			@Override
@@ -508,8 +517,9 @@ public class SchemaWizardPage extends FurnishedWizardPage {
 			 * Disables and clears the "Replace existing schema." and "base CIM schema"
 			 * checkboxes and the hint line while no file or resource name is known,
 			 * since nothing can be replaced and there is no base CIM schema choice to
-			 * make. Called only on the paths of validate() that return before the
-			 * checkboxes are set, so a choice the user made for a file is kept.
+			 * make. Called when the page is built, when no project is ticked, and on
+			 * the paths of validate() that return before the checkboxes are set, so a
+			 * choice the user made for a file is kept.
 			 */
 			private void clearFileChoices() {
 				Button replace = getButton("replace");
