@@ -404,7 +404,7 @@ The UCA Users Group EV code signing key (used to sign all UCA open source projec
 - **Token Passcode**: the user PIN that protects the code signing key, with a maximum of **15** retries on this token. SAC calls it the Token Passcode; the signing script calls it the token PIN, and `keytool` and `jarsigner` ask for it as the "keystore password". All three are the same value, and every wrong entry counts against the same counter. **A successful login does not restore the counter on this token.** In November 2026, after a sequence of failed attempts, a successful `keytool` login left SAC reporting 5 of 15 retries remaining, unchanged after the token was removed and reinserted. Each failed attempt should therefore be treated as permanently spent until the token is unlocked, as described in *Recovering a locked token* below.
 - **Digital Signature PIN / PUK**: a separate PIN object (maximum 3 retries each) that exists on the token but does **not** protect the code signing key. Its much tighter limit is a hazard only if a signing operation is mistakenly bound to it.
 
-To confirm which PIN protects the signing key, open the certificate's **Private key** detail in SafeNet Authentication Client (SAC): Advanced View → Tokens → IdenTrust Token → User certificates → the certificate. The field **Token authentication on board** reading **No** confirms the key is gated by the standard Token Passcode rather than a separate on-board authentication object. On this token the signing key uses the **eToken Base Cryptographic Provider** with key specification **AT_KEYEXCHANGE**, gated by the Token Passcode.
+To confirm which PIN protects the signing key, open the certificate's **Private key** detail in SafeNet Authentication Client (SAC): Advanced View > Tokens > IdenTrust Token > User certificates > the certificate. The field **Token authentication on board** reading **No** confirms the key is gated by the standard Token Passcode rather than a separate on-board authentication object. On this token the signing key uses the **eToken Base Cryptographic Provider** with key specification **AT_KEYEXCHANGE**, gated by the Token Passcode.
 
 ![SafeNet Authentication Client private key detail showing the signing key gated by the Token Passcode. Token authentication on board reads No, with key specification AT_KEYEXCHANGE](readme-images/SAC_Private_Key_PIN_Binding.png)
 
@@ -438,7 +438,7 @@ The serial numbers, thumbprint and alias shown in this section are those of the 
 
 Confirm both values before a signing session, and always after the certificate has been renewed or reissued. Only step 4 requires the token PIN.
 
-1. **Check for more than one certificate.** In SafeNet Authentication Client (SAC), open Advanced View and expand Tokens → IdenTrust Token → User certificates. Each entry named **UCA USERS GROUP** is a certificate on the token. More than one entry means that a renewal or reissue has left an earlier certificate behind.
+1. **Check for more than one certificate.** In SafeNet Authentication Client (SAC), open Advanced View and expand Tokens > IdenTrust Token > User certificates. Each entry named **UCA USERS GROUP** is a certificate on the token. More than one entry means that a renewal or reissue has left an earlier certificate behind.
 
    ![SafeNet Authentication Client listing two UCA USERS GROUP entries under User certificates](readme-images/SAC_User_Certificates.png)
 

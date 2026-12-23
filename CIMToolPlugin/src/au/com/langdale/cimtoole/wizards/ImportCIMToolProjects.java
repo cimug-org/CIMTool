@@ -39,7 +39,7 @@ import au.com.langdale.util.Jobs;
  * project.
  *
  * <pre>
- * This wizard appears in <em>File -> Import -> CIMTool -> Import CIMTool Projects
+ * This wizard appears in <em>File > Import > CIMTool > Import CIMTool Projects
  * </pre>
  */
 @SuppressWarnings("restriction")
