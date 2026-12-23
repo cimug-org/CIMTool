@@ -216,10 +216,11 @@ public class CLISettings implements GlobalPreferences {
 	}
 
 	/**
-	 * Lists the project's schema files: every file under the project's
-	 * {@code Schema} folder, at any depth, that the merged schema includes
-	 * ({@link SchemaFiles}), in the order in which they are merged. The files are
-	 * found in the folder itself, as CIMTool finds them, so a file with no entry in
+	 * Lists the project's schema files: every file directly in the project's
+	 * {@code Schema} folder that the merged schema includes ({@link SchemaFiles}),
+	 * in the order in which they are merged. Files in folders beneath the
+	 * {@code Schema} folder are not included. The files are found in the folder
+	 * itself, as CIMTool finds them, so a file with no entry in
 	 * {@code .cimtool-settings}, such as a schema mapping file, is included, and an
 	 * entry for a file that no longer exists is ignored. Ecore schema files are
 	 * included, so that the CLI can report each one it does not read
