@@ -1,5 +1,5 @@
 # Create a Project
-To create a new project. Select File -> New -> CIMTool Project.
+To create a new project. Select File > New > CIMTool Project.
 
 ![CreateNewProject.png](../images/CreateNewProject.png "Create New Project")
 
@@ -13,7 +13,7 @@ In the next dialog box that appears. select whether or not you want to include c
 
 Here we have specified a project without copyrights for now. Click 'Next' or 'Finish' depending on whether you will be specifying a CIM schema for your project at this time. It is suggested, but not required, to specify your schema while creating your project by clicking 'Next'.
 
-Note:  it is possible to add copyrights later to your project via 'File -> Import...'
+Note:  it is possible to add copyrights later to your project via 'File > Import...'
 
 ![ProjectCopyrightTemplatesConfig2.png](../images/ProjectCopyrightTemplatesConfig2.png "Project Copyright Templates")
 

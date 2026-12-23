@@ -23,7 +23,7 @@ Select the **OK** button, and the workbench view will appear
 
 !!! tip
 
-    It is recommended not to add, modify or delete anything inside a workspace directory manually or with tools other than **CIMTool** to prevent corrupting your project. However, if you ever see a message indicating 'resource out of sync', you can usually correct it by using File -> Refresh or pressing F5.
+    It is recommended not to add, modify or delete anything inside a workspace directory manually or with tools other than **CIMTool** to prevent corrupting your project. However, if you ever see a message indicating 'resource out of sync', you can usually correct it by using File > Refresh or pressing F5.
 
 ## CIMTool releases before 2.0.0: installing Java
 This section applies only to **CIMTool** releases before 2.0.0. Releases 2.0.0 and later include Java, so you can skip it.
