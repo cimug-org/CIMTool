@@ -106,6 +106,12 @@ public class Templates {
 			} else {
 				widget = assembly.getToolkit().createButton(parent, text, style);
 			}
+
+			// On a dialog page the toolkit has no background colour. A radio button that
+			// still has its own text colour is then painted over when Windows redraws it
+			// to show the keyboard underlines, and loses its circle. Use the system colour.
+			if ((style & SWT.RADIO) != 0 && assembly.getToolkit().getColors().getBackground() == null)
+				widget.setForeground(null);
 			
 			if (readOnly)
 				widget.setEnabled(false);
