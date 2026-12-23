@@ -658,9 +658,9 @@ public class ProfileSerializer extends AbstractReader {
 	/**
 	 * Sets the {@code baseClass} attribute of an element that references a profile
 	 * class, together with the {@code unresolved} attribute that accompanies every
-	 * {@code baseClass} (issue #387). When the schema does not declare the class
-	 * the profile names, {@code baseClass} is that class rather than the
-	 * {@code owl:Thing} sentinel, and {@code unresolved} is {@code true}.
+	 * {@code baseClass}. When the schema does not declare the class the profile
+	 * names, {@code baseClass} is that class rather than the {@code owl:Thing}
+	 * sentinel, and {@code unresolved} is {@code true}.
 	 */
 	private void setBaseClass(Element elem, ProfileNode node) throws SAXException {
 		OntResource unresolved = node.getProfile() != null ? node.getProfile().getUnresolvedBase() : null;
@@ -670,8 +670,7 @@ public class ProfileSerializer extends AbstractReader {
 
 	/**
 	 * Sets the {@code baseClass} attribute from a class taken directly from the
-	 * schema, such as the range of a schema property, which is always resolved
-	 * (issue #387).
+	 * schema, such as the range of a schema property, which is always resolved.
 	 */
 	private void setSchemaBaseClass(Element elem, OntResource schemaClass) throws SAXException {
 		elem.set("baseClass", schemaClass.getURI());
@@ -682,8 +681,8 @@ public class ProfileSerializer extends AbstractReader {
 	 * Sets the {@code baseClass} attribute from a class URI that the serializer
 	 * builds itself rather than takes from the profile or the schema, such as the
 	 * {@code UnitSymbol} and {@code UnitMultiplier} classes referenced by the
-	 * {@code unit} and {@code multiplier} elements of a flattened CIMDatatype
-	 * (issue #387). Nothing guarantees that the schema declares such a class, so
+	 * {@code unit} and {@code multiplier} elements of a flattened CIMDatatype.
+	 * Nothing guarantees that the schema declares such a class, so
 	 * {@code unresolved} is {@code true} unless it does.
 	 */
 	private void setDeclaredBaseClass(Element elem, String classURI) throws SAXException {
@@ -696,7 +695,7 @@ public class ProfileSerializer extends AbstractReader {
 		/** 
 		 * A supertype whose own superclass chain leads back to the class being
 		 * written closes a cycle. It is left out so that no builder receives a
-		 * cyclic hierarchy. ProfileValidator reports the cycle (issue #387).
+		 * cyclic hierarchy. ProfileValidator reports the cycle.
 		 */ 
 		Node parent = node.getParent();
 		if (parent instanceof NaturalNode) {

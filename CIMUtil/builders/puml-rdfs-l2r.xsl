@@ -925,7 +925,7 @@
 			<xsl:when test="a:SuperType[@baseClassIsShadowExtension = 'false']">
 				<!--
 					Each normative supertype is looked up by its name AND its baseClass, one
-					SuperType at a time (issue #387). Neither key is safe on its own:
+					SuperType at a time. Neither key is safe on its own:
 
 					- baseClass alone: several profile classes can share a base class. When a
 					  class and its supertype share one, the lookup also matches the class

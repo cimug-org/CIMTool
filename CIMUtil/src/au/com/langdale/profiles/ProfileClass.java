@@ -39,7 +39,7 @@ public class ProfileClass {
 	/**
 	 * The schema class this profile class names as its base when the schema does
 	 * not declare it, or {@code null}. Set only while {@link #baseClass} is still
-	 * the {@code owl:Thing} sentinel (issue #387).
+	 * the {@code owl:Thing} sentinel.
 	 */
 	private OntResource unresolvedBase;
 	protected Set classes;
@@ -571,7 +571,7 @@ public class ProfileClass {
 	 * Determines whether following profile superclasses, as
 	 * {@link #getSuperClasses()} reports them, from {@code start} leads to
 	 * {@code target}. {@code ProfileSerializer} uses it to keep a cyclic profile
-	 * hierarchy out of the profile XML (issue #387).
+	 * hierarchy out of the profile XML.
 	 *
 	 * @param start     the profile class to start from
 	 * @param target    the profile class looked for
@@ -604,8 +604,7 @@ public class ProfileClass {
 	 * Returns the schema class this profile class names as its base when the
 	 * schema does not declare it. In that case {@link #getBaseClass()} returns the
 	 * {@code owl:Thing} sentinel. Returns {@code null} when the base class
-	 * resolves, and when the profile class names no schema base class at all
-	 * (issue #387).
+	 * resolves, and when the profile class names no schema base class at all.
 	 *
 	 * @return the unresolved base class, or {@code null}
 	 */

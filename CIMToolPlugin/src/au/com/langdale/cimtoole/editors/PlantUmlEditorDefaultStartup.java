@@ -8,7 +8,7 @@ import org.eclipse.ui.PlatformUI;
 
 /**
  * Makes the plain Text Editor the default editor for PlantUML ({@code *.puml})
- * files (issue #405).
+ * files.
  *
  * <p>
  * CIMTool's PlantUML builders generate these files, so they are read rather

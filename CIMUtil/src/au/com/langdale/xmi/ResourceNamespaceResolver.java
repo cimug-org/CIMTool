@@ -117,7 +117,7 @@ public class ResourceNamespaceResolver implements NamespaceResolver {
 			// namespace Translator assigns to the package containing the resource is
 			// computed from its package path rather than taken from its internal URI.
 			// A package itself, like the global package, is based on the schema
-			// namespace (issue #385).
+			// namespace.
 			if (uniqueNamespaces && !resource.hasProperty(RDF.type, UML.Package) && !p.equals(UML.global_package))
 				if (extraDecoration)
 					return Translator.packageNamespace(defaultNamespace, "/Global" + Translator.pathName(p));

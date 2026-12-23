@@ -3,7 +3,7 @@ package au.com.langdale.util;
 import java.util.regex.Pattern;
 
 /**
- * Namespace utilities that handle both hash and slash namespaces (issue #377).
+ * Namespace utilities that handle both hash and slash namespaces.
  *
  * <h2>Conventions</h2>
  * <p>

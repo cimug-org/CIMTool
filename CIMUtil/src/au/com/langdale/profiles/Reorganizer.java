@@ -218,7 +218,7 @@ public class Reorganizer extends SchemaGenerator {
 	/**
 	 * Give a property the byreference stereotype when the option to set
 	 * associations by reference is checked. Only an association takes it; an
-	 * attribute whose type is an enumeration or compound never does (#462).
+	 * attribute whose type is an enumeration or compound never does.
 	 * 
 	 * @param proxy The class that represents the property within the profile class.
 	 * @param prop  The schema property, as the merged profile and schema model

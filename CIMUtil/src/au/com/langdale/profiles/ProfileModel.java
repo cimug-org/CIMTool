@@ -540,7 +540,7 @@ public class ProfileModel extends JenaTreeModelBase {
 						return AttributeNode.class;
 					}
 				} else if (profile.isReference() && ProfileStereotypes.isAssociation(prop)) {
-					// a byreference stereotype left on an attribute does not make it a reference (#462)
+					// a byreference stereotype left on an attribute does not make it a reference
 					return ReferenceNode.class;
 				} else {
 					return ElementNode.class;

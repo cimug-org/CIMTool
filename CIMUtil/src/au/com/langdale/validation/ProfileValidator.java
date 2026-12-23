@@ -121,10 +121,9 @@ public class ProfileValidator {
 
 	/**
 	 * Report each named profile class whose superclass chain, through other
-	 * named profile classes, leads back to itself (issue #387). Each superclass
-	 * statement on such a chain is reported, with a repair that removes it.
-	 * A class that names itself as its superclass is ignored, as it is by the
-	 * consistency rules.
+	 * named profile classes, leads back to itself. Each superclass statement on
+	 * such a chain is reported, with a repair that removes it. A class that names
+	 * itself as its superclass is ignored, as it is by the consistency rules.
 	 */
 	private void checkSuperClassCycles(Graph result, Graph axioms) {
 		ResIterator classes = target.listSubjectsWithProperty(RDF.type, OWL.Class);

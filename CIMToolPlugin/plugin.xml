@@ -655,14 +655,14 @@
             class="au.com.langdale.cimtoole.views.CIMToolHelpCompanion">
       </startup>
    </extension>
-   <!-- Makes the Text Editor the default for generated PlantUML (*.puml) files (issue #405). -->
+   <!-- Makes the Text Editor the default for generated PlantUML (*.puml) files. -->
    <extension
          point="org.eclipse.ui.startup">
       <startup
             class="au.com.langdale.cimtoole.editors.PlantUmlEditorDefaultStartup">
       </startup>
    </extension>
-   <!-- Hides the Browsing perspective's editor area again when its last editor closes (issue #408). -->
+   <!-- Hides the Browsing perspective's editor area again when its last editor closes. -->
    <extension
          point="org.eclipse.ui.startup">
       <startup

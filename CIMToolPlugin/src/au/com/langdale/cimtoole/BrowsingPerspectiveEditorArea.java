@@ -13,8 +13,7 @@ import org.eclipse.ui.IWorkbenchWindow;
 import org.eclipse.ui.PlatformUI;
 
 /**
- * Hides the editor area of the Browsing perspective again when it has no editors open
- * (issue #408).
+ * Hides the editor area of the Browsing perspective again when it has no editors open.
  *
  * <p>
  * The Browsing perspective is laid out without an editor area (see
