@@ -1,0 +1,81 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN" "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+      <head>
+        <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+        <title>Profile Namespaces</title>
+        <link type="text/css" rel="stylesheet" href="graphic.css" />
+        <script type="text/javascript" src="PLUGINS_ROOT/org.eclipse.help/livehelp.js"></script>
+        <script type="text/javascript" src="viewer.js"></script>
+            
+      </head>
+      <body>
+<div id="header">
+  <img class="watermark" src="images/brand_cimug_mark.svg" alt="" />
+  <div class="brand">
+    <img class="logo" src="images/brand_cimtool_logo.svg" alt="CIMTool" />
+    <div class="divider"></div>
+    <div class="title"><span class="cim">CIM</span>Tool Help</div>
+  </div>
+</div>
+        
+        <div id="main">
+          <div id="content">
+<h1 id="ProfileNamespaces">Profile Namespaces</h1>
+
+<div class="wiki-toc">
+<ol>
+<li><a class="contents" href="#SameNamespacePolicy">Same Namespace Policy</a></li>
+<li><a class="contents" href="#SeparateNamespacePolicy">Separate Namespace Policy</a></li>
+<li><a class="contents" href="#CommonBehaviour">Common Behaviour</a></li>
+</ol>
+</div>
+<p>
+This page covers the namespaces of profiles. For the namespaces of the CIM and its extensions in your schema files, see <a class="internal" href="PLUGINS_ROOT/au.com.langdale.cimtoole.help/html/modeling_extensions_in_the_cim_namespaces.html">Namespaces for Extensions</a>. For a general discussion, see <a class="internal" href="PLUGINS_ROOT/au.com.langdale.cimtoole.help/html/namespaces.html#ProfilesandNamespaces">Namespaces</a>.
+</p>
+<p>
+Each profile is assigned a namespace at the time the profile is created.  There is a namespace field
+provided in the profile import wizard.   The namespace can also be edited in the profile properties
+dialog.  (This is obtained by right clicking on the profile definition in the project explorer.)
+</p>
+<p>
+The profile namespace policy determines how this value will be used.  The policy is set on the CIMTool preferences
+page by the <i>Preserve schema namespaces in profiles</i> checkbox.  (This is obtained from the main menu by
+selecting Window &gt; Preferences... &gt; CIMTool.)
+</p>
+<h2 id="SameNamespacePolicy">Same Namespace Policy</h2>
+<p>
+This policy is obtained when <i>Preserve schema namespaces in profiles</i> is selected. It is the default.  
+</p>
+<ul><li>Each class and property defined in <code>simple-owl</code> and <code>legacy-rdfs</code> output will have the same 
+namespace as the schema (ie information model) class or property it derives from.
+</li></ul><ul><li>If these are the only outputs of interest then the profile namespace is not exposed
+and a default value can be accepted when the profile is created.  
+</li></ul><h2 id="SeparateNamespacePolicy">Separate Namespace Policy</h2>
+<p>
+This policy is obtained when <i>Preserve schema namespaces in profiles</i> is not selected.  
+</p>
+<ul><li>Each class and property defined in <code>simple-owl</code> and <code>legacy-rdfs</code> output will have the profile namespace.
+</li></ul><ul><li>A meaningful value should be assigned when the profile is created.
+</li></ul><h2 id="CommonBehaviour">Common Behaviour</h2>
+<p>
+The following behaviour is independent of the namespace policy:
+</p>
+<ul><li>XML Schema output will use the profile namespace as the target namespace. A meaningfull
+profile namespace should be selected if the aim is to generate XSD's.
+</li></ul><ul><li>The profile namespace is also used for the abstract profile (or contextual model). 
+This file (with extension <code>.owl</code>) is not normally an output but, internally, 
+CIMTool relies on the profile namespace to keep the abstract profile separate 
+from the information model. It is important to assign a profile namespace 
+that is not used in the information model. 
+</li></ul>
+   
+          </div>
+          
+        </div>  
+          
+<div id="footer">
+  <a href="https://cimtool.ucaiug.io">cimtool.ucaiug.io</a>
+  <div class="sponsor"><span>Developed and sponsored by</span><a href="https://www.aspentech.com/en/products/suites/digital-grid-management"><img src="images/brand_emerson_aspentech.svg" alt="Emerson | AspenTech" /></a></div>
+</div>
+      </body>
+    </html>

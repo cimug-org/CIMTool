@@ -27,6 +27,7 @@ import org.eclipse.jface.viewers.IStructuredSelection;
 import org.eclipse.swt.widgets.Button;
 import org.eclipse.swt.widgets.Label;
 
+import au.com.langdale.cimtoole.CIMToolPlugin;
 import au.com.langdale.cimtoole.project.Info;
 import au.com.langdale.cimtoole.project.Task;
 import au.com.langdale.cimtoole.registries.ModelParserRegistry;
@@ -126,7 +127,18 @@ public class SchemaWizardPage extends FurnishedWizardPage {
 
 	private TextBinding source = new TextBinding(Validators.OPTIONAL_EXTANT_FILE);
 	private LocalFileBinding filename;
-	private RadioTextBinding namespace = new RadioTextBinding(Validators.NAMESPACE, NAMESPACE);
+	/**
+	 * The Namespace URI field. It starts empty and the user chooses, except on a
+	 * re-import, where it starts at the file's own namespace. It has
+	 * no validator of its own: the page checks it at the end of its validate(),
+	 * once a file is chosen, since a binding's message would stop the page's
+	 * validate() from refreshing the rest of the page.
+	 */
+	private RadioTextBinding namespace = new RadioTextBinding(Validators.NONE, "");
+	/** The value the page last filled into the Namespace URI field. */
+	private String namespaceFilled = "";
+	/** The target file the Namespace URI field was last filled for. */
+	private String namespaceTarget;
 	private CheckBoxBinding mergeShadowExtensions;
 	private CheckBoxBinding selfHealingOnScheamImport;
 	private DependentCheckBoxBinding shouldGenerateReport;
@@ -207,7 +219,8 @@ public class SchemaWizardPage extends FurnishedWizardPage {
 		public void refresh() {
 			super.refresh();
 			for (int ix = 0; ix < radios.length; ix++) {
-				radios[ix].setSelection(values[ix].equals(getValue()));
+				// An empty field selects no button, even one whose value is empty
+				radios[ix].setSelection(getText().length() > 0 && values[ix].equals(getValue()));
 			}
 		}
 
@@ -238,14 +251,14 @@ public class SchemaWizardPage extends FurnishedWizardPage {
 		this.newProject = newProject;
 	}
 
-	/** The base CIM schema decision for the current target file (issue #391). */
+	/** The base CIM schema decision for the current target file. */
 	private BaseSchemaChoice baseChoice;
 	/** The project and target file the checkbox state was last loaded for. */
 	private String baseChoiceTarget;
 
 	/**
 	 * The base CIM schema decision for the file being imported, or null before a
-	 * target file is chosen (issue #391).
+	 * target file is chosen.
 	 */
 	BaseSchemaChoice getBaseSchemaChoice() {
 		return baseChoice;
@@ -336,7 +349,8 @@ public class SchemaWizardPage extends FurnishedWizardPage {
 						Group(CheckBox("replace", "Replace existing schema.")),
 						Group(CheckBox("base", "Make this schema the project's base CIM schema (canonical CIM)")),
 						Group(Label("base-hint", "")),
-						Group(Label("* Set this under Windows > Preferences > CIMTool")), Group(Label("")),
+						Group(Label("")),
+						Group(Label("* Set this under Window > Preferences > CIMTool")), Group(Label("")),
 						Group(HRule()),
 						Group(Grid(Group(Label("CIMTool Model Integrity Reporting:")),
 								Group(CheckBox("generate-report",
@@ -363,6 +377,12 @@ public class SchemaWizardPage extends FurnishedWizardPage {
 					selfHealingOnScheamImport.bind(Info.SELF_HEAL_ON_IMPORT.getLocalName(), this);
 				} else {
 					projects.bind("projects", this);
+					// While no project is ticked, the project list's own check stops the
+					// page's validate() from running, so the file choices are cleared here.
+					getCheckboxTableViewer("projects").addCheckStateListener(event -> {
+						if (getCheckboxTableViewer("projects").getCheckedElements().length == 0)
+							clearFileChoices();
+					});
 					if (projects.getProject() != null) {
 						String ns;
 						try {
@@ -402,6 +422,9 @@ public class SchemaWizardPage extends FurnishedWizardPage {
 					getButton("include-extensions").setEnabled(false);
 					getButton("include-normative").setEnabled(false);
 				}
+				// A binding's own check can stop validate() from running at all, so the
+				// file choices start cleared rather than at SWT's enabled default.
+				clearFileChoices();
 			}
 
 			@Override
@@ -442,6 +465,7 @@ public class SchemaWizardPage extends FurnishedWizardPage {
 			@Override
 			public String validate() {
 				if (source.getText().length() == 0) {
+					clearFileChoices();
 					if (expectNewProject) {
 						return null;
 					} else {
@@ -451,8 +475,10 @@ public class SchemaWizardPage extends FurnishedWizardPage {
 				}
 				IProject project = expectNewProject ? newProject : projects.getProject();
 				file = filename.getFile(Info.getSchemaFolder(project));
-				if (file == null)
+				if (file == null) {
+					clearFileChoices();
 					return "A project resource name is required";
+				}
 
 				boolean exists = file.exists();
 				getButton("replace").setEnabled(exists);
@@ -463,6 +489,8 @@ public class SchemaWizardPage extends FurnishedWizardPage {
 					populateCurrentSchemaNS(file);
 				else
 					populateCurrentSchemaNS(project);
+
+				refreshNamespaceField(exists);
 				
 				if (exists && !getButton("replace").getSelection()) {
 					return "The selected schema already exists in the project. Check 'Replace existing schema' to proceed.";
@@ -476,13 +504,36 @@ public class SchemaWizardPage extends FurnishedWizardPage {
 
 				if (check != null)
 					return check;
-				return null;
+				// Last, so that everything above is refreshed while the field is empty
+				return ImportNamespace.validate(namespace.getText());
+			}
+
+			/**
+			 * Disables and clears the "Replace existing schema." and "base CIM schema"
+			 * checkboxes and the hint line while no file or resource name is known,
+			 * since nothing can be replaced and there is no base CIM schema choice to
+			 * make. Called when the page is built, when no project is ticked, and on
+			 * the paths of validate() that return before the checkboxes are set, so a
+			 * choice the user made for a file is kept.
+			 */
+			private void clearFileChoices() {
+				Button replace = getButton("replace");
+				replace.setEnabled(false);
+				replace.setSelection(false);
+				Button base = getButton("base");
+				base.setEnabled(false);
+				base.setSelection(false);
+				baseChoiceTarget = null;
+				Label hint = getLabel("base-hint");
+				if (!hint.getText().isEmpty()) {
+					hint.setText("");
+					hint.requestLayout();
+				}
 			}
 
 			/**
 			 * Loads the "base CIM schema" checkbox from the project's schema files when
-			 * the project or target file changes, and otherwise keeps the user's choice
-			 * (issue #391).
+			 * the project or target file changes, and otherwise keeps the user's choice.
 			 */
 			private void refreshBaseSchemaCheckbox(IProject project) {
 				IFile stored = getStoredFile();
@@ -494,8 +545,7 @@ public class SchemaWizardPage extends FurnishedWizardPage {
 						existing = new ArrayList<SchemaMerger.SchemaFile>();
 					}
 				}
-				baseChoice = BaseSchemaChoice.decide(existing, stored.getName(),
-						Info.getPreference(Info.SCHEMA_NAMESPACE));
+				baseChoice = BaseSchemaChoice.decide(existing, stored.getName());
 				Button base = getButton("base");
 				String target = stored.getFullPath().toString();
 				if (!target.equals(baseChoiceTarget)) {
@@ -512,6 +562,27 @@ public class SchemaWizardPage extends FurnishedWizardPage {
 				if (!baseChoice.isEnabled())
 					base.setSelection(baseChoice.isChecked());
 				baseButton = base;
+			}
+
+			/**
+			 * Fills the Namespace URI field when the target file changes: a re-import
+			 * takes the file's own namespace, and any other file starts empty, unless
+			 * the user typed or chose the field's value.
+			 */
+			private void refreshNamespaceField(boolean exists) {
+				String target = file.getFullPath().toString();
+				if (target.equals(namespaceTarget))
+					return;
+				namespaceTarget = target;
+				String own = exists ? CIMToolPlugin.getSettings().getSetting(file, Info.SCHEMA_NAMESPACE) : null;
+				String next = ImportNamespace.afterTargetChange(own, namespace.getText(), namespaceFilled);
+				if (next == null)
+					return;
+				namespaceFilled = next;
+				if (!next.equals(namespace.getText())) {
+					namespace.setText(next);
+					namespace.refresh();
+				}
 			}
 
 			private void populateCurrentSchemaNS(IProject project) {

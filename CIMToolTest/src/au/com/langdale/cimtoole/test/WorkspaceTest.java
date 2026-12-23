@@ -14,8 +14,15 @@ import org.eclipse.core.resources.IWorkspace;
 import org.eclipse.core.resources.ResourcesPlugin;
 import org.eclipse.core.runtime.IProgressMonitor;
 import org.eclipse.core.runtime.NullProgressMonitor;
+import org.eclipse.core.runtime.jobs.Job;
 
 public class WorkspaceTest extends TestUtility {
+
+	/** The names of the jobs in which CIMTool saves a project's settings. */
+	private static final String[] SETTINGS_SAVE_JOBS = { "Saving CIMTool settings", "Migrating CIMTool settings" };
+
+	/** How long a test waits for a settings save left by the previous test. */
+	private static final long SETTINGS_SAVE_TIMEOUT_MILLIS = 30000;
 
 	protected IProject project;
 	protected IProgressMonitor monitor;
@@ -26,8 +33,33 @@ public class WorkspaceTest extends TestUtility {
 		workspace = ResourcesPlugin.getWorkspace();
 		monitor = new NullProgressMonitor();
 		project = workspace.getRoot().getProject("TestProject");
+		waitForSettingsSaves();
 		if (project.exists())
 			project.delete(true, monitor);
+	}
+
+	/**
+	 * Waits until no job that saves a project's settings is waiting or running.
+	 * CIMTool saves {@code .cimtool-settings} in the background, and every test
+	 * uses the same project name, so a save left by the previous test could
+	 * otherwise write that test's settings into the project this test creates
+	 * (issue #391). Returns at once when no save is pending.
+	 */
+	protected static void waitForSettingsSaves() throws InterruptedException {
+		long deadline = System.currentTimeMillis() + SETTINGS_SAVE_TIMEOUT_MILLIS;
+		while (isSettingsSavePending()) {
+			if (System.currentTimeMillis() > deadline)
+				fail("timed out waiting for the previous test's settings to be saved");
+			Thread.sleep(50);
+		}
+	}
+
+	private static boolean isSettingsSavePending() {
+		for (Job job : Job.getJobManager().find(null))
+			for (String name : SETTINGS_SAVE_JOBS)
+				if (name.equals(job.getName()))
+					return true;
+		return false;
 	}
 
 	@Override

@@ -10,7 +10,7 @@
   Python source listings in AsciiDoc documentation) survives into the generated
   artifacts. All other text is normalized exactly as in indent.xsl, whose
   behavior this stylesheet otherwise mirrors. The historical indent.xsl remains
-  unchanged and continues to serve all TEXT type builders. See defect #288.
+  unchanged and continues to serve all TEXT type builders.
 -->
 <xsl:stylesheet version="1.0"
 	xmlns:xsl="http://www.w3.org/1999/XSL/Transform"

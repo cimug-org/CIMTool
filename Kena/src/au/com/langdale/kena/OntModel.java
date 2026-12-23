@@ -71,8 +71,7 @@ public class OntModel {
 	
 	/**
 	 * Returns the ontology header that represents this model: the one
-	 * {@code owl:Ontology} that no other header in the model imports
-	 * (issue #391).
+	 * {@code owl:Ontology} that no other header in the model imports.
 	 * <p>
 	 * A model built from a single file has one header, which is returned as
 	 * before. A merged schema has one header per schema file, and the base CIM

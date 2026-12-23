@@ -5,7 +5,6 @@
 package au.com.langdale.cimtoole.project;
 
 import static au.com.langdale.ui.builder.Templates.CheckBox;
-import static au.com.langdale.ui.builder.Templates.DisplayField;
 import static au.com.langdale.ui.builder.Templates.Field;
 
 import org.eclipse.core.resources.IResource;
@@ -189,11 +188,18 @@ public abstract class FurnishedPropertyPage extends PreferencePage
 
 	}
 
+	/**
+	 * A color button with a label beside it showing the color's hexadecimal value.
+	 * The label is the assembly's label named {@code <localName>-label}. It is
+	 * updated whenever the color changes, whether the user picks a color or the
+	 * page sets one, as Restore Defaults does.
+	 */
 	public static abstract class ColorDisplayBinding implements Template, Binding {
 		public final QualifiedName symbol;
 		private String text;
 		private String initialColor;
 		private CustomColorFieldEditor editor;
+		private Assembly assembly;
 
 		public ColorDisplayBinding(QualifiedName symbol, String text, String initialColor) {
 			this.symbol = symbol;
@@ -210,7 +216,20 @@ public abstract class FurnishedPropertyPage extends PreferencePage
 			if (color != null) {
 				int[] rgb = ColorUtils.parseHexColor(color);
 				editor.getColorSelector().setColorValue(new RGB(rgb[0], rgb[1], rgb[2]));
+				showValue();
 			}
+		}
+
+		/**
+		 * Writes the selected color's hexadecimal value to the label beside the
+		 * color button.
+		 */
+		private void showValue() {
+			if (assembly == null)
+				return;
+			Label label = assembly.getLabel(symbol.getLocalName() + "-label");
+			if (label != null)
+				label.setText(getValue());
 		}
 
 		public String validate() {
@@ -218,6 +237,7 @@ public abstract class FurnishedPropertyPage extends PreferencePage
 		}
 
 		public Control realise(Composite parent, Assembly assembly) {
+			this.assembly = assembly;
 			assembly.addBinding(this);
 
 			Composite area = new Composite(parent, SWT.NONE);
@@ -228,49 +248,9 @@ public abstract class FurnishedPropertyPage extends PreferencePage
 			Button button = editor.getChangeControl(area);
 			assembly.putControl(symbol.getLocalName() + "-button", button); // register button with the assembly
 
-			button.addListener(SWT.Selection, event -> {
-				String selectedColor = initialColor;
-
-				if (editor.getColorSelector().getColorValue() != null) {
-					RGB color = editor.getColorSelector().getColorValue();
-					selectedColor = ColorUtils.parseRGBColor(new int[] { color.red, color.green, color.blue });
-				}
-
-				if (selectedColor != null) {
-					Label label = assembly.getLabel(symbol.getLocalName() + "-label");
-					if (label != null)
-						label.setText(selectedColor);
-				}
-			});
+			button.addListener(SWT.Selection, event -> showValue());
 
 			return area;
-		}
-	}
-
-	public static abstract class DisplayTextBinding implements Template, Binding {
-		public final QualifiedName symbol;
-		private Assembly assembly;
-
-		public DisplayTextBinding(QualifiedName symbol) {
-			this.symbol = symbol;
-		}
-
-		protected String getValue() {
-			return assembly.getText(symbol.getLocalName()).getText().trim();
-		}
-
-		protected void setValue(String value) {
-			assembly.setTextValue(symbol.getLocalName(), value);
-		}
-
-		public String validate() {
-			return null;
-		}
-
-		public Control realise(Composite parent, Assembly assembly) {
-			this.assembly = assembly;
-			assembly.addBinding(this);
-			return DisplayField(symbol.getLocalName()).realise(parent, assembly);
 		}
 	}
 
@@ -322,24 +302,6 @@ public abstract class FurnishedPropertyPage extends PreferencePage
 
 	}
 
-	public class HierarchicalBuilderPreferenceOption extends OptionBinding {
-		public HierarchicalBuilderPreferenceOption(QualifiedName symbol, String label) {
-			super(symbol, label);
-		}
-
-		public void refresh() {
-			setValue(Boolean.valueOf(Info.getBuilderPreference(getResource(), symbol)));
-		}
-
-		public void update() {
-			Info.putBuilderPreference(getResource(), symbol, Boolean.valueOf(getValue()).toString());
-		}
-
-		public void reset() {
-			setValue(Boolean.valueOf(Info.getBuilderPreference(symbol)));
-		}
-	}
-
 	public class BuilderPreferenceOption extends OptionBinding {
 		public BuilderPreferenceOption(QualifiedName symbol, String label) {
 			super(symbol, label);
@@ -350,32 +312,12 @@ public abstract class FurnishedPropertyPage extends PreferencePage
 		}
 
 		public void update() {
-			Info.putBuilderPreference(getResource(), symbol, Boolean.valueOf(getValue()).toString());
+			Info.setBuilderOverride(getResource(), symbol, Boolean.valueOf(getValue()).toString());
 		}
 
 		public void reset() {
-			setValue(Boolean.valueOf(Info.getBuilderPreference(symbol)));
+			setValue(Boolean.valueOf(Info.getInheritedBuilderPreference(getResource(), symbol)));
 		}
-	}
-
-	public class ColorProperty extends ColorDisplayBinding {
-
-		public ColorProperty(String text, QualifiedName symbol) {
-			super(symbol, text, Info.getPropertyNoException(getResource(), symbol));
-		}
-
-		public void refresh() {
-			setValue(Info.getPropertyNoException(getResource(), symbol));
-		}
-
-		public void update() {
-			Info.putProperty(getResource(), symbol, getValue());
-		}
-
-		public void reset() {
-			setValue(Info.getPreference(symbol));
-		}
-
 	}
 
 	public class BuilderColorPreference extends ColorDisplayBinding {
@@ -389,35 +331,11 @@ public abstract class FurnishedPropertyPage extends PreferencePage
 		}
 
 		public void update() {
-			Info.putBuilderPreference(getResource(), symbol, getValue());
+			Info.setBuilderOverride(getResource(), symbol, getValue());
 		}
 
 		public void reset() {
-			setValue(Info.getBuilderPreference(symbol));
-		}
-
-	}
-
-	public class PropertyReadOnlyCombo extends ReadOnlyComboBinding {
-
-		public PropertyReadOnlyCombo(QualifiedName symbol, Validator validator) {
-			super(symbol, validator, null, Info.getPropertyNoException(getResource(), symbol));
-		}
-
-		public PropertyReadOnlyCombo(QualifiedName symbol, Validator validator, Object data) {
-			super(symbol, validator, data, Info.getPropertyNoException(getResource(), symbol));
-		}
-
-		public void refresh() {
-			setValue(Info.getPropertyNoException(getResource(), symbol));
-		}
-
-		public void update() {
-			Info.putProperty(getResource(), symbol, getValue());
-		}
-
-		public void reset() {
-			setValue(Info.getPreference(symbol));
+			setValue(Info.getInheritedBuilderPreference(getResource(), symbol));
 		}
 
 	}
@@ -437,11 +355,11 @@ public abstract class FurnishedPropertyPage extends PreferencePage
 		}
 
 		public void update() {
-			Info.putBuilderPreference(getResource(), symbol, getValue());
+			Info.setBuilderOverride(getResource(), symbol, getValue());
 		}
 
 		public void reset() {
-			setValue(Info.getBuilderPreference(symbol));
+			setValue(Info.getInheritedBuilderPreference(getResource(), symbol));
 		}
 
 	}
@@ -478,37 +396,17 @@ public abstract class FurnishedPropertyPage extends PreferencePage
 		}
 
 		public void update() {
-			Info.putBuilderPreference(getResource(), symbol, getValue());
+			Info.setBuilderOverride(getResource(), symbol, getValue());
 		}
 
 		public void reset() {
-			setValue(Info.getBuilderPreference(symbol));
+			setValue(Info.getInheritedBuilderPreference(getResource(), symbol));
 		}
 	}
 
 	public class Preference extends TextBinding {
 		public Preference(QualifiedName symbol, Validator validator) {
 			super(symbol, validator);
-		}
-
-		public void refresh() {
-			setValue(getPreferenceStore().getString(symbol.getLocalName()));
-		}
-
-		public void reset() {
-			setValue(getPreferenceStore().getDefaultString(symbol.getLocalName()));
-		}
-
-		public void update() {
-			getPreferenceStore().setValue(symbol.getLocalName(), getValue());
-		}
-	}
-
-	public class ProjectPreferenceReadOnlyCombo extends ReadOnlyComboBinding {
-
-		public ProjectPreferenceReadOnlyCombo(QualifiedName symbol, Validator validator, Object data,
-				Object projectLevelInitialSelection) {
-			super(symbol, validator, data, projectLevelInitialSelection);
 		}
 
 		public void refresh() {
@@ -556,24 +454,6 @@ public abstract class FurnishedPropertyPage extends PreferencePage
 
 		public ColorPreference(String text, QualifiedName symbol) {
 			super(symbol, text, getPreferenceStore().getString(symbol.getLocalName()));
-		}
-
-		public void refresh() {
-			setValue(getPreferenceStore().getString(symbol.getLocalName()));
-		}
-
-		public void reset() {
-			setValue(getPreferenceStore().getDefaultString(symbol.getLocalName()));
-		}
-
-		public void update() {
-			getPreferenceStore().setValue(symbol.getLocalName(), getValue());
-		}
-	}
-
-	public class DisplayPreference extends DisplayTextBinding {
-		public DisplayPreference(QualifiedName symbol) {
-			super(symbol);
 		}
 
 		public void refresh() {

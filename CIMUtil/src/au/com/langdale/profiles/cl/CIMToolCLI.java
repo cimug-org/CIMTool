@@ -153,41 +153,45 @@ public class CIMToolCLI {
 			return EXIT_IO_ERROR;
 		}
 
-		// Get schema files from settings
-		List<File> schemaFiles = settings.getSchemaFiles();
+		// Find the schema files in the project's Schema folder, as CIMTool does
+		List<File> schemaFiles;
+		try {
+			schemaFiles = settings.getSchemaFiles();
+		} catch (IOException e) {
+			System.err.println("Error reading the project's Schema folder: " + e.getMessage());
+			return EXIT_IO_ERROR;
+		}
 		if (schemaFiles.isEmpty()) {
-			System.err.println("Error: No schema files found in .cimtool-settings");
+			System.err.println("Error: No schema files found in the project's Schema folder");
 			return EXIT_INVALID_ARGS;
 		}
-
-		// Validate schema files exist and are supported types - silently skip any
-		// stale references to schema files that no longer exist on disk. This can
-		// occur in older CIMTool projects where a schema was replaced but the previous
-		// entry was not cleaned up from .cimtool-settings.
-		List<File> validSchemaFiles = new java.util.ArrayList<>();
+		// CIMTool also merges Ecore schema files, which the CLI does not read. Each one
+		// is reported and left out, and the output is built from the rest.
+		List<File> readableFiles = new ArrayList<>();
 		for (File schemaFile : schemaFiles) {
-			if (!schemaFile.exists()) {
-				continue;
-			}
-			if (!CLISchemaParser.isSupportedSchema(schemaFile)) {
+			if (CLISchemaParser.isEcoreSchema(schemaFile)) {
+				System.out.println("Warning: cimtool-cli does not read Ecore schema files, so " + schemaFile.getName()
+						+ " is left out of the merged schema and the output may differ from CIMTool's.");
+			} else if (!CLISchemaParser.isSupportedSchema(schemaFile)) {
 				System.err.println("Error: Unsupported schema file type: " + schemaFile.getName()
 						+ ". Supported types: " + String.join(", ", CLISchemaParser.getSupportedExtensions()));
 				return EXIT_INVALID_ARGS;
+			} else {
+				readableFiles.add(schemaFile);
 			}
-			validSchemaFiles.add(schemaFile);
 		}
-
-		if (validSchemaFiles.isEmpty()) {
-			System.err.println("Error: No valid schema files found in .cimtool-settings");
-			return EXIT_IO_ERROR;
+		if (readableFiles.isEmpty()) {
+			System.err.println("Error: The project's Schema folder has only Ecore schema files, which cimtool-cli does not read");
+			return EXIT_INVALID_ARGS;
 		}
+		schemaFiles = readableFiles;
 
 		// Parse schema files
 		CLISchemaParser schemaParser = new CLISchemaParser(settings, options.getProjectDir());
 		List<SchemaMerger.SchemaFile> parsedSchemas = new ArrayList<>();
 
 		System.out.println("\nParsing schema(s)...");
-		for (File schemaFile : validSchemaFiles) {
+		for (File schemaFile : schemaFiles) {
 			System.out.println("  " + schemaFile.getName());
 			try {
 				OntModel schema = schemaParser.parse(schemaFile);
@@ -201,12 +205,10 @@ public class CIMToolCLI {
 			}
 		}
 
-		// Merge the schemas into one whose ontology is the base CIM schema (issue #391).
+		// Merge the schemas into one whose ontology is the base CIM schema.
 		// Without a base CIM schema the builders would write output with no ontology
 		// URI, so nothing is generated and the reason and the remedy are reported.
-		CLIGlobalPreferences globalPreferences = new CLIGlobalPreferences(options.getProjectDir());
-		SchemaMerger.Result merged = SchemaMerger.merge(parsedSchemas,
-				globalPreferences.getPreference(GlobalPreferences.PREF_SCHEMA_NAMESPACE));
+		SchemaMerger.Result merged = SchemaMerger.merge(parsedSchemas);
 		for (SchemaMerger.Problem problem : merged.getProblems()) {
 			if (!problem.isError())
 				System.out.println("Warning: " + problem.getDescription() + ".");
@@ -249,14 +251,15 @@ public class CIMToolCLI {
 					+ "  and remove the others from the folder and from .cimtool-settings.";
 		case MULTIPLE_BASE_SCHEMAS:
 			return "  To fix: keep tool:canonical_schema \"true\" on one schema file only in .cimtool-settings,\n"
-					+ "  or in CIMTool check \"Base CIM schema\" on the properties of the file that is the base.";
+					+ "  or in CIMTool untick \"" + SchemaMerger.BASE_SCHEMA_PROPERTY_LABEL
+					+ "\" on the Properties page of all but one of them.";
 		case NO_BASE_SCHEMA:
-		case AMBIGUOUS_BASE_SCHEMA:
-			return "  To fix: in CIMTool, check \"Base CIM schema\" on the properties of the schema file that is the base,\n"
+			return "  To fix: in CIMTool, tick \"" + SchemaMerger.BASE_SCHEMA_PROPERTY_LABEL
+					+ "\" on the Properties page of the schema file that is the base,\n"
 					+ "  or mark that file in .cimtool-settings, for example:\n" + example;
 		case BASE_SCHEMA_HEADERS:
-			return "  To fix: edit " + file + " so that it declares one owl:Ontology header,\n"
-					+ "  or make another schema file the base CIM schema.";
+			return "  To fix: edit " + file + " so that one of its owl:Ontology headers imports the others,\n"
+					+ "  or so that it declares only one, or make another schema file the base CIM schema.";
 		case BASE_SCHEMA_INVALID_URI:
 			return "  To fix: correct the owl:Ontology header in " + file
 					+ " so that its URI is the schema namespace without the trailing '#'.";

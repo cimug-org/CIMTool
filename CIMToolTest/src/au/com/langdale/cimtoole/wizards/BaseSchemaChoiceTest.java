@@ -27,7 +27,7 @@ public class BaseSchemaChoiceTest extends TestCase {
 	}
 
 	private static BaseSchemaChoice decide(List<SchemaFile> existing, String target) {
-		return BaseSchemaChoice.decide(existing, target, CIM);
+		return BaseSchemaChoice.decide(existing, target);
 	}
 
 	private static void assertCheckbox(BaseSchemaChoice choice, boolean checked, boolean enabled) {
@@ -107,8 +107,8 @@ public class BaseSchemaChoiceTest extends TestCase {
 	}
 
 	public void testFallbackBaseIsKeptWhenUnticked() {
-		BaseSchemaChoice choice = decide(Arrays.asList(file("A.xmi", CIM, false), file("B.xmi", EU, false)), "C.xmi");
-		assertEquals("chosen by the Schema Namespace preference", "A.xmi", choice.getCurrentBase().getName());
+		BaseSchemaChoice choice = decide(Arrays.asList(file("A.xmi", CIM, false)), "C.xmi");
+		assertEquals("the only schema file, not flagged", "A.xmi", choice.getCurrentBase().getName());
 		assertEquals("the wizard writes A's flag explicitly", "A.xmi", choice.getBaseAfterImport(false));
 	}
 
@@ -177,5 +177,20 @@ public class BaseSchemaChoiceTest extends TestCase {
 				"CIM.eapx");
 		assertCheckbox(choice, true, false);
 		assertFalse(choice.needsConfirmation(false));
+	}
+
+	/**
+	 * A schema mapping file is never a candidate for the base, so a schema file
+	 * imported into a project that holds only mapping files is its first schema
+	 * file, and so its base (issue #391).
+	 */
+	public void testMappingFilesAloneDoNotCountAsSchemaFiles() {
+		BaseSchemaChoice choice = decide(Arrays.asList(file("Mappings.mapping-owl", null, false)), "C.xmi");
+		assertCheckbox(choice, true, false);
+		assertTrue(choice.becomesBase(false));
+		assertNull(choice.getCurrentBase());
+		assertFalse("nothing to replace", choice.needsConfirmation(true));
+		assertEquals("C.xmi", choice.getBaseAfterImport(false));
+		assertEquals("The first schema file of a project is its base CIM schema.", choice.getHint());
 	}
 }

@@ -1,5 +1,5 @@
 # Create a Project
-To create a new project. Select File -> New -> CIMTool Project.
+To create a new project. Select File > New > CIMTool Project.
 
 ![CreateNewProject.png](../images/CreateNewProject.png "Create New Project")
 
@@ -13,7 +13,7 @@ In the next dialog box that appears. select whether or not you want to include c
 
 Here we have specified a project without copyrights for now. Click 'Next' or 'Finish' depending on whether you will be specifying a CIM schema for your project at this time. It is suggested, but not required, to specify your schema while creating your project by clicking 'Next'.
 
-Note:  it is possible to add copyrights later to your project via 'File -> Import...'
+Note:  it is possible to add copyrights later to your project via 'File > Import...'
 
 ![ProjectCopyrightTemplatesConfig2.png](../images/ProjectCopyrightTemplatesConfig2.png "Project Copyright Templates")
 
@@ -25,6 +25,6 @@ Select the source file you want to use as your schema.  This could be an `.xmi` 
 
 ![SelectSchemaFileDialog.png](../images/SelectSchemaFileDialog.png "Select Schema File Dialog")
 
-Last you must declare the namespace URI to be associated with the CIM schema you chose in the previous step. At this point you can select one of the radio buttons to specify a predefined namespace or select the 'Preference' radio button to enter your own. Click the 'Finish' button. A new project folder is created in your CIMTool workspace.
+Last you must declare the namespace URI to be associated with the CIM schema you chose in the previous step. The "Namespace URI" field starts empty and the **Finish** button stays disabled until it holds a namespace: select one of the radio buttons to fill in a predefined namespace, or type your own. The schema becomes the project's base CIM schema (see [Importing a CIM Schema](import-cim-uml.md#the-projects-base-cim-schema)). Click the **Finish** button. A new project folder is created in your CIMTool workspace.
 
 ![ImportInitialSchema2.png](../images/ImportInitialSchema2.png "Import Initial Schema")

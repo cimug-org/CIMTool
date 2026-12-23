@@ -13,6 +13,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 import org.eclipse.core.resources.IFile;
 import org.eclipse.core.resources.IFolder;
@@ -28,7 +29,6 @@ import org.eclipse.core.resources.ResourcesPlugin;
 import org.eclipse.core.runtime.CoreException;
 import org.eclipse.core.runtime.IProgressMonitor;
 import org.eclipse.core.runtime.ListenerList;
-import org.eclipse.core.runtime.Preferences;
 import org.eclipse.core.runtime.QualifiedName;
 
 
@@ -47,6 +47,17 @@ public class Cache extends Info {
 	public static final QualifiedName ONTMODEL = new QualifiedName(CIMToolPlugin.PLUGIN_ID, "ontmodel");
 	
 	private ListenerList listeners = new ListenerList();
+
+	/**
+	 * The resources whose cached model is out of date: a file whose content has
+	 * changed, or a schema folder whose files must be merged again. A resource is
+	 * marked, with a new token each time, when its update is scheduled to run in
+	 * the background, and the update that brings it up to date clears the mark.
+	 * A reader that waits for a model first runs the update of a marked resource
+	 * itself, so that a build that starts before the background update does not
+	 * read the previous model.
+	 */
+	private final Map<IResource, Object> stale = new ConcurrentHashMap<IResource, Object>();
 
 	/**
 	 * Clients provide this interface to be notified of cache changes.
@@ -110,6 +121,7 @@ public class Cache extends Info {
 		if( ! isParseable(file))
 			throw error(file + " is not an ontology.");
 
+		updateWait(new ParseWorker(file, true));
 		return (OntModel) getCachedWait(new ParseWorker(file, false));
 	}
 	/**
@@ -119,50 +131,57 @@ public class Cache extends Info {
 	 * @throws CoreException
 	 */
 	public OntModel getMergedOntologyWait( IFolder folder ) throws CoreException {
-		DynamicMergedModel merger = (DynamicMergedModel) getCachedWait(new MergeWorker(folder, false));
+		DynamicMergedModel merger = getMergerWait(folder);
 		if( merger == null )
 			return null;
 		return merger.getBaseModel();
 	}
 	/**
 	 * Return the result of merging a schema folder's files: the base CIM schema
-	 * and any problems found choosing it (issue #391). Parse and merge the files
+	 * and any problems found choosing it. Parse and merge the files
 	 * first if necessary.
 	 * @param folder: the folder containing the schema files
 	 * @return: the result of the merge, or null if the folder does not exist
 	 * @throws CoreException
 	 */
 	public SchemaMerger.Result getSchemaMergeWait( IFolder folder ) throws CoreException {
-		DynamicMergedModel merger = (DynamicMergedModel) getCachedWait(new MergeWorker(folder, false));
+		DynamicMergedModel merger = getMergerWait(folder);
 		if( merger == null )
 			return null;
 		return merger.getResult();
 	}
 	/**
-	 * Merge every open project's schema files again when the Schema Namespace
-	 * preference changes, since it can decide which file is the base CIM schema.
-	 * The files are not parsed again.
-	 * @param preferences: the plugin's preferences
+	 * Return the merged model of a schema folder, parsing and merging its files
+	 * first if necessary. If a merged file, or the folder itself, has changed
+	 * since the files were merged, the model is brought up to date in the
+	 * caller's thread before it is returned.
 	 */
-	public void watchSchemaNamespacePreference(Preferences preferences) {
-		preferences.addPropertyChangeListener(new Preferences.IPropertyChangeListener() {
-			public void propertyChange(Preferences.PropertyChangeEvent event) {
-				if( SCHEMA_NAMESPACE.getLocalName().equals(event.getProperty()))
-					remergeAll();
-			}
-		});
+	private DynamicMergedModel getMergerWait( IFolder folder ) throws CoreException {
+		DynamicMergedModel merger = (DynamicMergedModel) getCachedWait(new MergeWorker(folder, false));
+		if( merger == null )
+			return null;
+		merger.updateInputsWait();
+		if( updateWait(new MergeWorker(folder, true)))
+			merger = (DynamicMergedModel) folder.getSessionProperty(ONTMODEL);
+		return merger;
 	}
 
-	private void remergeAll() {
-		IProject[] projects = ResourcesPlugin.getWorkspace().getRoot().getProjects();
-		for (int ix = 0; ix < projects.length; ix++)
-			remerge(projects[ix]);
+	/**
+	 * Merge a project's schema files again when its settings change. The
+	 * settings decide each file's namespace and which file is the base CIM
+	 * schema, and they change in memory before the settings file is saved in the
+	 * background, so the merged schema is marked as out of date at once rather
+	 * than when the saved file is seen.
+	 * @param project: the project whose settings changed
+	 */
+	public void settingsChanged(IProject project) {
+		remerge(project);
 	}
 
 	/**
 	 * Merge a project's schema files again if they are merged already. Otherwise
 	 * check the choice of the base CIM schema without parsing the files, so that
-	 * its markers are current (issue #391); the files are parsed and merged when
+	 * its markers are current; the files are parsed and merged when
 	 * the merged schema is first needed.
 	 */
 	private void remerge(IProject project) {
@@ -173,7 +192,7 @@ public class Cache extends Info {
 			return;
 		try {
 			if( schema.getSessionProperty(ONTMODEL) != null)
-				runJob(new MergeWorker(schema, true));
+				scheduleUpdate(new MergeWorker(schema, true));
 			else
 				SchemaMergeMarkers.update(schema, selectBaseSchema(project).getProblems());
 		} catch (CoreException e) {
@@ -239,6 +258,32 @@ public class Cache extends Info {
 	private void runJob(CacheWorker worker) {
 		Jobs.runJob(worker, worker.getResource(), "Parsing " + worker.getResource().getName());
 	}
+
+	/**
+	 * Mark a worker's resource as out of date and run its update in the
+	 * background.
+	 */
+	private void scheduleUpdate(CacheWorker worker) {
+		stale.put(worker.getResource(), new Object());
+		runJob(worker);
+	}
+
+	/**
+	 * Run a worker's update in the caller's thread if its resource is marked as
+	 * out of date. Returns true if the update ran. The mark of a resource that no
+	 * longer exists is dropped.
+	 */
+	private boolean updateWait(CacheWorker worker) {
+		IResource resource = worker.getResource();
+		if( ! stale.containsKey(resource))
+			return false;
+		if( ! resource.exists()) {
+			stale.remove(resource);
+			return false;
+		}
+		Jobs.runWait(worker, resource);
+		return true;
+	}
 	
 	private void fireModelCached(IResource key) {
 		Object[] current = listeners.getListeners();
@@ -269,13 +314,28 @@ public class Cache extends Info {
 			return resource;
 		}
 
+		/**
+		 * Build the model if it is not cached, or, for an update, rebuild a cached
+		 * model whose resource is marked as out of date. An update finds nothing
+		 * to do when the resource was brought up to date since it was scheduled.
+		 * The mark is cleared even if the build fails, so that a file that cannot
+		 * be parsed is not parsed again by every reader until it changes.
+		 */
 		public void run(IProgressMonitor monitor) throws CoreException {
 			Object raw = getCached();
-			if( update && raw != null || ! update && raw == null ) {
-				Object model = build(resource, raw);
-				resource.setSessionProperty(ONTMODEL, model);
-				fireModelCached(resource);
+			Object mark = stale.get(resource);
+			boolean needed = update ? raw != null && mark != null : raw == null;
+			try {
+				if( needed ) {
+					Object model = build(resource, raw);
+					resource.setSessionProperty(ONTMODEL, model);
+				}
+			} finally {
+				if( mark != null && (needed || raw == null))
+					stale.remove(resource, mark);
 			}
+			if( needed )
+				fireModelCached(resource);
 		}
 
 		public Object getCached() throws CoreException {
@@ -324,7 +384,7 @@ public class Cache extends Info {
 		public DynamicMergedModel(IFolder folder) throws CoreException {
 			this.folder = folder;
 			if(folder.exists())
-				folder.accept(this);
+				folder.accept(this, IResource.DEPTH_ONE, false);
 			addCacheListener(this);
 			model = createMergedModel();
 		}
@@ -332,7 +392,7 @@ public class Cache extends Info {
 		public boolean visit(IResource raw) throws CoreException {
 			if( raw instanceof IFile ) {
 				IFile file = (IFile) raw;
-				if( isParseable(file)) {
+				if( contributesToSchema(file)) {
 					OntModel input = getOntologyWait(file);
 					inputs.put(file, input);
 				}
@@ -349,13 +409,22 @@ public class Cache extends Info {
 		}
 
 		/**
+		 * Parse again, in the caller's thread, each merged file whose content has
+		 * changed. modelCached() then merges the files again.
+		 */
+		public void updateInputsWait() {
+			for (Object key : new ArrayList(inputs.keySet()))
+				updateWait(new ParseWorker((IFile) key, true));
+		}
+
+		/**
 		 * Merge the schema files around the project's base CIM schema, and show
-		 * any problem found choosing it as markers on the files (issue #391).
+		 * any problem found choosing it as markers on the files.
 		 */
 		public OntModel createMergedModel() {
 			if( ! folder.isAccessible()) {
 				// The project is closed or deleted: there is nothing to merge
-				result = SchemaMerger.merge(new ArrayList<SchemaMerger.SchemaFile>(), null);
+				result = SchemaMerger.merge(new ArrayList<SchemaMerger.SchemaFile>());
 				return ModelFactory.createMem(result.getGraph());
 			}
 			List files = new ArrayList(inputs.keySet());
@@ -374,7 +443,7 @@ public class Cache extends Info {
 						settings.getSetting(file, SCHEMA_NAMESPACE), flaggedAsBase));
 			}
 
-			result = SchemaMerger.merge(schemaFiles, getPreference(SCHEMA_NAMESPACE));
+			result = SchemaMerger.merge(schemaFiles);
 			SchemaMergeMarkers.update(folder, result);
 			return ModelFactory.createMem(result.getGraph());
 		}
@@ -446,7 +515,7 @@ public class Cache extends Info {
 				IFile file = (IFile) raw;
 				if( SETTINGS_EXTENSION.equals(file.getFileExtension()) && delta.getKind() == IResourceDelta.CHANGED ) {
 					// A schema file's settings, such as its base CIM schema flag, decide
-					// how the schema files are merged (issue #391). Merge them again.
+					// how the schema files are merged. Merge them again.
 					projects.add(file.getProject());
 					return false;
 				}
@@ -455,7 +524,7 @@ public class Cache extends Info {
 					int kind = delta.getKind();
 					if( kind == IResourceDelta.CHANGED) { 
 						if((delta.getFlags()&(IResourceDelta.CONTENT|IResourceDelta.REPLACED)) != 0)
-							runJob(new ParseWorker(file, true));
+							scheduleUpdate(new ParseWorker(file, true));
 					}
 					else if( kind  == IResourceDelta.ADDED ) {
 						projects.add(project);
@@ -468,7 +537,7 @@ public class Cache extends Info {
 				else {
 					IFile master = findMasterFor(file);
 					if( master != null )
-						runJob(new ParseWorker(master, true));
+						scheduleUpdate(new ParseWorker(master, true));
 				}
 				return false;
 			}

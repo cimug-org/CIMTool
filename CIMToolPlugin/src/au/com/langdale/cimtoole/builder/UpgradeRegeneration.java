@@ -26,7 +26,7 @@ import au.com.langdale.cimtoole.CIMToolPlugin;
 
 /**
  * Regenerates a project's profile artifacts the first time it is opened by a
- * newer CIMTool release (issue #310).
+ * newer CIMTool release.
  *
  * <p>
  * Each project carries a stamp recording the CIMTool version whose builders

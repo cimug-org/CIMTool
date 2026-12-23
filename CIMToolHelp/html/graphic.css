@@ -1,43 +1,401 @@
+/*
+ * CIMToolHelp stylesheet.
+ * Brand: CIM Model Management palette, light-blue header (variant A2, approved 20-Nov-2026).
+ * Plain CSS values only (no custom properties) so pages render in both the
+ * Edge and the Internet Explorer engines used by the Eclipse help browser.
+ */
 
-#logo { display: none; }
-#illust { display: none ; }
-#footer { display: none ; } 
+/* Page */
+html, body { margin: 0; padding: 0; }
+/* Pages never scroll sideways: content wraps or stacks to the column width. Set on the
+   root element, this applies to the window itself, so the pinned header still works. */
+html { overflow-x: hidden; }
+body {
+  background: #FFFFFF;
+  color: #231F20;
+  font-family: "Segoe UI", Tahoma, "Helvetica Neue", Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.55;
+}
+a { color: #0058A9; }
+a:hover { color: #0A2E57; }
+/* Links to web sites outside the help (marked by viewer.js) open in the web browser. */
+a.external:after { content: "\2197"; display: inline-block; margin-left: 2px; font-size: 0.8em; text-decoration: none; }
 
-h1, h2 {
-font-family: Arial, sans-serif;
-margin-left:-5mm;
+/* Header: light-blue band, CIMTool logo, product title, faded CIMug mark.
+   It stays pinned to the top while the page scrolls, and in-page links stop below it. */
+html { scroll-padding-top: 90px; }
+#header {
+  position: relative;
+  position: -webkit-sticky;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  overflow: hidden;
+  background: #EEF4F8;
+  border-bottom: 1px solid #C8D2DA;
+  padding: 14px 28px;
 }
-h3 {
-font-family: Arial, sans-serif;
+#header .watermark {
+  position: absolute;
+  right: -46px;
+  top: -40px;
+  width: 170px;
+  height: 170px;
+  opacity: 0.06;
+  filter: alpha(opacity=6);
 }
-dt, dd, p, li {
-font-family: "Trebuchet MS", serif;
+#header .brand { position: relative; display: -ms-flexbox; display: flex; -ms-flex-align: center; align-items: center; }
+#header .logo { width: 46px; height: 46px; display: block; -ms-flex-negative: 0; flex-shrink: 0; }
+#header .divider { width: 1px; height: 42px; background: #C8D2DA; margin: 0 16px; }
+#header .title {
+  font-family: Arial, "Liberation Sans", Helvetica, sans-serif;
+  font-weight: bold;
+  font-size: 30px;
+  line-height: 1.1;
+  color: #0A2E57;
+}
+#header .title .cim { color: #0097A5; }
+
+/* Content */
+/* The page is a column of header, content and footer. The content grows to fill the
+   window, so the footer sits at the bottom of a short page instead of under its text. */
+body {
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-orient: vertical;
+  -ms-flex-direction: column;
+  flex-direction: column;
+  min-height: 100vh;
+  box-sizing: border-box;
+}
+#header, #footer { -ms-flex-negative: 0; flex-shrink: 0; }
+#main { margin: 0; -webkit-box-flex: 1; -ms-flex: 1 0 auto; flex: 1 0 auto; }
+#content { padding: 26px 32px 30px; max-width: 900px; }
+h1, h2, h3, h4 { font-family: Arial, "Liberation Sans", Helvetica, sans-serif; font-weight: bold; color: #0A2E57; }
+h1 { font-size: 26px; margin: 0 0 12px; }
+h2 {
+  position: relative;
+  font-size: 19px;
+  margin: 30px 0 10px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid #C8D2DA;
+}
+h2:after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 48px;
+  height: 3px;
+  background: #0097A5;
+}
+h3 { font-size: 16px; margin: 22px 0 8px; }
+h4 { font-size: 14px; margin: 18px 0 6px; }
+p, li, dd { margin-top: 0; }
+p { margin-bottom: 12px; }
+dt { margin-top: 1em; font-weight: bold; }
+
+/* Contents list at the top of the older pages */
+.wiki-toc {
+  display: inline-block;
+  background: #F6F9FB;
+  border: 1px solid #D5DEE5;
+  border-radius: 4px;
+  padding: 8px 18px 8px 4px;
+  margin: 4px 0 8px;
+  font-size: 13px;
+}
+.wiki-toc ol { margin: 0; padding-left: 22px; }
+.wiki-toc li { margin: 2px 0; }
+.wiki-toc ol ol { list-style-type: lower-alpha; }
+.wiki-toc a { text-decoration: none; }
+.wiki-toc a:hover { text-decoration: underline; }
+
+/* Code */
+code {
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 0.92em;
+  color: #0A2E57;
+  background: #EEF4F8;
+  padding: 1px 4px;
+  border-radius: 3px;
 }
 pre {
-color:darkMagenta;
-margin-left:1em;
-border: 1px solid #d7d7d7;
-overflow: auto;
-padding: .25em;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 13px;
+  background: #EEF4F8;
+  border: 1px solid #D5DEE5;
+  border-radius: 4px;
+  padding: 10px 12px;
+  overflow: auto;
 }
-dt {
-margin-top:1em;
-}
-code {
-color:darkMagenta;
-}
-body {
-margin:1cm;
-}
-:link {
-color:red;
-text-decoration:underline;
-}
-.wiki-toc ol { list-style: disc; }
+pre code { background: transparent; padding: 0; }
 
+/* Tables */
 table.wiki {
- border: 2px solid #ccc;
- border-collapse: collapse;
- border-spacing: 0;
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid #D5DEE5;
+  border-radius: 4px;
+  margin: 12px 0 16px;
+  font-size: 13px;
+  line-height: 1.45;
 }
-table.wiki td { border: 1px solid #ccc;  padding: .1em .25em; }
+table.wiki th {
+  background: #0058A9;
+  color: #FFFFFF;
+  font-family: Arial, "Liberation Sans", Helvetica, sans-serif;
+  font-weight: bold;
+  text-align: left;
+  padding: 8px 10px;
+}
+table.wiki td { padding: 8px 10px; border-top: 1px solid #D5DEE5; vertical-align: top; }
+table.wiki tr:nth-child(odd) td { background: #EEF4F8; }
+
+/* Long words, URLs and code wrap instead of widening the page */
+#content { word-wrap: break-word; overflow-wrap: break-word; }
+#content a, #content code { word-break: break-word; overflow-wrap: anywhere; }
+
+/* Images: never wider than the page, so screenshots fit the narrow Help view */
+#content img { max-width: 100%; height: auto; }
+
+/* Icon-only buttons pictured in the text: the button's own icon in a button-like frame */
+#content td.nowrap { white-space: nowrap; }
+
+#content img.icon {
+  width: 16px;
+  height: 16px;
+  margin-right: 4px;
+  vertical-align: -3px;
+}
+
+#content img.control {
+  width: 20px;
+  height: 20px;
+  padding: 2px;
+  border: 1px solid #C8D2DA;
+  border-radius: 3px;
+  background: #FFFFFF;
+  vertical-align: middle;
+}
+
+/* Numbered callouts: the same number as the circle on the screenshot. 16 px, close to the text
+   height, so they sit on the line; screenshot circles are sized to match at column width. */
+.callout {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  line-height: 16px;
+  border-radius: 8px;
+  margin-right: 5px;
+  background: #0097A5;
+  color: #FFFFFF;
+  font-family: Arial, "Liberation Sans", Helvetica, sans-serif;
+  font-size: 11px;
+  font-weight: bold;
+  text-align: center;
+  vertical-align: 1px;
+}
+
+/* A callout referred to in running text, after the name of what it labels: no right
+   margin, so that punctuation follows it directly. */
+.callout.ref { margin: 0 0 0 1px; }
+
+/* In-page link targets that are not headings, such as a table row, are marked with an
+   empty span.anchor that carries the id. It takes no space. */
+span.anchor { display: block; }
+
+/* Footer: site link and sponsor credit */
+#footer {
+  display: -ms-flexbox;
+  display: flex;
+  -ms-flex-pack: justify;
+  justify-content: space-between;
+  -ms-flex-align: center;
+  align-items: center;
+  background: #EEF4F8;
+  border-top: 1px solid #C8D2DA;
+  padding: 14px 28px;
+  font-family: Arial, "Liberation Sans", Helvetica, sans-serif;
+  font-size: 12px;
+  color: #5B6770;
+}
+#footer a { color: #0058A9; text-decoration: none; }
+#footer .sponsor { display: -ms-flexbox; display: flex; -ms-flex-align: center; align-items: center; }
+#footer .sponsor span { margin-right: 10px; }
+#footer .sponsor img { height: 24px; display: block; border: 0; }
+
+/* Narrow: the Help view beside the editor */
+@media (max-width: 600px) {
+  html { scroll-padding-top: 70px; }
+  #header { padding: 10px 14px; }
+  #header .watermark { right: -34px; top: -30px; width: 118px; height: 118px; }
+  #header .logo { width: 36px; height: 36px; }
+  #header .divider { display: none; }
+  #header .logo { margin-right: 12px; }
+  #header .title { font-size: 24px; }
+  #content { padding: 18px 16px 22px; font-size: 13.5px; }
+  h1 { font-size: 22px; }
+  h2 { font-size: 17px; }
+  #content td, #content th { word-break: break-word; overflow-wrap: anywhere; }
+  #content ul, #content ol { padding-left: 22px; }
+  #footer { -ms-flex-direction: column; flex-direction: column; text-align: center; padding: 14px; }
+  #footer .sponsor { -ms-flex-direction: column; flex-direction: column; margin-top: 8px; }
+  #footer .sponsor span { margin: 0 0 6px; }
+}
+
+/* Very narrow: keep the header on one line */
+@media (max-width: 360px) {
+  html { scroll-padding-top: 58px; }
+  #header { padding: 8px 12px; }
+  #header .watermark { right: -26px; top: -22px; width: 86px; height: 86px; }
+  #header .logo { width: 28px; height: 28px; margin-right: 8px; }
+  #header .title { font-size: 19px; white-space: nowrap; }
+  #content { padding: 14px 12px 18px; }
+  #content ul, #content ol { padding-left: 14px; }
+  h1 { font-size: 19px; }
+  h2 { font-size: 16px; }
+  h3 { font-size: 15px; }
+  /* Tables: each row becomes a block, its cells stacked, so no column is hidden */
+  #content table.wiki { display: block; overflow-x: visible; border: 0; }
+  table.wiki tbody, table.wiki tr, table.wiki th, table.wiki td { display: block; }
+  table.wiki tr { border: 1px solid #D5DEE5; border-radius: 4px; margin-bottom: 8px; }
+  table.wiki th { padding: 4px 10px; }
+  table.wiki th + th:before { content: "\2192\00a0"; }
+  table.wiki td { border-top: 0; padding: 3px 10px; }
+  table.wiki td:first-child { font-weight: bold; padding-top: 8px; }
+  table.wiki td:only-child { font-weight: normal; }
+  table.wiki td:last-child { padding-bottom: 8px; }
+}
+@media (max-width: 240px) {
+  html { scroll-padding-top: 52px; }
+  #header .logo { width: 24px; height: 24px; margin-right: 6px; }
+  #header .title { font-size: 16px; }
+  h1 { font-size: 17px; }
+}
+@media (max-width: 200px) {
+  html { scroll-padding-top: 44px; }
+  #header { padding: 6px 8px; }
+  #header .watermark { display: none; }
+  #header .logo { width: 20px; height: 20px; margin-right: 5px; }
+  #header .title { font-size: 14px; }
+  #content { padding: 10px 8px 14px; font-size: 13px; }
+  h1 { font-size: 15px; }
+  h2 { font-size: 14px; }
+  h3 { font-size: 13.5px; }
+  #content ul, #content ol { padding-left: 12px; }
+  table.wiki th, table.wiki td { padding-left: 7px; padding-right: 7px; }
+}
+
+/* Image viewer (viewer.js): images with class "zoomable" open over the page when clicked */
+#content img.zoomable { cursor: pointer; cursor: zoom-in; }
+.viewer-overlay {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1000;
+  background: #000000;
+  background: rgba(10, 46, 87, 0.92);
+  cursor: pointer;
+  cursor: zoom-out;
+}
+.viewer-image {
+  position: absolute;
+  top: 46%;
+  left: 50%;
+  max-width: 96%;
+  max-height: 86%;
+  -ms-transform: translate(-50%, -50%);
+  transform: translate(-50%, -50%);
+  background: #FFFFFF;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.5);
+}
+/* Zoomed (viewer.js): the image at twice or three times its fitted size, in a backdrop that scrolls */
+.viewer-overlay.zoomed { overflow: auto; }
+.viewer-overlay.zoomed .viewer-image {
+  position: static;
+  display: block;
+  max-width: none;
+  max-height: none;
+  height: auto;
+  margin: 44px auto 24px;
+  -ms-transform: none;
+  transform: none;
+}
+.viewer-image { cursor: pointer; cursor: zoom-in; }
+/* The open-hand "grab" pointer is drawn by the browser and looks ragged on Windows, so a
+   zoomed image uses the system's own move pointer; the closed hand shows only while dragging. */
+.viewer-overlay.zoomed .viewer-image { cursor: move; }
+/* An image that cannot zoom (a screenshot already shown at its full size) closes when clicked */
+.viewer-overlay.no-zoom .viewer-image { cursor: pointer; cursor: zoom-out; }
+.viewer-overlay.dragging .viewer-image { cursor: move; cursor: -webkit-grabbing; cursor: grabbing; }
+/* Zoomed, the image can cover the whole backdrop: the hint becomes a solid bar, always there
+   to click to close the viewer. It sits at the top so that it never covers the scroll bar. */
+.viewer-overlay.zoomed .viewer-hint { top: 0; bottom: auto; padding: 7px 0; background: #0A2E57; color: #FFFFFF; }
+.viewer-hint {
+  position: fixed;
+  bottom: 8px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  color: #C9D6E3;
+  font-family: Arial, "Liberation Sans", Helvetica, sans-serif;
+  font-size: 12px;
+}
+
+/* Internet Explorer 10 and 11 (the embedded browser on some Windows systems) have no
+   sticky positioning, so the header is fixed there and the page starts below it.
+   IE also ignores scroll-padding-top, so a heading opened by an in-page link would sit
+   under the fixed header. An invisible block above each heading with an id, cancelled
+   by an equal negative margin, moves the heading's link target up by the header's
+   height without changing the layout. The heading then overlaps the text above it, so
+   it lets clicks pass through to any links there. */
+@media all and (-ms-high-contrast: none), (-ms-high-contrast: active) {
+  #header { position: fixed; left: 0; right: 0; }
+  body { padding-top: 75px; }
+  #content h1[id]:before, #content h2[id]:before, #content h3[id]:before, #content h4[id]:before { content: ""; display: block; height: 90px; margin-top: -90px; visibility: hidden; }
+  #content h1[id], #content h2[id], #content h3[id], #content h4[id] { pointer-events: none; }
+  span.anchor:before { content: ""; display: block; height: 90px; margin-top: -90px; }
+}
+@media all and (-ms-high-contrast: none) and (max-width: 600px), (-ms-high-contrast: active) and (max-width: 600px) {
+  body { padding-top: 57px; }
+  span.anchor:before { height: 70px; margin-top: -70px; }
+  #content h1[id]:before, #content h2[id]:before, #content h3[id]:before, #content h4[id]:before { height: 70px; margin-top: -70px; }
+  #content td, #content th { word-wrap: break-word; }
+}
+@media all and (-ms-high-contrast: none) and (max-width: 360px), (-ms-high-contrast: active) and (max-width: 360px) {
+  body { padding-top: 45px; }
+  span.anchor:before { height: 58px; margin-top: -58px; }
+  #content h1[id]:before, #content h2[id]:before, #content h3[id]:before, #content h4[id]:before { height: 58px; margin-top: -58px; }
+  #content a, #content code { word-break: break-all; }
+  #content td, #content th { word-break: break-all; }
+}
+@media all and (-ms-high-contrast: none) and (max-width: 240px), (-ms-high-contrast: active) and (max-width: 240px) {
+  body { padding-top: 41px; }
+  span.anchor:before { height: 52px; margin-top: -52px; }
+  #content h1[id]:before, #content h2[id]:before, #content h3[id]:before, #content h4[id]:before { height: 52px; margin-top: -52px; }
+}
+@media all and (-ms-high-contrast: none) and (max-width: 200px), (-ms-high-contrast: active) and (max-width: 200px) {
+  body { padding-top: 33px; }
+  span.anchor:before { height: 44px; margin-top: -44px; }
+  #content h1[id]:before, #content h2[id]:before, #content h3[id]:before, #content h4[id]:before { height: 44px; margin-top: -44px; }
+}
+
+/* Printing: the header prints once, at the top. */
+/* Admonitions: a note (teal edge) or a warning (amber edge). */
+div.note { margin: 12px 0; padding: 8px 12px; background: #F6F9FB;
+           border: 1px solid #D5DEE5; border-left: 4px solid #0097A5; }
+div.note.warning { border-left-color: #E8A317; }
+div.note p { margin: 4px 0; }
+div.note p.note-title { font-weight: bold; color: #0A2E57; }
+
+@media print {
+  .viewer-overlay { display: none; }
+  #header { position: static; }
+  body { padding-top: 0; display: block; min-height: 0; height: auto; }
+}

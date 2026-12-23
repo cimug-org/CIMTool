@@ -316,9 +316,30 @@ The export produces a versioned directory under the destination path:
 > `au.com.langdale.cimtool.product` plugin bundle at first startup by
 > `CIMToolPlugin.extractLoggingProperties()`.
 
+Before exporting:
+
+1. In **Window > Preferences > Java > Installed JREs**, check whether the Java 20
+   JRE to bundle is listed (Zulu 20 for 2.3.x and 2.4.0). If it isn't, add it.
+2. In **Installed JREs > Execution Environments**, select **JavaSE-20** and check
+   that this JRE is ticked. If it isn't, tick it.
+
 **Verify the bundled JRE.** The export must contain `CIMTool-<version>\jre\bin\javaw.exe`. The JRE comes from the JavaSE-20 execution environment on the **Launching** tab of `CIMTool.product` ("Bundle JRE for this environment with the product"). PDE bundles the JRE that Eclipse assigns to JavaSE-20 under **Window > Preferences > Java > Installed JREs > Execution Environments**, and leaves it out without an error if none is assigned (the cause of the CIMTool 2.3.1 ZIP that was republished as release 2.3.1-r2). `release-cimtool.bat` stops before signing if the JRE is missing.
 
 > **Note:** Do not launch the export before signing. A first launch writes runtime data into the `configuration` folder (including the OSGi bundle cache) and creates a `logs` folder, all of which would go into the ZIP. Check `java.home` (Help > About CIMTool > Installation Details > Configuration) on the extracted ZIP instead; it must end in `\CIMTool-<version>\jre`.
+
+> **Note: exporting into an existing folder.** Each plug-in keeps its classes in an
+> inner JAR (`cimtoole.jar` in `au.com.langdale.cimtoole`). On first start, the
+> OSGi framework extracts that JAR to `configuration/org.eclipse.osgi/<id>/0/.cp/`
+> and loads classes from the extracted copy. The bundle versions carry no build
+> qualifier (for example `2.3.1`), so a later export into the same folder looks to
+> the framework like the same bundle, and it keeps running the old extracted
+> classes. Non-Java resources such as help pages are unaffected. After exporting
+> into a folder that already holds a product, either:
+>
+> - start the product once with `CIMTool.exe -clean`, or
+> - delete the `configuration/org.eclipse.osgi/` folder before starting.
+>
+> A release build exported into a new `CIMTool-<version>` folder is not affected.
 
 Once the export completes, proceed immediately to Phase 3, Code Signing and Packaging, before creating the distribution ZIP.
 
@@ -383,7 +404,7 @@ The UCA Users Group EV code signing key (used to sign all UCA open source projec
 - **Token Passcode**: the user PIN that protects the code signing key, with a maximum of **15** retries on this token. SAC calls it the Token Passcode; the signing script calls it the token PIN, and `keytool` and `jarsigner` ask for it as the "keystore password". All three are the same value, and every wrong entry counts against the same counter. **A successful login does not restore the counter on this token.** In November 2026, after a sequence of failed attempts, a successful `keytool` login left SAC reporting 5 of 15 retries remaining, unchanged after the token was removed and reinserted. Each failed attempt should therefore be treated as permanently spent until the token is unlocked, as described in *Recovering a locked token* below.
 - **Digital Signature PIN / PUK**: a separate PIN object (maximum 3 retries each) that exists on the token but does **not** protect the code signing key. Its much tighter limit is a hazard only if a signing operation is mistakenly bound to it.
 
-To confirm which PIN protects the signing key, open the certificate's **Private key** detail in SafeNet Authentication Client (SAC): Advanced View → Tokens → IdenTrust Token → User certificates → the certificate. The field **Token authentication on board** reading **No** confirms the key is gated by the standard Token Passcode rather than a separate on-board authentication object. On this token the signing key uses the **eToken Base Cryptographic Provider** with key specification **AT_KEYEXCHANGE**, gated by the Token Passcode.
+To confirm which PIN protects the signing key, open the certificate's **Private key** detail in SafeNet Authentication Client (SAC): Advanced View > Tokens > IdenTrust Token > User certificates > the certificate. The field **Token authentication on board** reading **No** confirms the key is gated by the standard Token Passcode rather than a separate on-board authentication object. On this token the signing key uses the **eToken Base Cryptographic Provider** with key specification **AT_KEYEXCHANGE**, gated by the Token Passcode.
 
 ![SafeNet Authentication Client private key detail showing the signing key gated by the Token Passcode. Token authentication on board reads No, with key specification AT_KEYEXCHANGE](readme-images/SAC_Private_Key_PIN_Binding.png)
 
@@ -417,7 +438,7 @@ The serial numbers, thumbprint and alias shown in this section are those of the 
 
 Confirm both values before a signing session, and always after the certificate has been renewed or reissued. Only step 4 requires the token PIN.
 
-1. **Check for more than one certificate.** In SafeNet Authentication Client (SAC), open Advanced View and expand Tokens → IdenTrust Token → User certificates. Each entry named **UCA USERS GROUP** is a certificate on the token. More than one entry means that a renewal or reissue has left an earlier certificate behind.
+1. **Check for more than one certificate.** In SafeNet Authentication Client (SAC), open Advanced View and expand Tokens > IdenTrust Token > User certificates. Each entry named **UCA USERS GROUP** is a certificate on the token. More than one entry means that a renewal or reissue has left an earlier certificate behind.
 
    ![SafeNet Authentication Client listing two UCA USERS GROUP entries under User certificates](readme-images/SAC_User_Certificates.png)
 

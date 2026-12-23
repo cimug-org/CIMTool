@@ -10,8 +10,9 @@
 :xrefstyle: short
 
 An Eclipse plugin fragment that provides the JUnit test suite for the CIMTool
-application. It tests the core build system, validation engine,
-profile transforms, topology processing, upgrade regeneration, and UI wizards.
+application. It tests the core build system, validation engine, profile
+transforms, topology processing, upgrade regeneration, preference handling,
+and UI wizards.
 
 NOTE: The unit tests in this project are currently in the process of being
 brought up to date. Some tests may not pass or may require additional setup
@@ -142,11 +143,25 @@ CIMToolTest/
         │   │   ├── FullModelProfileModelTest.java ← Tests for the full schema profile pipeline
         │   │   ├── BaseSchemaTests.java     ← Tests for the base CIM schema of a project with
         │   │   │                               several schema files
+        │   │   ├── AnnotationImportTests.java ← Tests for copying and applying an XMI schema's
+        │   │   │                                 annotation file on import
+        │   │   ├── SchemaImportNamespaceTests.java ← Tests for recording an imported schema file's
+        │   │   │                                 namespace under its stored name
+        │   │   ├── SchemaContributionTests.java ← Tests for which files in the Schema folder
+        │   │   │                                 count as schema changes and are merged
+        │   │   ├── SchemaSyntaxTests.java   ← Tests for the syntax each RDF schema file is
+        │   │   │                               read in
         │   │   ├── GlobalPreferencesRefreshTests.java ← Tests for refreshing .cimtool-global-preferences
         │   │   │                                   at startup
         │   │   ├── NamespaceValidatorTest.java ← Tests for the namespace validator in the user interface
         │   │   ├── ProfilesAsciiDoctorConfigTests.java ← Tests for the Profiles folder
         │   │   │                                   .asciidoctorconfig.adoc file
+        │   │   ├── GlobalPreferencesRefreshTests.java ← Tests for the .cimtool-global-preferences export
+        │   │   ├── BuilderPreferenceResolutionTests.java ← Tests for builder preference resolution
+        │   │   ├── BuilderPreferenceOverrideTests.java ← Tests for storing only genuine overrides
+        │   │   ├── BuilderPreferencesBatchTests.java ← Tests for one save per Apply
+        │   │   ├── SettingsReadTests.java   ← Tests that reading a setting never writes it
+        │   │   ├── DiagramStyleTests.java   ← Tests for the Diagram Style levels and migration
         │   │   ├── UpgradeRegenerationTests.java ← Tests for regeneration after an upgrade
         │   │   ├── UpgradeRegenerationVersionTests.java ← Tests for the version comparison
         │   │   └── NamespacePrefixesTests.java ← Tests for the namespace prefixes added to
@@ -156,11 +171,20 @@ CIMToolTest/
         │       ├── ProfileWizards.java      ← Tests for the Import Profile and New Profile wizards
         │       ├── SchemaWizards.java       ← Tests for the Import Schema wizard
         │       ├── RuleWizards.java         ← Tests for the rules wizards
+        │       ├── ColorPreferenceLabelTests.java ← Tests for the color value labels
         │       └── CustomBuildersWizards.java ← Opens the Import Transform Builder wizard
+        ├── project/
+        │   └── SchemaMergeMarkersTest.java ← Tests for the remedy text of the base CIM schema
+        │                                   markers; in the markers' package
+        ├── properties/
+        │   └── BaseSchemaStateTest.java ← Tests for the base CIM schema checkbox on a schema
+        │                                 file's Properties page; in the page's package
         └── wizards/
-            └── BaseSchemaChoiceTest.java    ← Tests for the import wizard's base CIM schema
-                                                checkbox; in the wizard's package because the
-                                                class is private to it
+            ├── BaseSchemaChoiceTest.java    ← Tests for the import wizard's base CIM schema
+            │                                   checkbox; in the wizard's package because the
+            │                                   class is private to it
+            └── ImportNamespaceTest.java     ← Tests for the import wizard's Namespace URI
+                                                field; in the wizard's package
 ----
 
 
@@ -176,7 +200,7 @@ dependencies on:
 | Bundle | Role in tests
 
 | `org.junit` (4.x)
-| Provides the JUnit 3 API the tests are written in: every test class extends `junit.framework.TestCase` (through `TestUtility`, apart from `NamespaceValidatorTest` and `UpgradeRegenerationVersionTests`, which extend it directly) and names its test methods `test*`
+| Provides the JUnit 3 API the tests are written in: every test class extends `junit.framework.TestCase` (through `TestUtility`, apart from `ColorPreferenceLabelTests`, `NamespaceValidatorTest` and `UpgradeRegenerationVersionTests`, which extend it directly) and names its test methods `test*`
 
 | `au.com.langdale.kena`
 | Kena's model, inference and split model APIs, used directly by the base classes `TestUtility`, `ProjectTest` and `ValidationTest` and by several tests, such as `FullModelProfileModelTest` and `NamespaceValidatorTest`
@@ -228,16 +252,52 @@ These tests run without a display and exercise the core CIMTool logic:
 | Creating a CIMTool project
 
 | `BaseSchemaTests`
-| Choosing the base CIM schema of a project with two XMI schema files: the Schema Namespace preference or the base CIM schema flag chooses the base, and `Info.getSchemaNamespace(IProject)` returns its namespace; two flagged files are marked as errors, and the markers disappear when one flag is cleared; a profile is not built while there is no base, and is built once the problem is resolved; `Task.setBaseSchema()` moves the flag and clears stray flags, also in the same operation as an import, and `Task.removeSchema()` removes a schema file with its companion files and settings (https://github.com/cimug-org/CIMTool/issues/391[Issue #391])
+| Choosing the base CIM schema of a project with two XMI schema files: without a flag the two files have no base, and `Info.getSchemaNamespace(IProject)` returns the Schema Namespace preference; the base CIM schema flag chooses the base, and changing the preference changes no base and no marker; two flagged files are marked as errors, with a marker that names the checkbox on a schema file's Properties page, and the markers disappear when one flag is cleared; a profile is not built while there is no base, and is built once the problem is resolved; `Task.setBaseSchema()` moves the flag and clears stray flags, also in the same operation as an import, `Info.writeBaseSchemaFlag()` flags a base chosen without a flag and writes nothing when the base is flagged or there is none, removing one of two flags leaves the other file as the base, loading the settings of a project with no file flagged flags and saves its only schema file, flags nothing when there are several, so their markers stay, and leaves the flags as they are when there are two or one, the Quick Fixes on the markers make a file the base, make one of two flagged files the only base and clear a flag on a schema mapping file, and none makes a file without a namespace or a schema mapping file the base, `Task.removeSchema()` removes a schema file with its companion files and settings, the choice made before parsing counts the files the merge includes, a schema mapping file is not a candidate for the base, and a flagged schema file in a subfolder of the `Schema` folder is not merged; and a build that starts straight after a settings change, before the settings file is saved, builds from the changed settings (https://github.com/cimug-org/CIMTool/issues/391[Issue #391], https://github.com/cimug-org/CIMTool/issues/394[Issue #394], https://github.com/cimug-org/CIMTool/issues/410[Issue #410])
 
 | `BaseSchemaChoiceTest`
-| The import wizard's "base CIM schema" checkbox (`BaseSchemaChoice`) for each row of the design, W1 to W9 (first file, new file, re-import of the base or of another file, with and without a base), two flagged files, a base chosen by the Schema Namespace preference, the Enterprise Architect project file rules, the hint shown under the checkbox in each case, and the replacement of the project's Enterprise Architect project file by a differently named one. It is in the `au.com.langdale.cimtoole.wizards` package because the class is private to that package, and it needs no workspace (https://github.com/cimug-org/CIMTool/issues/391[Issue #391])
+| The import wizard's "base CIM schema" checkbox (`BaseSchemaChoice`) for each row of the design, W1 to W9 (first file, new file, re-import of the base or of another file, with and without a base), two flagged files, an unflagged only schema file kept as the base, a project holding only schema mapping files, whose first schema file is its base, the Enterprise Architect project file rules, the hint shown under the checkbox in each case, and the replacement of the project's Enterprise Architect project file by a differently named one. It is in the `au.com.langdale.cimtoole.wizards` package because the class is private to that package, and it needs no workspace (https://github.com/cimug-org/CIMTool/issues/391[Issue #391])
+
+| `ImportNamespaceTest`
+| The import wizard's Namespace URI field (`ImportNamespace`): a re-import starts at the file's own namespace, a re-import of a file without one and a new file start empty, never at the Schema Namespace preference, a value the user typed is kept when the target file changes, a value the page filled in is cleared or replaced, and the messages for an empty and a malformed namespace. It is in the `au.com.langdale.cimtoole.wizards` package because the class is private to that package, and it needs no workspace (https://github.com/cimug-org/CIMTool/issues/391[Issue #391])
+
+| `BaseSchemaStateTest`
+| The base CIM schema checkbox on a schema file's Properties page (`BaseSchemaState`) in each of its states: the base, the only schema file (a schema mapping file not counted), a file beside the Enterprise Architect project file, another base, no base, two Enterprise Architect project files, and a stray flag beside an Enterprise Architect project file or among several flagged files, with the hint, the confirmation and what Apply does in each. It is in the `au.com.langdale.cimtoole.properties` package because the class is private to that package, and it needs no workspace (https://github.com/cimug-org/CIMTool/issues/391[Issue #391])
+
+| `SchemaMergeMarkersTest`
+| The remedy text of the base CIM schema markers names the checkbox on a schema file's Properties page for an ignored flag, several flags or no base, and the `.cimtool-settings` file for a flag on a schema mapping file, and says to use Quick Fix wherever one is offered, but not when the problem names only schema mapping files. It is in the `au.com.langdale.cimtoole.project` package because the method is private to that package, and it needs no workspace (https://github.com/cimug-org/CIMTool/issues/391[Issue #391])
+
+| `AnnotationImportTests`
+| Importing an XMI schema copies the annotation file beside it into the `Schema` folder, with a name that still matches when spaces are replaced, and the annotation is applied when the schema is read; a re-import replaces it; importing an Enterprise Architect project file copies no annotation file, and one placed beside it has no effect, while the project file's own companion files are still copied (https://github.com/cimug-org/CIMTool/issues/382[Issue #382])
+
+| `SchemaImportNamespaceTests`
+| The namespace entered when a schema file is imported is recorded for the file as it is stored: a name with spaces is stored with underscores and the namespace is recorded under that name, the stored file is read in that namespace rather than the workspace default, and a name without spaces is recorded as before (https://github.com/cimug-org/CIMTool/issues/467[Issue #467])
+
+| `SchemaContributionTests`
+| Which files in a project's `Schema` folder count as schema changes for the builder: mapping files, primary schema files and N3 files do, while other files there, files in its subfolders and files outside it do not. Adding, changing or removing a mapping file rebuilds the profile artifacts and the merged schema export, only schema files are merged, and the merged schema export written into the folder causes no further rebuild; and a build that starts before the schema is merged again in the background writes an added or changed mapping file into the merged schema export, and builds profiles against the current schema; a mapping file in a subfolder is not merged; the merged schema export of a project with a mapping file takes the base CIM schema's namespace as its default namespace, and that export, imported as the only schema file of a project, is accepted as its base CIM schema with no problem and gives the same ontology (https://github.com/cimug-org/CIMTool/issues/391[Issue #391], https://github.com/cimug-org/CIMTool/issues/394[Issue #394], https://github.com/cimug-org/CIMTool/issues/410[Issue #410])
+
+| `SchemaSyntaxTests`
+| Each RDF schema file is read in the syntax of its extension: a mapping file in RDF/XML or Turtle and an OWL schema file, while `.cimtool-settings` is still read as Turtle (https://github.com/cimug-org/CIMTool/issues/394[Issue #394])
 
 | `FullModelProfileModelTest`
 | Importing the CGMES CIM17 `.qea` schema and serializing the resulting full schema profile with `FullModelProfileModel` and `ProfileSerializer`
 
 | `GlobalPreferencesRefreshTests`
-| The export that `GlobalPreferencesSynchronizer` runs for every open project when CIMTool starts: it refreshes an existing `.cimtool-global-preferences` file, creates a missing one, and leaves a file that already matches the workspace preferences untouched (https://github.com/cimug-org/CIMTool/issues/339[Issue #339])
+| Exporting the workspace preferences to each project's `.cimtool-global-preferences`: creating a missing file, refreshing an outdated one, leaving a current one untouched, and `cimtool-cli` reading back what the workbench writes (https://github.com/cimug-org/CIMTool/issues/339[Issue #339])
+
+| `BuilderPreferenceResolutionTests`
+| The order in which a builder preference resolves: a file's own value, then its project's value, then the workspace value
+
+| `BuilderPreferenceOverrideTests`
+| Storing a project or file builder preference only when it differs from the inherited value, including Restore Defaults followed by Apply
+
+| `BuilderPreferencesBatchTests`
+| Saving all the builder preference changes of one Apply to `.builder-preferences` once, and only when something changed
+
+| `SettingsReadTests`
+| Reading a setting without writing it to `.cimtool-settings`
+
+| `DiagramStyleTests`
+| The Profile Real-Time Preview Diagram Style at each level, and moving a project's style from `.cimtool-settings` to `.builder-preferences`
 
 | `NamespaceValidatorTest`
 | `Validators.NAMESPACE` in RCPUtil, which checks every namespace entered in the CIMTool user interface, accepts `http:` and `https:` hash and slash namespaces and agrees with `NamespaceUtils` in Kena; needs no workspace (https://github.com/cimug-org/CIMTool/issues/377[Issue #377])
@@ -257,7 +317,7 @@ These tests run without a display and exercise the core CIMTool logic:
 
 ==== UI Tests
 
-These tests require a running Eclipse workbench and exercise the wizard UI:
+These tests require a running Eclipse workbench and exercise the wizard and preference page UI:
 
 [cols="2,3", options="header"]
 |===
@@ -267,13 +327,16 @@ These tests require a running Eclipse workbench and exercise the wizard UI:
 | Importing the `base_case.xml` CIM/XML model with the Import Model wizard, and checking the diagnostics file and the imported instance
 
 | `ProfileWizards`
-| Importing `cpsm2007.owl` with the Import Profile wizard, and creating an empty profile with the New Profile wizard
+| Importing `cpsm2007.owl` with the Import Profile wizard, and creating an empty profile with the New Profile wizard, each pressing Finish with the schema not yet loaded, so that the wizard loads it while it runs
 
 | `SchemaWizards`
 | Importing the `cim11v09combined.xmi` schema with the Import Schema wizard
 
 | `RuleWizards`
 | Importing, and creating empty and default, rules, incremental rules, XSD rules and HTML rules
+
+| `ColorPreferenceLabelTests`
+| The hexadecimal value shown beside each color button on the PlantUML Builder Preferences page, including after Restore Defaults, and the spacing captions beside the spacing fields
 
 | `CustomBuildersWizards`
 | Opens the Import Transform Builder wizard, but fills it in with the `cim11v09combined.xmi` schema and checks the imported schema, as `SchemaWizards` does
@@ -405,10 +468,6 @@ https://github.com/cimug-org/CIMTool/issues/328[Issue #328].
 * _`CustomBuildersWizards`:_ its only test fills in the Import Transform
   Builder wizard with a schema file, so it does not test importing a transform
   builder.
-
-`ProfileWizards` can also stop the test run with a modal error dialog. That
-is a defect in CIMTool itself, tracked in
-https://github.com/cimug-org/CIMTool/issues/322[Issue #322].
 
 
 

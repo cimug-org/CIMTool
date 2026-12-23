@@ -1,0 +1,212 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN" "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+      <head>
+        <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+        <title>Modeling Extensions in the CIM</title>
+        <link type="text/css" rel="stylesheet" href="graphic.css" />
+        <script type="text/javascript" src="PLUGINS_ROOT/org.eclipse.help/livehelp.js"></script>
+  <script type="text/javascript" src="viewer.js"></script>
+
+      </head>
+      <body>
+<div id="header">
+  <img class="watermark" src="images/brand_cimug_mark.svg" alt="" />
+  <div class="brand">
+    <img class="logo" src="images/brand_cimtool_logo.svg" alt="CIMTool" />
+    <div class="divider"></div>
+    <div class="title"><span class="cim">CIM</span>Tool Help</div>
+  </div>
+</div>
+
+        <div id="main">
+          <div id="content">
+<h1>Modeling Extensions in the CIM</h1>
+
+<p>Few organizations use the normative CIM exactly as published. A utility adds attributes its own systems need, a regional standard such as CGMES adds classes of its own, and a project may need to relate the CIM to a schema that already exists. These additions are <i>extensions</i>: definitions that live in their own namespace and extend the normative CIM without changing it.</p>
+
+<p><b>CIMTool</b> reads the CIM and your extensions from a schema, and it accepts that schema in either of two formats: the Sparx EA project file itself, or XMI exported from it. The format you prefer decides how your extensions have to be modeled, so it is worth deciding before you model anything. This section covers that choice, then how extensions are modeled for each format.</p>
+
+<div class="wiki-toc">
+<ol>
+<li><a href="#choosing">Choosing a Preferred Schema Format Up Front</a>
+<ol>
+<li><a href="#things-to-consider">Things to Consider</a></li>
+</ol>
+</li>
+<li><a href="#one-ea-project-file">One EA Project File per Project</a></li>
+<li><a href="#preparing-cgmes">Preparing a CGMES Model Published by ENTSO-E</a></li>
+<li><a href="#approaches">The Two Approaches at a Glance</a></li>
+<li><a href="#related">Related Topics</a></li>
+</ol>
+</div>
+
+<h2 id="choosing">Choosing a Preferred Schema Format Up Front</h2>
+
+<p>This choice matters when you maintain your own Golden Copy of the normative CIM, with local extensions for your organization's needs.</p>
+
+<p>Both formats start from the same Sparx EA model, and <b>CIMTool</b> can profile either one. They differ in how the schema reaches <b>CIMTool</b>, how extensions must be modeled, and what <b>CIMTool</b> can do with the model on import. The table below compares the two, consideration by consideration.</p>
+
+<h3 id="things-to-consider">Things to Consider</h3>
+
+<table class="wiki">
+<tr>
+<th>Consideration</th>
+<th>EA project file (<code>.eap</code>, <code>.eapx</code>, <code>.qea</code>, <code>.qeax</code>)</th>
+<th>XMI exported from EA (<code>.xmi</code>)</th>
+</tr>
+<tr>
+<td><b>Getting the schema into CIMTool</b></td>
+<td><b>CIMTool</b> reads the EA project file directly. There's no export step and no risk of a stale export.</td>
+<td>Requires an export from EA every time the model changes, with the correct export settings. A missed re-export means profiling against an out-of-date schema.</td>
+</tr>
+<tr>
+<td><b>Organizing extensions and assigning namespaces</b></td>
+<td>In the same EA project file as the normative CIM, usually as top-level packages beside it, one per extension namespace by convention. The namespace comes either from a <code>baseuri</code> tagged value on the package (see <a class="internal" href="PLUGINS_ROOT/au.com.langdale.cimtoole.help/html/modeling_extensions_in_the_cim_namespaces.html#uml-tag-baseuri">UML Tag: baseuri</a>) or from a stereotype-to-namespace mappings file, <code>*.namespaces</code> (see <a class="internal" href="PLUGINS_ROOT/au.com.langdale.cimtoole.help/html/modeling_extensions_in_the_cim_namespaces.html#stereotype-to-namespace-mappings-file">Stereotype-to-Namespace Mappings File</a>). A <b>CIMTool</b> project holds one EA project file.</td>
+<td>Usually the same arrangement, with top-level packages beside the CIM in one EA project, each exported as its own XMI file. Extensions maintained by different parties, in separate models and under their own lifecycles, can also be imported side by side. Namespaces come from <code>baseuri</code> tagged values (see <a class="internal" href="PLUGINS_ROOT/au.com.langdale.cimtoole.help/html/modeling_extensions_in_the_cim_namespaces.html#uml-tag-baseuri">UML Tag: baseuri</a>), or from an annotation file for XMI received from another party (see <a class="internal" href="PLUGINS_ROOT/au.com.langdale.cimtoole.help/html/modeling_extensions_in_the_cim_namespaces.html#annotation-file">Annotation File</a>); the <code>*.namespaces</code> file applies to EA project files only.</td>
+</tr>
+<tr>
+<td><b>How shadow classes are modeled</b></td>
+<td>The normative CIM class inherits from the shadow class through a generalization drawn from the CIM class to the shadow class. The shadow class is identified in any of three ways: the <code>«ShadowExtension»</code> stereotype, a same-named class in another namespace, or a <code>«MixIn»</code> stereotype on the generalization. <b>CIMTool</b> merges all three the same way, so choose one convention per model (see <a class="internal" href="PLUGINS_ROOT/au.com.langdale.cimtoole.help/html/modeling_extensions_in_the_cim_ea_projects.html#shadow-classes">Shadow Classes</a>).</td>
+<td>A shadow class carries the same name as the normative CIM class and sits in an extension package, with its <code>baseuri</code> set to the normative CIM namespace so <b>CIMTool</b> treats the two as one class. It carries no stereotype, since a stereotype would be merged into the normative class. A dependency drawn from the shadow class to the CIM class is for the diagram only (see <a class="internal" href="PLUGINS_ROOT/au.com.langdale.cimtoole.help/html/modeling_extensions_in_the_cim_xmi.html#shadow-classes">Shadow Classes</a>).</td>
+</tr>
+<tr>
+<td><b>How CIMTool combines them</b></td>
+<td>Merged on import, with the <b>merge shadow/mixin extensions</b> checkbox checked, normally when creating the project (see <a class="internal" href="PLUGINS_ROOT/au.com.langdale.cimtoole.help/html/modeling_extensions_in_the_cim_ea_projects.html#merge-setting">Enabling Shadow Class Merging</a>): <b>CIMTool</b> recognizes the variants and moves the members into the CIM class.</td>
+<td>Combined in the union of the schemas, with the same checkbox required to be unchecked: the shared URI makes the shadow class and the CIM class one class. This depends on <code>baseuri</code> being set correctly.</td>
+</tr>
+<tr>
+<td><b>Relationships to CIM classes</b></td>
+<td>Extension classes are in the same model as the CIM, so they can generalize, and associate with, normative CIM classes directly. For example, CGMES draws <code>BoundaryPoint</code> to <code>Core::PowerSystemResource</code>. Shadow classes are needed only to add attributes or associations to an existing CIM class, or literals to an existing enumeration.</td>
+<td><b>Trade-off:</b> extension classes can't connect to a normative CIM class directly. Every generalization and association goes through a shadow/proxy class of that CIM class (see <a class="internal" href="PLUGINS_ROOT/au.com.langdale.cimtoole.help/html/modeling_extensions_in_the_cim_xmi.html#extension-types">The Eight Extension Types</a>). A direct link to a class outside the exported package doesn't survive the export, and the class is left with no parent. Choosing XMI therefore means modeling extensions this way from the start, and an existing model such as CGMES has to be redrawn: for example, its generalization <code>Core::IdentifiedObject</code> to <code>ExtEuIdentifiedObject</code> is replaced with a shadow <code>IdentifiedObject</code>.</td>
+</tr>
+<tr>
+<td><b>Self-healing on import</b></td>
+<td>Available. With <b>Enable self-healing</b> checked on import, <b>CIMTool</b> works around two common modeling problems as it reads the file: an attribute type typed in by hand rather than chosen in the classifier browser, and an enumeration created as EA's Enumeration element rather than a Class with <code>«enumeration»</code>. It does not change the EA project file, and the import's validation report lists each correction (see <a class="internal" href="PLUGINS_ROOT/au.com.langdale.cimtoole.help/html/modeling_extensions_in_the_cim_ea_projects.html#self-healing">Self-Healing on Import</a>).</td>
+<td>Not available. These problems must be fixed in the EA model before it is exported.</td>
+</tr>
+<tr>
+<td><b>Comparing model versions</b></td>
+<td>cim-compare reads EA project files directly, which needs a licensed EA installation.</td>
+<td>cim-compare reads XMI exported as "UML 1.3 (XMI 1.1)".</td>
+</tr>
+<tr>
+<td><b>File size</b></td>
+<td>One compact database file, diagrams included. For example, the full CIM17 release (<code>iec61970cim17v40_iec61968cim13v13b_iec62325cim03v17b_CIM100.1.1.1.qea</code>, 682 diagrams) is about 41 MB.</td>
+<td>Large text files. For example, an XMI export of the same CIM17v40 model, without any diagrams, is about 106 MB, roughly two and a half times the size of the <code>.qea</code>, and every re-export rewrites it in full.</td>
+</tr>
+<tr>
+<td><b>Changing extensions modeling approach later</b></td>
+<td colspan="2">Means remodeling every shadow class, so decide up front. <b>XMI to EA project file:</b> replace each <code>baseuri</code>-tagged shadow class and its dependency with one of the three EA conventions, using a generalization from the normative CIM class. <b>EA project file to XMI:</b> the reverse, and every direct relationship between an extension class and a CIM class is redrawn through a shadow class.</td>
+</tr>
+</table>
+
+<p>In summary:</p>
+
+<ul>
+<li><b>XMI:</b> extensions must be modeled through shadow/proxy classes throughout, and existing extension models may need to be redrawn.</li>
+<li><b>EA project file:</b> <b>CIMTool</b> reads the model directly, with no export step. A project holds one EA project file as its base CIM schema; further extensions can be added alongside it in other schema files, such as an OWL vocabulary.</li>
+</ul>
+
+<p><b>Either format:</b> mapping files, created with the New Mappings wizard and edited in the Mapping Editor, relate classes and properties across schemas without editing either model. They work the same way with an EA project file or with XMI (see <a class="internal" href="PLUGINS_ROOT/au.com.langdale.cimtoole.help/html/modeling_extensions_in_the_cim_schema_mapping.html">Schema Mapping</a>).</p>
+
+<div class="note">
+<p class="note-title">Watch out: the arrow points the other way</p>
+<p>How a shadow class is joined to its normative CIM class depends on the schema format, and the two formats point the relationship in opposite directions. Getting it wrong raises an error for an EA project file but passes silently for XMI, so take care when following an example or a diagram drawn for the other format.</p>
+<table class="wiki">
+<tr>
+<th></th>
+<th>Schema format: EA project file</th>
+<th>Schema format: XMI</th>
+</tr>
+<tr>
+<td><b>Relationship</b></td>
+<td>UML generalization</td>
+<td>UML dependency</td>
+</tr>
+<tr>
+<td><b>Drawn</b></td>
+<td>from the normative CIM class to the shadow class</td>
+<td>from the shadow class to the normative CIM class</td>
+</tr>
+<tr>
+<td><b>Meaning to CIMTool</b></td>
+<td>Real: <b>CIMTool</b> merges the shadow class into the CIM class</td>
+<td>None: purely visual; the union comes from <code>baseuri</code></td>
+</tr>
+</table>
+</div>
+
+<p><b>Other schema formats.</b> <b>CIMTool</b> can also read OWL (RDF) files and Ecore models (<code>.ecore</code>, <code>.ecore-registry</code>) as schemas. Both are rarely used. An OWL file can serve as the base CIM schema, or add classes and properties alongside an EA project file or XMI; extensions in OWL are written directly in their own namespace, without shadow classes or <code>baseuri</code> tagged values.</p>
+
+<div class="note">
+<p class="note-title">CGMES counts as a model with extensions</p>
+<p>CGMES is published as part of the IEC standards, but its European extensions are a regional standard, defined in their own namespace (<code>http://iec.ch/TC57/CIM100-European#</code>), extending the normative CIM. The same applies to ENTSO-E's Network Codes modeling, which is defined in its own namespace (<code>http://entsoe.eu/ns/nc#</code>). Both extend the normative CIM just as local extensions do. If you work with CGMES, the choice of schema format therefore matters even when you add no extensions of your own: ENTSO-E models both the European and the Network Codes extensions in the EA project file style, and using them with XMI as your preferred schema format means remodeling them in the XMI style first (see <a class="internal" href="PLUGINS_ROOT/au.com.langdale.cimtoole.help/html/modeling_extensions_in_the_cim_xmi.html#cgmes-example">CGMES Worked Example</a>).</p>
+</div>
+
+<h2 id="one-ea-project-file">One EA Project File per Project</h2>
+
+<p>A <b>CIMTool</b> project holds at most one EA project file, and that file is the project's base CIM schema. Importing an EA project file with a different name replaces the existing one, after confirmation, and removes the old file together with its companion files. A second EA project file added by any other route is reported as an error.</p>
+
+<p>Extensions do not need a second EA project file. They live in the same model as the normative CIM, as described above, and further schemas can be added alongside it as XMI or as an OWL vocabulary.</p>
+
+<h2 id="preparing-cgmes">Preparing a CGMES Model Published by ENTSO-E</h2>
+
+<div class="note warning">
+<p class="note-title">Important: preparing a CGMES model published by ENTSO-E</p>
+<p>A CGMES model as ENTSO-E publishes it needs three changes before it is used in <b>CIMTool</b>. The UCAIug publishes a prepared <b>CIMTool</b> project for CIM17 at <a href="https://github.com/cimug-org/CGMES-CIM17">https://github.com/cimug-org/CGMES-CIM17</a>, with all of this already done, so in most cases you can start from there instead of preparing a model yourself.</p>
+<p><b>1. Delete the <code>TC57CIMProfiles</code> package.</b> The models ENTSO-E publishes contain three top-level packages: the normative CIM (<code>TC57CIM</code>), the European extensions (<code>EuropeanCIMExtensions</code>), and the CGMES profiles (<code>TC57CIMProfiles</code>). The <code>TC57CIMProfiles</code> package is an artifact generated by CimConteXtor. Its class diagrams contain duplicates of CIM classes, each linked back to its CIM class by an <code>IsBasedOn</code> tagged value. <b>CIMTool</b> doesn’t use any of it. Left in the model, the duplicate classes can cause errors on import and when profiling. Delete the package from the model in Sparx EA.</p>
+<p><b>2. Mark the shadow classes.</b> ENTSO-E’s extensions give their shadow classes their own prefixed names, which on its own is ambiguous to <b>CIMTool</b>. Apply the <code>«ShadowExtension»</code> stereotype to every class meant to serve as a shadow class, so that <b>CIMTool</b> merges its members into the normative CIM class on import (see <a class="internal" href="PLUGINS_ROOT/au.com.langdale.cimtoole.help/html/modeling_extensions_in_the_cim_ea_projects.html#shadow-classes">Shadow Classes</a>), and leave <b>During import merge shadow/mixin extensions into the CIM classes that inherit from them</b> checked, as it should be for an EA project file. This is the step to get right. Without the stereotype the model still imports without error, but the extension attributes stay on the shadow classes instead of merging into the CIM classes, so profiles built against it have to be redone once the mistake comes to light.</p>
+<p><b>3. Assign the extension namespaces.</b> The European extensions and ENTSO-E’s Network Codes modeling each live in their own namespace, and <b>CIMTool</b> needs to know which. With an EA project file you can use <code>baseuri</code> tagged values in the model, or a stereotype-to-namespace mappings file, <code>*.namespaces</code>, beside the schema file. The mappings file is usually the easier route for a published CGMES model, because ENTSO-E’s European modeling already applies stereotypes as a convention, so the mappings have something to key on. Review the result either way, since the stereotypes are a convention rather than a guarantee. With XMI, namespaces come from <code>baseuri</code> tagged values, as the <code>*.namespaces</code> file applies only to an EA project file (see <a class="internal" href="PLUGINS_ROOT/au.com.langdale.cimtoole.help/html/modeling_extensions_in_the_cim_namespaces.html">Namespaces for Extensions</a>).</p>
+<p>If your preferred schema format is XMI, make all three changes in the model before you export.</p>
+</div>
+
+<p><img class="zoomable" src="images/modeling_extensions_in_the_cim_cgmes_profiles_package.png" alt="The EA Project Browser showing the three top-level packages, with TC57CIMProfiles outlined in red" /><br />
+<i>The <code>TC57CIMProfiles</code> package in EA’s Project Browser, deleted in task 1.</i></p>
+
+
+<h2 id="approaches">The Two Approaches at a Glance</h2>
+
+<p>Once you have chosen a format, the pages below describe how to model extensions in it. The namespaces page applies to both.</p>
+
+<table class="wiki">
+<tr>
+<th>Page</th>
+<th>What it covers</th>
+</tr>
+<tr>
+<td><a href="PLUGINS_ROOT/au.com.langdale.cimtoole.help/html/modeling_extensions_in_the_cim_namespaces.html">Namespaces for Extensions</a></td>
+<td>Assigning namespaces with <code>baseuri</code> tagged values, overriding a namespace set higher in the package hierarchy, attribute namespaces, the <code>*.namespaces</code> file for EA project files, the annotation file for XMI, and which companion file goes with which schema file.</td>
+</tr>
+<tr>
+<td><a href="PLUGINS_ROOT/au.com.langdale.cimtoole.help/html/modeling_extensions_in_the_cim_ea_projects.html">Modeling Extensions When Using an EA Project File Directly</a></td>
+<td>The three shadow-class conventions and when to use each, preparing a model that uses a naming prefix, the merge setting, direct relationships to CIM classes, self-healing on import, and which EA builds open which file formats.</td>
+</tr>
+<tr>
+<td><a href="PLUGINS_ROOT/au.com.langdale.cimtoole.help/html/modeling_extensions_in_the_cim_xmi.html">Modeling Extensions When Using an XMI Export</a></td>
+<td>The eight kinds of extension and how each is modeled, the rules shadow classes follow, the export format to use, and a worked example that remodels the CGMES European extensions in the XMI style.</td>
+</tr>
+<tr>
+<td><a href="PLUGINS_ROOT/au.com.langdale.cimtoole.help/html/modeling_extensions_in_the_cim_schema_mapping.html">Schema Mapping</a></td>
+<td>Relating classes and properties across schemas without editing either model, using the New Mappings wizard and the Mapping Editor.</td>
+</tr>
+</table>
+
+<h2 id="related">Related Topics</h2>
+<ul>
+<li><a href="PLUGINS_ROOT/au.com.langdale.cimtoole.help/html/using_cimtool_with_enterprise_architect.html">Using CIMTool with Enterprise Architect</a></li>
+<li><a href="PLUGINS_ROOT/au.com.langdale.cimtoole.help/html/project_explorer.html">Project Explorer and Project Folders</a></li>
+<li><a href="PLUGINS_ROOT/au.com.langdale.cimtoole.help/html/browsing_the_cim.html">Project Model: Browsing the CIM</a></li>
+<li><a href="PLUGINS_ROOT/au.com.langdale.cimtoole.help/html/uml_owl.html">UMLOWL</a></li>
+<li><a href="PLUGINS_ROOT/au.com.langdale.cimtoole.help/html/namespaces.html">Namespaces</a></li>
+</ul>
+
+</div>
+
+        </div>
+
+<div id="footer">
+  <a href="https://cimtool.ucaiug.io">cimtool.ucaiug.io</a>
+  <div class="sponsor"><span>Developed and sponsored by</span><a href="https://www.aspentech.com/en/products/suites/digital-grid-management"><img src="images/brand_emerson_aspentech.svg" alt="Emerson | AspenTech" /></a></div>
+</div>
+      </body>
+    </html>

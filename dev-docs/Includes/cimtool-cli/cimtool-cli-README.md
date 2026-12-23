@@ -355,7 +355,7 @@ These options are standalone, printing output and exiting immediately without pe
 
 | Option | Short form | Required | Description |
 | ------ | ---------- | -------- | ----------- |
-| `--project-dir <path>` | `-pd` | Yes | Root directory of the CIMTool project. Must contain `.cimtool-settings`, from which the CLI reads the schema file locations, and `.builder-preferences`, holding the per-file PlantUML builder settings made in the desktop application; the CLI exits with code `1` if either is missing. May also contain `.cimtool-global-preferences`, holding global preference values (e.g. PlantUML diagram style settings); built-in defaults are used when it is absent. The builders that run are those flagged on each profile, unless `--builder` or `--xslt` is given. |
+| `--project-dir <path>` | `-pd` | Yes | Root directory of the CIMTool project. Must contain `.cimtool-settings`, from which the CLI reads each schema file's namespace and base CIM schema flag, and `.builder-preferences`, holding the project-level and per-file PlantUML builder settings made in the desktop application; the CLI exits with code `1` if either is missing. May also contain `.cimtool-global-preferences`, holding global preference values (e.g. PlantUML diagram style settings); built-in defaults are used when it is absent. The builders that run are those flagged on each profile, unless `--builder` or `--xslt` is given. |
 | `--profile <path>` | `-p` | No | Single `.owl` profile file to transform. If omitted, all `.owl` files in `<project-dir>/Profiles` are processed. |
 | `--output <path>` | `-o` | Optional when `--project-dir` is specified | Output directory for generated artifacts. Defaults to `<project-dir>/Profiles` when not specified. |
 | `--builder <name>` | `-b` | No | Builder name from the bundled catalog (e.g. `xsd`, `json-schema-draft-07`, `legacy-rdfs`). Overrides the builders configured on each profile. Works for all builder types: both XSLT-based (`TEXT`, `ASCIIDOC`, `XSD`, `TRANSFORM`) and Java-based (`JAVA`). Mutually exclusive with `--xslt`. |
@@ -363,7 +363,7 @@ These options are standalone, printing output and exiting immediately without pe
 | `--type <type>` | `-t` | Conditionally, with `--xslt` | Builder type for a custom `--xslt` stylesheet: `TEXT`, `ASCIIDOC`, `XSD`, or `TRANSFORM` (any letter case). Determines the post-processing applied after the stylesheet runs: `indent.xsl` for `TEXT`, `indent-asciidoc.xsl` for `ASCIIDOC`, none for `XSD` and `TRANSFORM`. `JAVA` is rejected. Valid only with `--xslt`. Introduced in 2.3.1. |
 | `--output-ext <ext>` | `-oe` | Conditionally, with `--xslt` | Output file extension for artifacts produced by a custom `--xslt` stylesheet (without the leading dot). Inherited from a matching bundled builder when not specified, and required otherwise. Valid only with `--xslt`; beginning with 2.3.1 it is rejected with `--builder` or on its own, where 2.3.0 silently ignored it. |
 
-> **Note:** Resolution of the type and extension for `--xslt` is implemented in `CLIOptions.resolveXsltTypeAndExtension()` using `BuilderRegistry.findBuilderForStylesheet()`. A match on a `JAVA` builder name (`legacy-rdfs`, `legacy-rdfs-augmented`) is deliberately treated as no match, since a JAVA builder has no stylesheet to inherit from; `findJavaBuilderCollision()` produces the corresponding diagnostic. Prior to 2.3.1 the builder type was never assigned in `--xslt` mode, so `TEXT` stylesheets skipped the indentation stage and emitted raw Indent-namespace XML (`<item>` elements). See defect #287.
+> **Note:** Resolution of the type and extension for `--xslt` is implemented in `CLIOptions.resolveXsltTypeAndExtension()` using `BuilderRegistry.findBuilderForStylesheet()`. A match on a `JAVA` builder name (`legacy-rdfs`, `legacy-rdfs-augmented`) is deliberately treated as no match, since a JAVA builder has no stylesheet to inherit from; `findJavaBuilderCollision()` produces the corresponding diagnostic. Prior to 2.3.1 the builder type was never assigned in `--xslt` mode, so `TEXT` stylesheets skipped the indentation stage and emitted raw Indent-namespace XML (`<item>` elements).
 
 #### Copyright Options
 
@@ -398,7 +398,7 @@ Copyright templates are handled as a pair, a multi-line and a single-line templa
 | Type | Description |
 | ---- | ----------- |
 | `TEXT` | XSLT-based; produces text output with indentation post-processing applied |
-| `ASCIIDOC` | XSLT-based; produces AsciiDoc output, applying `indent-asciidoc.xsl` in place of `indent.xsl` so that authored whitespace marked `xml:space="preserve"` is kept verbatim. The eight `adoc-*` builders were registered as `TEXT` in 2.3.0 and as `ASCIIDOC` from 2.3.1 (defect #288) |
+| `ASCIIDOC` | XSLT-based; produces AsciiDoc output, applying `indent-asciidoc.xsl` in place of `indent.xsl` so that authored whitespace marked `xml:space="preserve"` is kept verbatim. The eight `adoc-*` builders were registered as `TEXT` in 2.3.0 and as `ASCIIDOC` from 2.3.1 |
 | `XSD` | XSLT-based; produces XSD schemas. The desktop application validates the generated schema; the CLI applies no post-processing or validation |
 | `TRANSFORM` | XSLT-based; produces XML output without additional post-processing |
 | `JAVA` | Java-based; uses CIMTool generator classes directly: no XSLT stylesheet involved |
@@ -507,20 +507,42 @@ java -Dlogback.configurationFile=.\logback-debug.xml -jar cimtool-cli.jar --proj
 
 
 
+### Schema Files
+
+`cimtool-cli` finds a project's schema files directly in its `Schema` folder
+with `SchemaFiles` (see the CIMUtil documentation), so it merges the same files
+as CIMTool: XMI files, Enterprise Architect project files, OWL and N3 files, and
+schema mapping files. Files in folders beneath the `Schema` folder are not
+merged. A file listed in `.cimtool-settings` but no longer present is ignored.
+Each file is read with its namespace in `.cimtool-settings`, otherwise with the
+Schema Namespace preference in `.cimtool-global-preferences`, otherwise with
+that preference's default.
+
+The CLI does not read Ecore schema files (`.ecore` and `.ecore-registry`), which
+CIMTool reads through the `com.cimphony.cimtoole` plug-in. It prints a warning
+for each one and builds from the other schema files, so its output can differ
+from CIMTool's for a project whose schema includes one. When the `Schema` folder
+has no schema file, or only Ecore files, the CLI exits with code `1`.
+
+
+
 ### Base CIM Schema
 
 `cimtool-cli` merges a project's schema files with `SchemaMerger` (see the
-CIMUtil documentation) and builds every profile against the base CIM schema
-([Issue #391](https://github.com/cimug-org/CIMTool/issues/391)). The base CIM schema is the project's Enterprise Architect
-project file (`.eap`, `.eapx`, `.qea` or `.qeax`), since a project can have only
-one and it is always the base; otherwise the schema file flagged with
-`tool:canonical_schema` in `.cimtool-settings`; otherwise the only schema file;
-otherwise the one schema file whose namespace equals the Schema Namespace
-preference in `.cimtool-global-preferences` (`http://iec.ch/TC57/CIM100#` when
-the file is absent). The CLI prints the base it uses after parsing the schemas.
-A project with two Enterprise Architect project files has no base. A flag on
-another file beside an Enterprise Architect project file is ignored, and the CLI
-prints a warning.
+CIMUtil documentation) and builds every profile against the base CIM schema. The
+base CIM schema is the project's Enterprise Architect project file (`.eap`,
+`.eapx`, `.qea` or `.qeax`), since a project can have only one and it is always
+the base; otherwise the schema file flagged with `tool:canonical_schema` in
+`.cimtool-settings`; otherwise the only schema file. No namespace selects it:
+the Schema Namespace preference is never compared with the schema files. The CLI
+prints the base it uses after parsing the schemas. A project with two Enterprise
+Architect project files, or with several schema files and no flag, has no base.
+A flag on another file beside an Enterprise Architect project file is ignored,
+and the CLI prints a warning. A schema mapping file is never the base, and a
+flag on one is ignored with a warning. The base may declare several ontology
+headers when exactly one of them is imported by none of the others; that header
+is the ontology of the merged schema. Otherwise the CLI reports that the base
+CIM ontology cannot be identified.
 
 When a project has no base CIM schema, the builders would write output with no
 ontology URI, so the CLI generates nothing. It prints the problem and how to fix
@@ -539,7 +561,7 @@ follows:
 | Code  | Meaning               |
 | ----- | --------------------- |
 | `0`   | Success               |
-| `1`   | Invalid arguments     |
+| `1`   | Invalid arguments, including a project with no schema file the CLI reads (see [Schema Files](#schema-files)) |
 | `2`   | Transformation error, including a project with no base CIM schema (see [Base CIM Schema](#base-cim-schema)) |
 | `3`   | I/O error             |
 

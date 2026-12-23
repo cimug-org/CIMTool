@@ -12,11 +12,12 @@ import org.eclipse.core.runtime.IProgressMonitor;
 import org.eclipse.core.runtime.IStatus;
 import org.eclipse.core.runtime.Status;
 
+import au.com.langdale.profiles.SchemaFiles;
 import au.com.langdale.profiles.SchemaMerger;
 
 /**
  * Shows the problems found while choosing a project's base CIM schema as
- * problem markers on the schema files involved (issue #391).
+ * problem markers on the schema files involved.
  * <p>
  * The markers are replaced each time the project's schema files are merged, so
  * they disappear as soon as the problem is resolved. Each marker states what is
@@ -109,19 +110,39 @@ public final class SchemaMergeMarkers {
 		return text.toString();
 	}
 
+	/** Ends the remedy of a problem that BaseSchemaMarkerResolutions offers a Quick Fix for. */
+	private static final String QUICK_FIX = ", or use Quick Fix on this problem.";
+
+	/** Whether the problem names only schema mapping files, which are never made the base. */
+	private static boolean onlyMappingFiles(SchemaMerger.Problem problem) {
+		for (SchemaMerger.SchemaFile file : problem.getFiles())
+			if (!SchemaFiles.isMappingFile(file.getName()))
+				return false;
+		return true;
+	}
+
 	private static String action(SchemaMerger.Problem problem) {
 		switch (problem.getType()) {
 		case MULTIPLE_EA_SCHEMAS:
 			return "Remove all but one of them from the Schema folder.";
 		case IGNORED_BASE_FLAG:
-			return "Clear \"Base CIM schema\" on the file's Properties page.";
+			return "Untick \"" + SchemaMerger.BASE_SCHEMA_PROPERTY_LABEL + "\" on the file's Properties page"
+					+ QUICK_FIX;
+		case IGNORED_MAPPING_BASE_FLAG:
+			return "Use Quick Fix on this problem, or remove tool:canonical_schema from the file's entry in the "
+					+ "project's .cimtool-settings file.";
 		case MULTIPLE_BASE_SCHEMAS:
-			return "Clear \"Base CIM schema\" on the Properties page of all but one of them.";
+			return "Untick \"" + SchemaMerger.BASE_SCHEMA_PROPERTY_LABEL
+					+ "\" on the Properties page of all but one of them" + QUICK_FIX;
 		case NO_BASE_SCHEMA:
-		case AMBIGUOUS_BASE_SCHEMA:
-			return "Check \"Base CIM schema\" on the Properties page of the schema file that is the base.";
+			if (onlyMappingFiles(problem))
+				return "Tick \"" + SchemaMerger.BASE_SCHEMA_PROPERTY_LABEL
+						+ "\" on the Properties page of the schema file that is the base.";
+			return "Tick \"" + SchemaMerger.BASE_SCHEMA_PROPERTY_LABEL
+					+ "\" on the Properties page of the schema file that is the base" + QUICK_FIX;
 		case BASE_SCHEMA_HEADERS:
-			return "Edit the file so that it declares one owl:Ontology header, or make another schema file the base.";
+			return "Edit the file so that one of its owl:Ontology headers imports the others, or so that it declares "
+					+ "only one, or make another schema file the base.";
 		case BASE_SCHEMA_INVALID_URI:
 			return "Correct the file's owl:Ontology header so that its URI is the schema namespace without the trailing '#'.";
 		case BASE_SCHEMA_NO_HEADER:

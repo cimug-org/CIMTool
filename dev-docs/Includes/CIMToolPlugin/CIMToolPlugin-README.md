@@ -21,7 +21,7 @@ to provide:
 - Wizards to create CIMTool projects, profiles, rulesets and mappings, and to import schemas (Sparx EA `.eap`, `.eapx`, `.qea`, `.qeax` project files and `.xmi` files), profiles, spreadsheets, rules, copyright templates, XSLT transform builders, CIM/XML models and existing CIMTool projects
 - An incremental **CIMBuilder** that runs automatically on workspace resource changes and produces all configured output artefacts from a CIM profile
 - Views for project models, documentation, validation results, and the PlantUML Real-Time Preview of the active profile
-- Preference pages for general settings and PlantUML builder configuration
+- Preference and property pages for general settings and PlantUML builder configuration, at workspace, project and file level
 - Extension point registries for pluggable model parsers and profile buildlets
 - An embedded Pandoc distribution, extracted at startup and held for possible future use; no CIMTool feature currently invokes it
 - A unified logging pipeline that installs the JUL-to-SLF4J bridge at startup and extracts `logging.properties` and `logback.xml` so all three logging subsystems (JUL, SLF4J, Log4j 1.x) converge into a single Logback-controlled output in `logs/cimtool.log`
@@ -77,7 +77,7 @@ CIMToolPlugin/
         │   ├── pandoc/           ← Pandoc path resolution and conversion (not currently invoked)
         │   ├── preferences/      ← Preference pages and initializer
         │   ├── project/          ← Core project model — Cache, Settings, Task, importers
-        │   ├── properties/       ← Eclipse property page contributions
+        │   ├── properties/       ← CIMTool and PlantUML Builder Preferences property pages, the rules of the base CIM schema checkbox, and their property tester
         │   ├── registries/       ← Model parser and profile buildlet registry infrastructure
         │   │   └── config/       ← JSON serialization for buildlet configuration
         │   ├── reporting/        ← CIM modelling guide violation report generation
@@ -113,11 +113,14 @@ It also depends on the following standard Eclipse platform bundles:
 | `org.eclipse.ui.editors` | Standard editor contributions: base classes for text editors, editor registry, `FileDocumentProvider` |
 | `org.eclipse.ui.views` | Standard Eclipse view contributions: `IViewPart`, content outline view, properties view infrastructure |
 | `org.eclipse.ui.forms` | Eclipse Forms UI toolkit: `FormToolkit`, `ScrolledForm`, `Section`, used to build the multi-page profile and model editors |
+| `org.eclipse.help` | Eclipse help system API: `HelpSystem` and `IContext`, used by the CIMTool Context Help view (`CIMToolHelpView`) to look up context help, and `ILiveHelpAction`, implemented by `OpenInSystemBrowserAction` to open help links in the system browser |
+| `org.eclipse.core.commands` | Command framework: `IExecutionListener`, used by `CIMToolHelpCompanion` to show the CIMTool Context Help panel whenever the workbench's Context Help command (`org.eclipse.ui.help.dynamicHelp`) runs |
+| `org.eclipse.core.expressions` | Expression framework: `PropertyTester`, which `CIMToolPropertyTester` extends to decide which resources show the PlantUML Builder Preferences property page |
 | `org.eclipse.compare` | Eclipse Compare framework: `CompareEditorInput`, structure and content merge viewer APIs used by the model diff/compare feature |
 | `org.eclipse.ui.themes` | Eclipse theming bundle. It is listed in `Require-Bundle`, but no CIMToolPlugin code uses it. |
 | `org.eclipse.core.filesystem` | Abstraction over file system access: `IFileStore`, `EFS`, used for file operations that span local and remote file systems |
 | `net.sourceforge.plantuml.library` | PlantUML rendering library: generates SVG diagrams from `.puml` source in the Real-Time Preview pipeline. Declared as a hard `Require-Bundle` dependency. |
-| `net.sourceforge.plantuml.eclipse` | PlantUML Eclipse integration bundle. Declared as a hard `Require-Bundle` dependency: `plugin.xml` registers its `PlantUmlSvgView` as the "CIMTool PlantUML Svg" view. |
+| `net.sourceforge.plantuml.eclipse` | PlantUML Eclipse integration bundle. Declared as a hard `Require-Bundle` dependency. It provides the PlantUML Svg view (`net.sourceforge.plantuml.eclipse.views.PlantUmlSvgView`) that the CIMTool perspective places beside the Profile Real-Time Preview. |
 
 ### Vendored Third-Party Libraries
 
@@ -158,10 +161,11 @@ CIMToolPlugin contributes to the following Eclipse platform extension points via
 | `org.eclipse.core.resources.builders` | Registers `CIMBuilder` as an incremental project builder that runs automatically on workspace resource changes to produce all configured CIM profile output artefacts |
 | `org.eclipse.core.resources.natures` | Registers `CIMNature` as the Eclipse project nature that marks a project as a CIMTool project and associates it with `CIMBuilder` |
 | `org.eclipse.core.resources.markers` | Defines CIMTool-specific problem markers used to display build errors and validation warnings in the Eclipse Problems view and editor gutter, including the base CIM schema problems on schema files (see The Base CIM Schema below) |
+| `org.eclipse.ui.ide.markerResolution` | Registers `BaseSchemaMarkerResolutions`, the Quick Fixes for the base CIM schema problems (see The Base CIM Schema below) |
 | `org.eclipse.core.contenttype.contentTypes` | Defines the "CIMTool Profile" content type (XML-based, for `.owl` files) to which the Profile Editor is bound, and associates `.xml-log` files with plain text and `.rdfs` files with XML |
 | `org.eclipse.ui.perspectives` | Registers the CIMTool Perspective, CIMTool Browsing Perspective, and Validation Perspective, defining the initial layout of views, editors, and toolbars for each |
 | `org.eclipse.ui.editors` | Registers the Model Browser (`.xmi`, `.simple-owl`, `.merged-owl`, and the EA project files `.eap`, `.eapx`, `.qea`, `.qeax`, `.feap`), Profile Editor (`.owl`), Diagnostic Browser (`.diagnostic`), Profile Repair Editor (`.repair`) and Mapping Editor (`.mapping-ttl`, `.mapping-owl`) |
-| `org.eclipse.ui.views` | Registers five views: Project Model, Validation, Documentation, Profile Preview (`CurrentProfilePlantUmlSvgView`), and "CIMTool PlantUML Svg" (`PlantUmlSvgView` from `net.sourceforge.plantuml.eclipse`) |
+| `org.eclipse.ui.views` | Registers five views: Project Model, Validation, Documentation, Profile Real-Time Preview (`CurrentProfilePlantUmlSvgView`), and CIMTool Context Help (`CIMToolHelpView`). The PlantUML Svg view that the CIMTool perspective also shows is registered by `net.sourceforge.plantuml.eclipse` itself. |
 | `org.eclipse.ui.importWizards` | Registers twelve import wizards under the CIMTool category: Schema, Profile, Spreadsheet as Profile, Validation Rules, Incremental Validation Rules, HTML Rules, XML Schema Rules, Copyright Templates, XSLT Transform Builder, Model (CIM/XML file), Incremental CIM/XML file, and CIMTool Projects |
 | `org.eclipse.ui.newWizards` | Registers seven new-resource wizards: Project, Profile, Ruleset, HTML Rules, XML Schema Rules, Incremental Ruleset, and Mappings |
 | `org.eclipse.ui.exportWizards` | Registers the schema export wizard under the CIMTool category |
@@ -169,10 +173,12 @@ CIMToolPlugin contributes to the following Eclipse platform extension points via
 | `org.eclipse.ui.actionSets` | Contributes toolbar and menu actions to the Eclipse workbench window when a CIMTool perspective is active |
 | `org.eclipse.ui.viewActions` | Contributes actions to the toolbar and drop-down menus of specific CIMTool views |
 | `org.eclipse.ui.preferencePages` | Registers the "CIMTool" page (`GeneralPreferencesPage`) and, under it, the "PlantUML Builder Preferences" page (`PlantUMLBuildersPreferencesPage`) in the Eclipse Preferences dialog |
-| `org.eclipse.ui.propertyPages` | Registers the "CIMTool" property page shown when the user opens Properties on a CIMTool project or resource |
+| `org.eclipse.ui.propertyPages` | Registers the "CIMTool" property page (`PropertyPage`), shown when the user opens Properties on a CIMTool project or resource, and, under it, the "PlantUML Builder Preferences" property page (`PlantUMLBuilderPropertyPage`), shown only for the resources that `CIMToolPropertyTester` selects |
+| `org.eclipse.core.expressions.propertyTesters` | Registers `CIMToolPropertyTester`, whose `hasPlantUMLPreferences` test selects CIMTool projects, profiles (`.owl`) and generated PlantUML (`.puml`) files for the PlantUML Builder Preferences property page |
+| `org.eclipse.ui.keywords` | Defines the keywords that the CIMTool preference and property pages declare, so that the filter in the Preferences and Properties dialogs finds them by the settings they hold |
 | `org.eclipse.core.runtime.preferences` | Registers `PreferenceInitializer` to set default values for all CIMTool preferences when a new workspace is created |
 | `org.eclipse.core.runtime.adapters` | Registers `PropertySupport` as the adapter factory that adapts model tree nodes to `IPropertySource`, so the Properties view can show them |
-| `org.eclipse.ui.startup` | Registers two startup classes, each in its own extension. `UpgradeRegenerationStartup` queues CIMTool projects whose artifacts were produced by an earlier CIMTool release for regeneration (see Regeneration After an Upgrade below). `ProjectExplorerDoubleClickInterceptor` is a temporary workaround for Eclipse SWT issue #1848, restoring double-click and Enter in the Project Explorer while the PlantUML preview holds focus, and is removed at the platform upgrade that resolves that issue |
+| `org.eclipse.ui.startup` | Registers four startup classes, each in its own extension. `UpgradeRegenerationStartup` queues CIMTool projects whose artifacts were produced by an earlier CIMTool release for regeneration (see Regeneration After an Upgrade below). `CIMToolHelpCompanion` opens the CIMTool Context Help panel beside Eclipse's Help view in the CIMTool perspective. `PlantUmlEditorDefaultStartup` makes the Text Editor the default editor for generated PlantUML (`*.puml`) files at every startup, in place of the Asciidoctor Editor's PlantUML editor. `ProjectExplorerDoubleClickInterceptor` is a temporary workaround for Eclipse SWT [issue #1848](https://github.com/eclipse-platform/eclipse.platform.swt/issues/1848), restoring double-click and Enter in the Project Explorer while the PlantUML preview holds focus, and is removed at the platform upgrade that resolves that issue |
 | `org.eclipse.compare.structureCreators` | Registers the CIMTool model structure creator so that the Eclipse Compare framework can parse CIM model files into a comparable tree structure |
 | `org.eclipse.compare.structureMergeViewers` | Registers the model structure merge viewer used in side-by-side diff operations on CIM model files |
 | `org.eclipse.compare.contentMergeViewers` | Registers the model content merge viewer used for inline content comparison within the Eclipse Compare editor |
@@ -238,6 +244,59 @@ desktop builders and in `cimtool-cli` alike.
 
 
 
+## Preferences and Properties
+
+CIMTool settings are made at three levels:
+
+| Level | Where it is set | Where it is stored |
+| --- | --- | --- |
+| Workspace | **Window > Preferences > CIMTool** (`GeneralPreferencesPage`) and its **PlantUML Builder Preferences** child page (`PlantUMLBuildersPreferencesPage`) | The Eclipse preference store, with defaults set by `PreferenceInitializer`. It is exported to each project's `.cimtool-global-preferences` for `cimtool-cli`, as described above. |
+| Project | **Properties > CIMTool** on the project (`PropertyPage`) and its **PlantUML Builder Preferences** child page (`PlantUMLBuilderPropertyPage`) | Project settings, such as the merged schema file name, self-healing and the merging of shadow and mix-in extensions, in `.cimtool-settings` (`Settings`). PlantUML builder preferences, including the Profile Real-Time Preview Diagram Style, in `.builder-preferences` (`BuilderPreferences`). |
+| File | **Properties > CIMTool** on a schema, instance or incremental file, and **Properties > PlantUML Builder Preferences** on a profile (`.owl`) or a generated PlantUML file (`.puml`) | Namespaces and the other file settings in `.cimtool-settings`; PlantUML builder preferences in `.builder-preferences` |
+
+The **CIMTool** property page of a profile or `.puml` file is read-only. It shows
+the file's location and points to where its settings are made.
+`CIMToolPropertyTester` decides which resources show the **PlantUML Builder
+Preferences** property page: CIMTool projects, profiles and generated `.puml`
+files. The pages declare keywords, so the filter in the Preferences and
+Properties dialogs finds them by the settings they hold, such as spacing, theme,
+preview or mapping.
+
+**Resolution.** A PlantUML builder preference resolves from the most specific
+level that has a value of its own: the file's value, then its project's value,
+then the workspace value (`Info.getBuilderPreference`). `cimtool-cli` resolves it
+the same way from the project's files: `.builder-preferences` for the file and
+project levels, then `.cimtool-global-preferences`, then the built-in default from
+`CLIGlobalPreferenceDefaults` (`CLIBuilderPreferences`).
+
+**Only genuine overrides are stored.** A project or file stores a builder
+preference only when it differs from the value the resource would otherwise
+inherit. Choosing the inherited value, or leaving the value empty, removes the
+entry, so the resource keeps following later changes at a higher level
+(`Info.setBuilderOverride`). Colors are compared without regard to case.
+
+**Restore Defaults.** On a project or file page, Restore Defaults sets each
+control to the value the resource inherits, so the following Apply removes that
+page's overrides. On the workspace pages it restores the shipped defaults, as on
+any Eclipse preference page.
+
+**One save per Apply.** All the changes made by one Apply on a PlantUML Builder
+Preferences property page are written to `.builder-preferences` in a single save
+(`BuilderPreferences.runBatch`).
+
+**Reading never writes.** Reading a setting that a resource does not hold
+returns the inherited value without copying it into `.cimtool-settings`
+(`Info.getProperty`). Values that must stay fixed for a resource, such as a
+schema's namespace, are written when the resource is created or imported.
+
+**Diagram Style from earlier releases.** Releases before 2.4.0 stored a
+project's Diagram Style in `.cimtool-settings`. When a project's builder
+preferences are loaded, `BuilderPreferences` moves such a value into
+`.builder-preferences`, keeping any value already there and dropping an empty
+one, and removes it from `.cimtool-settings`.
+
+
+
 ## Incremental Build System
 
 The `builder/` package implements CIMTool's incremental build system, which
@@ -259,22 +318,46 @@ resource changes. It can also be triggered manually via **Project > Build Projec
 
 ### The Base CIM Schema
 
-`Cache` merges each project's schema files with `SchemaMerger` (see the
-CIMUtil documentation), so that profiles are built against the project's base
-CIM schema (([Issue #391](https://github.com/cimug-org/CIMTool/issues/391))). The base is the project's Enterprise Architect project
+`Cache` merges each project's schema files with `SchemaMerger` (see the CIMUtil
+documentation), so that profiles are built against the project's base CIM schema. The files
+merged are those directly in the `Schema` folder that `SchemaFiles` identifies,
+together with the extensions of the parsers registered through `model_parser`,
+such as the Ecore types. `Info.contributesToSchema()` applies the same rule to
+decide whether a changed file rebuilds the profiles, and `Info.getSchemaFiles()`
+counts the same files. The base is the project's Enterprise Architect project
 file, otherwise the schema file checked as the base CIM schema, otherwise the
-only schema file, otherwise the one schema file whose namespace is the Schema
-Namespace preference. `Info.getSchemaNamespace(IProject)` returns the base's
-namespace, or the preference when there is no base. The files are merged again
-when one is added or removed, when `.cimtool-settings` changes, and when the
-Schema Namespace preference changes; they are parsed again only when their
-content changes.
+only schema file; no namespace selects it. A schema mapping file is never the
+base.
+`Info.getSchemaNamespace(IProject)` returns the base's namespace, or the
+preference when there is no base. The files are merged again when one is added
+or removed, and when a project's settings change; they are parsed again only
+when their content changes. The
+parsing and merging run in the background. A file or folder whose model is out
+of date is marked when that work is scheduled, and a change to a project's
+settings marks its `Schema` folder at once, before `.cimtool-settings` is saved.
+`getOntologyWait()`, `getMergedOntologyWait()` and `getSchemaMergeWait()` first
+bring a marked model up to date in the caller's thread, so a build that starts
+before the background work builds from the current schema files and settings.
+The editors read the cache without waiting and are updated when the background
+work completes.
 
 `SchemaMergeMarkers` shows each problem found choosing the base as a marker of
 type `au.com.langdale.cimtoole.schemaproblem` (a kind of CIMTool problem) on
 the schema files involved. The marker states what is wrong and how to resolve
-it. The markers are written in a background job after each merge, and are
+it: the checkbox on a schema file's Properties page, or, for a flag on a
+schema mapping file, which has no such page, the project's `.cimtool-settings`
+file. The markers are written in a background job after each merge, and are
 replaced each time, so they disappear once the problem is resolved.
+
+`BaseSchemaMarkerResolutions` offers Quick Fixes on these markers, running the
+same operations as the Properties page. When the project has no base, or
+several files are flagged, the fix on a schema file makes it the base through
+`Task.setBaseSchema()`. A flag that does not decide the base, beside the
+Enterprise Architect project file or on a schema mapping file, is cleared
+through `Settings.removeSetting()`; for a mapping file this is the only remedy
+in the user interface. No fix makes a schema mapping file the base, or a file
+without a namespace of its own, which would leave the project without a
+namespace. The marker's remedy text mentions Quick Fix wherever one applies.
 
 When the problem is an error, there is no usable base, and output built now
 would have no ontology URI. `ProfileBuildlet.run()` therefore builds none of the
@@ -286,12 +369,18 @@ The `Import Schema` and `New Project` wizards (`SchemaWizardPage`) have a
 "Make this schema the project's base CIM schema (canonical CIM)" checkbox. Its
 state comes from `BaseSchemaChoice`, which is private to the `wizards` package
 since the wizard is its only user, and is loaded only when the target project
-or file changes, so the user's choice survives re-validation. A line under the
+or file changes, so the user's choice survives re-validation. It takes every
+count and candidate from `SchemaMerger.selectBase()` and applies none of the
+rules itself, so schema mapping files never count. A line under the
 checkbox explains its state: why it cannot be changed (the first schema file,
 a re-import of the base, an Enterprise Architect project file), or what
 ticking it does. When finishing would make the imported file the base in place
-of another, `BaseSchemaFinish` asks the user to confirm, with the option to
-remove the previous base and its companion files. A project can have only one
+of another, `BaseSchemaFinish` explains why (the user ticked the checkbox, or
+the file is an Enterprise Architect project file) and asks the user to choose:
+Remove It, which also removes the previous base and its companion files; Keep
+It, which keeps the previous base as one of the project's schema files, for
+example an extension that was the base only because it was imported first; or
+Cancel, the default, which imports nothing. A project can have only one
 Enterprise Architect project file, so importing a differently named one, such
 as a later CIM release, replaces it: after the user confirms, the old file and
 its companion files are always removed. The import, `Task.setBaseSchema()` and, if chosen, `Task.removeSchema()`
@@ -301,6 +390,48 @@ the new base and removes it from every other file through
 project never has two bases or none. Every import leaves the project with an
 explicit base. Since the import changes a schema file, `CIMBuilder` rebuilds the
 project's profiles, including any skipped while there was no base.
+
+The same page's Namespace URI field starts empty, with no namespace button
+selected, so the user chooses the namespace of every imported schema. The one
+exception is a re-import of a file of the same name, where the field starts at
+that file's own namespace from the project's settings. While a file is chosen
+and the field is empty, the page asks "Choose or enter the namespace URI for
+this schema." and Finish is disabled. The workspace Schema Namespace preference
+is applied only when the user picks its button. The field's value is decided by
+`ImportNamespace`, which is private to the `wizards` package, and is replaced
+when the target file changes only if the page filled it in, so a namespace the
+user typed or chose is kept.
+
+A schema file's **Properties > CIMTool** page (`PropertyPage`) has a "This
+schema is the project's base CIM schema (canonical CIM)" checkbox, with a line
+under it that explains its state. The state comes from `BaseSchemaState`, which
+is private to the `properties` package and, like `BaseSchemaChoice`, takes every
+count and candidate from `SchemaMerger.selectBase()`. The base is ticked and
+cannot be changed there. Another file can be ticked to replace it, after the
+user confirms, or to become the base of a project that has none. A file beside
+the Enterprise Architect project file cannot be ticked, and with two Enterprise
+Architect project files no file can. A flag that does not decide the base, on a
+file beside the Enterprise Architect project file or on one of several flagged
+files, shows ticked and can be unticked, which removes that file's flag alone
+(`Settings.removeSetting()`). The confirmation comes before anything is
+written, so Cancel leaves the page open with nothing changed. Its text comes
+from `Task.setBaseSchemaConfirmation()`, which puts each file name on a line of
+its own, since schema file names are often long. Every dialog that confirms a
+change of base states its effect in the words of
+`Task.BASE_SCHEMA_CHANGE_EFFECT`. On every Apply,
+after the namespace is written, `Info.writeBaseSchemaFlag()` flags a base that
+was chosen without a flag, and changes no other file's flag.
+
+Projects whose settings have no base CIM schema flag, such as those from
+releases before the flag existed, get one when their settings load, if their
+base is still identified. After `Settings` loads a project's `.cimtool-settings`
+and keeps it for the session, it checks whether any schema file is flagged. If
+none is, it calls `Info.writeBaseSchemaFlag()`, which flags the Enterprise
+Architect project file or the only schema file and writes nothing otherwise. A
+project with several schema files and no flag has no base, so it keeps its
+marker until the user ticks the base on a schema file's Properties page. Once a
+file is flagged, later loads find it and do nothing. A failure is logged as a
+warning and never stops the settings from loading.
 
 ### Regeneration After an Upgrade
 
@@ -408,12 +539,14 @@ components:
 
 Diagram style (the XSLT builder used to generate the `.puml`) is configurable via
 a three-tier preference hierarchy: profile-level → project-level → global. Global
-defaults are set in `PlantUMLBuildersPreferencesPage`.
+defaults are set in `PlantUMLBuildersPreferencesPage`. The profile and project
+levels are stored in `.builder-preferences`, as described in
+[Preferences and Properties](#preferences-and-properties).
 
 `net.sourceforge.plantuml.library` is a hard `Require-Bundle` dependency, since
 the preview pipeline calls the PlantUML API directly. `net.sourceforge.plantuml.eclipse`
-is also a hard `Require-Bundle` dependency, because `plugin.xml` registers its
-`PlantUmlSvgView`, but the preview pipeline does not use it.
+is also a hard `Require-Bundle` dependency, because the CIMTool perspective places
+its PlantUML Svg view, but the preview pipeline does not use it.
 
 
 

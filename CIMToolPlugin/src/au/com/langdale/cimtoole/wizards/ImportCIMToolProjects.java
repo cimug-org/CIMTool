@@ -39,7 +39,7 @@ import au.com.langdale.util.Jobs;
  * project.
  *
  * <pre>
- * This wizard appears in <em>File -> Import -> CIMTool -> Import CIMTool Projects
+ * This wizard appears in <em>File > Import > CIMTool > Import CIMTool Projects
  * </pre>
  */
 @SuppressWarnings("restriction")
@@ -84,7 +84,7 @@ public class ImportCIMToolProjects extends Wizard implements IImportWizard {
 				}
 			}
 			// Regenerates the imported projects' artifacts with this release's builders,
-			// whether or not Build Automatically is on (issue #310).
+			// whether or not Build Automatically is on.
 			UpgradeRegeneration.schedule(imported);
 		}
 		return created;
@@ -92,9 +92,9 @@ public class ImportCIMToolProjects extends Wizard implements IImportWizard {
 
 	/**
 	 * Upgrades an imported CIMTool project by ensuring its Profiles folder carries
-	 * the Asciidoctor editor configuration that defines profilesdir (issue #291).
-	 * A failure is not fatal, since the AsciiDoc buildlet ensures the same file
-	 * the next time AsciiDoc artifacts are built.
+	 * the Asciidoctor editor configuration that defines profilesdir. A failure is
+	 * not fatal, since the AsciiDoc buildlet ensures the same file the next time
+	 * AsciiDoc artifacts are built.
 	 */
 	private void ensureProfilesAsciiDoctorConfig(IProject project) {
 		try {

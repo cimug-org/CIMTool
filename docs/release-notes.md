@@ -3,6 +3,93 @@ This section contains CIMTool release notes and can be used for quick reference 
 as those available on GitHub [here](https://github.com/cimug-org/CIMTool/releases), but contain more versions since this log pre-dates 
 GitHub being the version control system for CIMTool.
 
+### Release 2.4.0 [TBD]
+
+Enhancement [Issue #382](https://github.com/cimug-org/CIMTool/issues/382):
+When an XMI schema is imported with the **Import Schema** or **New Project** wizard, an annotation file (`.annotation`) with the same name beside it is now copied into the project's `Schema` folder along with it, and a re-import replaces the project's copy. If the XMI file name contains spaces, they are replaced with underscores in both file names, so the two still match. Annotation files are no longer read for Enterprise Architect project files (`.eap`, `.eapx`, `.qea`, `.qeax`), in **CIMTool** or in `cimtool-cli`; assign an EA project file's namespaces in the model, with `baseuri` tagged values or a `.namespaces` file. The example annotation file now uses the relative package prefix `@prefix package: <#Package_> .`, which works whatever the schema's default namespace is.
+
+Enhancement [Issue #405](https://github.com/cimug-org/CIMTool/issues/405):
+Generated **PlantUML** files (`.puml`) now open in the **Text Editor** by default. They previously opened in the **PlantUML Editor (Asciidoctor)**, which drew the diagram a second time beside the **PlantUML Svg** view, using an older **PlantUML** release, and could raise a Windows Firewall prompt on a new installation. The other editor is still available for a file through **Open With**. A default set for all `.puml` files under **File Associations** in the preferences does not survive a restart.
+
+Enhancement [Issue #411](https://github.com/cimug-org/CIMTool/issues/411):
+The **CIMTool** preference and property pages now follow one hierarchy of three levels: workspace, project and file. A project's **Properties > CIMTool** page holds the project's settings, and a new **PlantUML Builder Preferences** page beneath it holds the project's **PlantUML** builder preferences. Profiles (`.owl`) and generated **PlantUML** (`.puml`) files have the same **PlantUML Builder Preferences** page for settings of their own, and their **CIMTool** page now shows the file's location. A builder preference that a file does not set now takes the project's value before the workspace value, in the desktop builders and in `cimtool-cli` alike. A project or file stores only the values that differ from what it would inherit, so it keeps following later changes at a higher level, and **Restore Defaults** on a project or file page returns each value to the inherited one. The workspace **CIMTool** page adds the default mapping namespace and label, and the **PlantUML Builder Preferences** pages add an **Errors Color**. Reading a setting no longer writes it into `.cimtool-settings`, and a project's **Diagram Style** moves from `.cimtool-settings` into `.builder-preferences` when the project is first used with this release. The filter in the Preferences and Properties dialogs now finds the **CIMTool** pages by the settings they hold, such as spacing, theme or mapping. `cimtool-cli` now reads the workspace preferences that **CIMTool** exports into `.cimtool-global-preferences`; it previously ignored them and used the built-in defaults.
+
+Enhancement [Issue #424](https://github.com/cimug-org/CIMTool/issues/424):
+The `simple-owl`, `simple-flat-owl` and `legacy-rdfs` builders and their `-augmented` variants now declare the prefixes of the schema's `*.namespace-prefixes` file in place of generated prefixes such as `j.0`, in both **CIMTool** and `cimtool-cli`.
+
+Defect [Issue #322](https://github.com/cimug-org/CIMTool/issues/322):
+The **Import Profile** and **New Profile** wizards could fail with the error "Attempted to beginRule: ..., does not match outer scope rule: ..." when the project's schema had not yet been loaded, and the profile was not created. The wizards now complete whether or not the schema has been loaded.
+
+Defect [Issue #381](https://github.com/cimug-org/CIMTool/issues/381):
+With a stereotype-to-namespace mappings file (`.namespaces`), an extension package could be given the schema's default namespace when the mapped stereotype was on a package more than one level above it, although its classes were given the right namespace. Such packages now take the namespace of the nearest package above them that has a mapped stereotype. In the CGMES 3.1 model, this corrects the URIs of 24 packages. The URIs of classes, attributes and associations do not change, but generated output that includes package URIs can.
+
+Defect [Issue #387](https://github.com/cimug-org/CIMTool/issues/387):
+When a profile referred to classes that the project's schema no longer defines, for example after a schema change, the real-time preview failed and several builders failed or never finished. All builders now complete on such a profile, and the missing classes are still reported in the profile's `.repair` file. A profile whose classes name each other as superclasses in a circle no longer stops the builders either, and is reported in the `.repair` file with a repair. In the profile XML passed to the XSLT builders, a class missing from the schema now keeps the URI the profile gives it rather than `owl:Thing`, and a new `unresolved` attribute, `true` or `false`, accompanies every `baseClass`, so that custom builders can recognize it.
+
+Defect [Issue #391](https://github.com/cimug-org/CIMTool/issues/391):
+Profile XML no longer has an empty `ontologyURI` when a project's schema files declare more than one ontology. Each project now has one base CIM schema, recorded per file and chosen in the **Import Schema** wizard, on a schema file's **Properties** page or with a **Quick Fix** on the problem marker. A base schema file may declare several ontology headers when exactly one of them is imported by none of the others, so a merged schema exported by **CIMTool** can be used as another project's base. A project from an earlier release with several schema files and no Enterprise Architect project file shows a "No base CIM schema is identified" error until a base is chosen once.
+
+Defect [Issue #394](https://github.com/cimug-org/CIMTool/issues/394):
+`cimtool-cli` read only the XMI and Enterprise Architect project files listed in `.cimtool-settings`, so its output could differ from **CIMTool**'s, or the run could stop with an error. It now finds the schema files in the project's `Schema` folder, as **CIMTool** does, and also reads OWL (`.owl`), N3 (`.n3`) and schema mapping (`.mapping-owl`, `.mapping-ttl`) files. It does not read Ecore files, and prints a warning for each one. In both tools, only schema files directly in the `Schema` folder are now merged. **CIMTool** previously also merged files in its subfolders and some other files, such as an exported `.merged-owl`. A project that keeps schema files in a subfolder of `Schema` should move them into `Schema` itself.
+
+Defect [Issue #408](https://github.com/cimug-org/CIMTool/issues/408):
+The **CIMTool Browsing** perspective showed an empty area in place of the **Project Explorer** and **Properties** views, and a profile opened from it appeared in a very narrow editor. The two views are shown again on the left, with the **Project Model** and **Documentation** views on the right, and a profile's editor opens between them at a usable width. In a workspace that has already used the perspective, choose **Window > Perspective > Reset Perspective...** to get the corrected layout.
+
+Defect [Issue #409](https://github.com/cimug-org/CIMTool/issues/409):
+Removing the CIM nature from a project with **Add/Remove CIM Nature** left **CIMTool**'s builder listed in the project's `.project` file. The entry is now removed along with the nature.
+
+Defect [Issue #410](https://github.com/cimug-org/CIMTool/issues/410):
+Saving a schema mapping file (`.mapping-owl` or `.mapping-ttl`) updated the project's views but did not rebuild the profiles' generated artifacts or the merged schema output (`.merged-owl`), which stayed out of date until something else forced a rebuild. Changing, adding or removing a mapping file now rebuilds them, as a change to any other schema file does.
+
+Defect [Issue #412](https://github.com/cimug-org/CIMTool/issues/412):
+The project list in the **CIMTool** wizards offered every open project in the workspace, including projects that are not **CIMTool** projects, such as a plain Java project. The list now offers only open **CIMTool** projects, and a wizard opened from a resource in another project starts with no project selected.
+
+Defect [Issue #416](https://github.com/cimug-org/CIMTool/issues/416):
+Selecting one of several **CIMTool** wizards in the "Import", "New" or "Export" dialog left the dialog's header blank. Every **CIMTool** wizard now shows a one-line description of what it does.
+
+Defect [Issue #417](https://github.com/cimug-org/CIMTool/issues/417):
+Radio buttons in **CIMTool**'s wizards, such as the namespace choices in the "Import Schema" dialog, could lose their circles when the Alt key was pressed, for example to take a screenshot, until the mouse passed over them. They now stay drawn. The footnote in the "Import Schema" and "Import Schema from Registry" dialogs now names the correct menu, **Window > Preferences > CIMTool**. This also resolves [Issue #418](https://github.com/cimug-org/CIMTool/issues/418).
+
+Defect [Issue #421](https://github.com/cimug-org/CIMTool/issues/421):
+`cimtool-cli` now applies the schema's `*.namespace-prefixes` file to profiles in the same way as **CIMTool**, so the AsciiDoc builders label extension attributes, classes and associations with their namespace prefixes, and the same inputs give the same output in both tools.
+
+Defect [Issue #422](https://github.com/cimug-org/CIMTool/issues/422):
+`cimtool-cli`'s `ttl` builder now binds the empty prefix to the profile's namespace, as **CIMTool** does, so profile classes and properties are written as `:Name` and the same inputs give the same output in both tools.
+
+Defect [Issue #423](https://github.com/cimug-org/CIMTool/issues/423):
+`cimtool-cli` now writes the output of the `simple-owl`, `simple-flat-owl` and `legacy-rdfs` builders and their `-augmented` variants as **CIMTool** does, declaring an `xml:base` so that their URIs no longer resolve against the output file's location, and with the XML declaration and the project's copyright.
+
+Defect [Issue #427](https://github.com/cimug-org/CIMTool/issues/427):
+The AsciiDoc builders no longer write a stray `##` before every member of the schema's own namespace when the project's `*.namespace-prefixes` file binds a prefix to it, such as `cim=`.
+
+Defect [Issue #445](https://github.com/cimug-org/CIMTool/issues/445):
+When a package was exported from Enterprise Architect as XMI, **CIMTool** ignored a `baseuri` tagged value on the exported package itself, so the contents of the package were given the namespace chosen at import. The `baseuri` now applies to everything in the package that has no `baseuri` of its own, as it does when the same model is imported as an Enterprise Architect project file. Re-importing such an XMI file can therefore change the URIs of its classes, attributes and associations.
+
+Defect [Issue #450](https://github.com/cimug-org/CIMTool/issues/450):
+When a project's schema was an `.eap` file in the Jet 3.5 format, every non-ASCII character in the descriptions read from it, such as `²`, the degree sign, the micro sign and typographic quotation marks, was replaced by the Unicode replacement character (U+FFFD) in the profile's generated artifacts. **CIMTool** and `cimtool-cli` now read the text of these files as Windows-1252, so descriptions appear as they are stored in the model. A model saved under a different code page can be read by setting the Java system property `com.healthmarketscience.jackcess.charset.VERSION_3` to that character set.
+
+Defect [Issue #451](https://github.com/cimug-org/CIMTool/issues/451):
+The `rdfs-2020` builder wrote the wrong `rdf:type` for some enumeration literals. A literal whose name, preceded by a dot, also occurs in the namespace was given a truncated type, so `UnitMultiplier.c` in `http://iec.ch/TC57/CIM100#` was typed `http://iec`. A literal that an extension adds to an existing enumeration was typed in the extension's namespace, naming an enumeration that does not exist. Every enumeration literal is now given the enumeration that owns it as its type.
+
+Defect [Issue #452](https://github.com/cimug-org/CIMTool/issues/452):
+One artifact that could not be generated ended the build of its project, leaving every later artifact out of date, and after an upgrade caused the whole project to be regenerated, and the same error logged, at every start. **CIMTool** now generates every artifact that can be generated and reports each one that cannot, once, with its cause. A project is marked as regenerated once every artifact has been attempted. When a builder's stylesheet cannot be found, the error names the builder.
+
+Defect [Issue #458](https://github.com/cimug-org/CIMTool/issues/458):
+The **Repair and Reorganize** options copied the stereotypes of attributes and associations onto the profile classes they refer to, so that an enumeration, for example, was also given «Attribute». The `simple-owl`, `simple-flat-owl` and `legacy-rdfs` builders and their `-augmented` variants did the same in their output. A profile class is now given only stereotypes of its own, and reorganizing a profile again removes those that an earlier reorganization left behind.
+
+Defect [Issue #459](https://github.com/cimug-org/CIMTool/issues/459):
+The two **Repair and Reorganize** options that deal with cardinalities did not apply them in every case. The option that overrides them now sets both the minimum and the maximum of every attribute and association to the schema's values. It previously left some of the profile's values in place, such as a minimum of 1 on a property that is optional in the schema. The option that keeps the profile's cardinalities now also keeps the minimum and maximum set on an attribute that can have more than one value. Where the schema records no cardinality, the profile's value is kept and a warning is logged.
+
+Defect [Issue #462](https://github.com/cimug-org/CIMTool/issues/462):
+The **Stereotypes** tab offered stereotypes on elements they do not apply to, such as «ByReference» on attributes, and the wrong ones for reorganized associations and anonymous classes. **CIMTool** now offers each stereotype only on the kind of element it applies to, deciding whether a property is an attribute or an association from the schema, so profiles written by any release are handled alike. Stereotypes that come from the schema, or that the schema import acts on, are shown as [Not Modifiable], and a stereotype an earlier release left where it does not belong can still be cleared. «ByReference» now applies to associations only, on the **Stereotypes** tab, for the **By Reference** checkbox on the **Restriction** tab, for the **Add/Remove** option, and for the **Repair and Reorganize** option, now labelled **Stereotype all associations as By Reference**, which also removes a «ByReference» left on an attribute. An attribute still carrying «ByReference» no longer shows the Reference icon, and the legacy RDFS builder no longer writes it. «Preserve» can be set only on associations and «XSDelement» only on attributes. «CodeList» set on an attribute's local anonymous enumeration is now carried onto the attribute in the profile XML, the XSD builders write an attribute restricted to such an enumeration and stereotyped «XSDattribute» as an `xs:attribute`, and `xsd-part100-ed2` writes its `xs:import` statements in the corrected order.
+
+Defect [Issue #467](https://github.com/cimug-org/CIMTool/issues/467):
+Importing a schema file whose name contains spaces recorded the namespace entered in the wizard under the original name, while the file was stored with underscores in place of the spaces, so the stored file was read in the workspace default namespace. **CIMTool** now records the namespace for the file as it is stored. In a project already affected, re-import the schema file to correct it.
+
+Defect [Issue #480](https://github.com/cimug-org/CIMTool/issues/480):
+When a schema file already in the project is re-imported with the **Import Schema** wizard, the **Namespace URI** field now starts at that file's recorded namespace rather than the **Schema Namespace** preference, so finishing the wizard without changing it no longer replaces the file's namespace.
+
+
 ### Release 2.3.1 [09-Nov-2026]
 
 !!! warning "Windows ZIP repackaged 04-Dec-2026"

@@ -242,7 +242,7 @@ than a minute. It gives full access to all project files, including this README,
 `.csproj`, and all `.cs` source files, through Eclipse's file browser and text editor,
 with no C#-specific language intelligence.
 
-1. In Eclipse, select **File → Import → General → Existing Projects into Workspace**.
+1. In Eclipse, select **File > Import > General > Existing Projects into Workspace**.
 2. Set the root directory to the `EfCoreSmokeTest` folder.
 3. Click **Finish**.
 
@@ -272,7 +272,7 @@ must already be installed and available on `PATH` before configuring aCute.
 
 **Installation steps**
 
-1. Open Eclipse and select **Help → Eclipse Marketplace**.
+1. Open Eclipse and select **Help > Eclipse Marketplace**.
 2. Search for `aCute`.
 3. Select **Eclipse aCute: C# development tools** and click **Install**.
 4. Accept the license agreement and restart Eclipse when prompted.
@@ -281,7 +281,7 @@ must already be installed and available on `PATH` before configuring aCute.
 
 Open any `.cs` file from the `EfCoreSmokeTest` project. Eclipse should open the file
 using the Generic Editor with C# language features active. If OmniSharp does not start
-automatically, check **Window → Preferences → aCute** to confirm the OmniSharp server
+automatically, check **Window > Preferences > aCute** to confirm the OmniSharp server
 path is detected. OmniSharp requires the .NET SDK on `PATH` to locate and load the
 project's dependencies; if it fails to start, verify `dotnet --version` is resolvable
 from a terminal launched from Eclipse's working directory.

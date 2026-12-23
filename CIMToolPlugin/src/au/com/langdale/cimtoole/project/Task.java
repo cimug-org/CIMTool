@@ -81,6 +81,7 @@ import au.com.langdale.logging.SchemaImportLogger;
 import au.com.langdale.logging.SchemaImportLoggerFactory;
 import au.com.langdale.profiles.MESSAGE;
 import au.com.langdale.profiles.ProfileModel;
+import au.com.langdale.profiles.SchemaFiles;
 import au.com.langdale.profiles.SchemaMerger;
 import au.com.langdale.util.Jobs;
 import au.com.langdale.validation.RepairMan;
@@ -148,7 +149,7 @@ public class Task extends Info {
 				project.create(description, monitor);
 				project.open(monitor);
 				// A project created by this release has no artifacts from an earlier one, so
-				// it is stamped now and never queued for upgrade regeneration (issue #310).
+				// it is stamped now and never queued for upgrade regeneration.
 				UpgradeRegeneration.stampRunningVersion(project);
 				monitor.worked(1);
 				getDocumentationFolder(project).create(false, true, monitor);
@@ -227,13 +228,13 @@ public class Task extends Info {
 
 	/**
 	 * The companion files the schema import brings in beside a schema file, which
-	 * are removed with it (issue #391).
+	 * are removed with it.
 	 */
 	public static final String[] SCHEMA_COMPANION_EXTENSIONS = { "namespaces", "namespace-prefixes",
 			"stereotype-extensions", "annotation" };
 
 	/**
-	 * Makes a schema file the project's base CIM schema (issue #391): its flag is
+	 * Makes a schema file the project's base CIM schema: its flag is
 	 * set and every other schema file's flag is removed, in one change to the
 	 * project's settings, so the project never has two bases or none.
 	 *
@@ -243,21 +244,38 @@ public class Task extends Info {
 		return new IWorkspaceRunnable() {
 			public void run(IProgressMonitor monitor) throws CoreException {
 				IProject project = base.getProject();
-				IFolder folder = getSchemaFolder(project);
 				Map<IResource, String> flags = new HashMap<IResource, String>();
 				flags.put(base, "true");
-				for (SchemaMerger.SchemaFile other : getSchemaFiles(project))
-					if (other.isFlaggedAsBase() && !other.getName().equals(base.getName()))
-						flags.put(folder.getFile(other.getName()), null);
+				for (IFile other : getSchemaFileResources(project))
+					if (!other.equals(base) && isFlaggedAsBaseSchema(other))
+						flags.put(other, null);
 				CIMToolPlugin.getSettings().putSettings(project, CANONICAL_SCHEMA, flags);
 			}
 		};
 	}
 
 	/**
+	 * What a change of base CIM schema does, in the words of every dialog that
+	 * confirms one.
+	 */
+	public static final String BASE_SCHEMA_CHANGE_EFFECT = "The project's schema namespace will become the new file's "
+			+ "namespace, and all profiles will be rebuilt.";
+
+	/**
+	 * The confirmation shown before {@link #setBaseSchema(IFile)} makes
+	 * {@code newBase} the base CIM schema in place of {@code currentBase} on the
+	 * schema file's Properties page. Each file name is on a line of
+	 * its own, since schema file names are often long.
+	 */
+	public static String setBaseSchemaConfirmation(String newBase, String currentBase) {
+		return "Make:\n   " + newBase + "\nthe project's base CIM schema in place of:\n   " + currentBase + "\n\n"
+				+ BASE_SCHEMA_CHANGE_EFFECT;
+	}
+
+	/**
 	 * Removes a schema file from its project, with the companion files imported
 	 * beside it ({@link #SCHEMA_COMPANION_EXTENSIONS}). Its settings are removed
-	 * when the file is deleted (issue #391).
+	 * when the file is deleted.
 	 *
 	 * @param schema the schema file to remove
 	 */
@@ -287,43 +305,16 @@ public class Task extends Info {
 				importFile(file, targetFile, pathname, monitor);
 				//
 				if (isEAProject(file)) {
-					File relatedFileToImport = getSchemaRelatedFile(pathname, "stereotype-extensions");
-					if (relatedFileToImport.exists()) {
-						IFile stereotypeExtensionsFile = Info.getSchemaFolder(file.getProject())
-								.getFile(relatedFileToImport.getName());
-						targetFile = stereotypeExtensionsFile;
-						if (stereotypeExtensionsFile.getLocation().lastSegment().contains(" ")) {
-							targetFile = replaceSpacesInFileName(stereotypeExtensionsFile);
-						}
-						importFile(stereotypeExtensionsFile, targetFile, relatedFileToImport.getAbsolutePath(),
-								monitor);
-					}
-					//
-					IFile namespacePrefixesFile = null;
-					relatedFileToImport = getSchemaRelatedFile(pathname, "namespace-prefixes");
-					if (relatedFileToImport.exists()) {
-						namespacePrefixesFile = Info.getSchemaFolder(file.getProject())
-								.getFile(relatedFileToImport.getName());
-						targetFile = namespacePrefixesFile;
-						if (namespacePrefixesFile.getLocation().lastSegment().contains(" ")) {
-							targetFile = replaceSpacesInFileName(namespacePrefixesFile);
-						}
-						importFile(namespacePrefixesFile, targetFile, relatedFileToImport.getAbsolutePath(), monitor);
-					}
-					//
-					IFile namespacesFile = null;
-					relatedFileToImport = getSchemaRelatedFile(pathname, "namespaces");
-					if (relatedFileToImport.exists()) {
-						namespacesFile = Info.getSchemaFolder(file.getProject()).getFile(relatedFileToImport.getName());
-						targetFile = namespacesFile;
-						if (namespacesFile.getLocation().lastSegment().contains(" ")) {
-							targetFile = replaceSpacesInFileName(namespacesFile);
-						}
-						importFile(namespacesFile, targetFile, relatedFileToImport.getAbsolutePath(), monitor);
-					}
+					importRelatedFile(file, pathname, "stereotype-extensions", monitor);
+					importRelatedFile(file, pathname, "namespace-prefixes", monitor);
+					importRelatedFile(file, pathname, "namespaces", monitor);
+				} else if ("xmi".equalsIgnoreCase(file.getFileExtension())) {
+					importRelatedFile(file, pathname, "annotation", monitor);
 				}
 				//
-				putProperty(file, SCHEMA_NAMESPACE, namespace);
+				// Record the namespace on the file as it is stored, with underscores in place
+				// of spaces, not on the name chosen in the wizard.
+				putProperty(targetFile, SCHEMA_NAMESPACE, namespace);
 
 				// The next two settings are project-specific settings and therefore require
 				// a call to file.getProject() to ensure we're passing in the project and not
@@ -401,6 +392,31 @@ public class Task extends Info {
 		String baseFileName = (lastDotIndex == -1) ? fileName : fileName.substring(0, lastDotIndex);
 		java.nio.file.Path ratedFile = parentDir.resolve(baseFileName + relatedFileExt);
 		return ratedFile.toFile();
+	}
+
+	/**
+	 * Copies a file related to a schema being imported, such as
+	 * {@code <schema>.namespaces}, from beside the source schema file into the
+	 * project's Schema folder, if such a file exists. The copy keeps the source
+	 * file's base name, with any spaces replaced by underscores in the same way as
+	 * the schema file, so the two names continue to match. A copy already in the
+	 * project is replaced.
+	 * 
+	 * @param schemaFile The schema file being imported into the project.
+	 * @param pathname   The full path of the source schema file.
+	 * @param extension  The extension of the related file, without a leading dot.
+	 * @param monitor    The progress monitor.
+	 */
+	private static void importRelatedFile(IFile schemaFile, String pathname, String extension,
+			IProgressMonitor monitor) throws CoreException {
+		File relatedFileToImport = getSchemaRelatedFile(pathname, extension);
+		if (relatedFileToImport.exists()) {
+			IFile relatedFile = Info.getSchemaFolder(schemaFile.getProject()).getFile(relatedFileToImport.getName());
+			IFile targetFile = relatedFile;
+			if (relatedFile.getLocation().lastSegment().contains(" "))
+				targetFile = replaceSpacesInFileName(relatedFile);
+			importFile(relatedFile, targetFile, relatedFileToImport.getAbsolutePath(), monitor);
+		}
 	}
 
 	public static IWorkspaceRunnable importTransformBuilder(final TransformBuildlet buildlet, final File xslFile,
@@ -633,14 +649,10 @@ public class Task extends Info {
 				base = file.getLocationURI().toString() + "#";
 		}
 		//
-		IFile auxfile = getRelated(file, "annotation", false);
-		OntModel annote;
-		if (auxfile.exists()) {
-			annote = ModelFactory.createMem();
-			IO.read(annote, auxfile.getContents(), base, Format.TURTLE.toFormat());
-		} else {
-			annote = null;
-		}
+		// Annotation files are supported for XMI schemas only. An EA project file's
+		// namespaces are assigned in the model itself, with baseuri tagged values or
+		// a .namespaces file, so no annotation file is read here.
+		OntModel annote = null;
 
 		CIMInterpreter interprepter = CIMInterpreterFactory.create(stereotypedNamespaces, file.getLocation().toFile());
 
@@ -680,17 +692,17 @@ public class Task extends Info {
 
 	public static OntModel parse(InputStream contents, String ext, String base) {
 		OntModel model = ModelFactory.createMem();
-		String syntax;
-		if (ext.equals("n3"))
-			syntax = Format.N3.toFormat();
-		else if (ext.equals("diagnostic") || ext.equals(Info.SETTINGS_EXTENSION)
-				|| ext.equals(Info.GLOBAL_PREFERENCES_EXTENSION) || ext.equals(Info.BUILDER_PREFERENCES_EXTENSION)
-				|| ext.equals("mapping-ttl"))
-			syntax = Format.TURTLE.toFormat();
-		else if (ext.equals("owl") || ext.equals("repair"))
-			syntax = Format.RDF_XML_WITH_NODEIDS.toFormat();
-		else
-			syntax = Format.RDF_XML.toFormat();
+		// Schema files are read in the syntax that cimtool-cli also uses for them.
+		String syntax = SchemaFiles.syntax(ext);
+		if (syntax == null) {
+			if (ext.equals("diagnostic") || ext.equals(Info.SETTINGS_EXTENSION)
+					|| ext.equals(Info.GLOBAL_PREFERENCES_EXTENSION) || ext.equals(Info.BUILDER_PREFERENCES_EXTENSION))
+				syntax = Format.TURTLE.toFormat();
+			else if (ext.equals("repair"))
+				syntax = Format.RDF_XML_WITH_NODEIDS.toFormat();
+			else
+				syntax = Format.RDF_XML.toFormat();
+		}
 		IO.read(model, contents, base, syntax);
 		return model;
 	}
@@ -889,7 +901,7 @@ public class Task extends Info {
 	/**
 	 * Ensures the project's Profiles folder contains an .asciidoctorconfig.adoc
 	 * that defines the profilesdir attribute referenced by the AsciiDoc builders'
-	 * plantuml:: diagram macros (issue #291).
+	 * plantuml:: diagram macros.
 	 * <ul>
 	 * <li>When the file is missing it is created from the bundled template.</li>
 	 * <li>When it exists and already defines profilesdir it is left unchanged,

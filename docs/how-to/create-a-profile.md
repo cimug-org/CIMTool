@@ -11,4 +11,4 @@ Once created, Contextual Profiles are stored in the "Profiles" folder of the pro
 ## Create from Scratch
 To create a Contextual Profile from scratch.
 
-Select File -> New -> Other.
+Select File > New > Other.

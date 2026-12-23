@@ -18,18 +18,19 @@ public interface GlobalPreferences {
 	/** Namespace for builder preference properties */
 	public static final String BUILDER_PREFS_NS = "http://cimtoole.langdale.com.au/2009/builder-prefs#";
 	
-	/** The RDF namespace for global preferences */
+	/**
+	 * Subject URI of the workspace preferences recorded in a project's
+	 * {@code .cimtool-global-preferences} file. The workbench writes the file
+	 * under this subject and cimtool-cli reads it under the same subject.
+	 */
 	public static final String GLOBAL_PREFS_NS = "http://cimtoole.langdale.com.au/2009/global-prefs#";
-	
-	/** Subject URI for global preferences */
-	public static final String GLOBAL_SUBJECT_URI = PROJECT_NS + "global";
 	
 	String PREF_PROFILE_PATH = "profile_path";
 	String PREF_BASE_MODEL_PATH = "base_model_path";
 	String PREF_MERGED_SCHEMA_PATH = "merged_schema_path";
 	//
 	String PREF_SCHEMA_NAMESPACE = "schema_namespace";
-	/** Per schema file: "true" if the file is the project's base CIM schema (issue #391). */
+	/** Per schema file: "true" if the file is the project's base CIM schema. */
 	String PREF_CANONICAL_SCHEMA = "canonical_schema";
 	String PREF_MERGE_SHADOW_EXTENSIONS = "merge_shadow_extensions";
 	String PREF_SELF_HEAL_ON_IMPORT = "self_heal_on_import";

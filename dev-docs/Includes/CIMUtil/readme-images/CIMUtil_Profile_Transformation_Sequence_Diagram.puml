@@ -88,7 +88,7 @@ note right of SER
     Compiles the XSLT stylesheet into
     a cached Templates object via Saxon's
     TransformerFactory. The base URI is
-    null (#292), so no relative reference
+    null, so no relative reference
     can resolve against a network host.
 end note
 ORCH -> ORCH : setupPostProcessors(serializer)
@@ -98,7 +98,7 @@ end
 note right of SER
     TEXT builders chain "indent";
     ASCIIDOC builders chain
-    "indent-asciidoc" (#288).
+    "indent-asciidoc".
     write() runs the chain in order.
 end note
 

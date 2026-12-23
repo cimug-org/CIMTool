@@ -1,0 +1,248 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN" "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+      <head>
+        <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+        <title>Modeling Extensions When Using an EA Project File Directly</title>
+        <link type="text/css" rel="stylesheet" href="graphic.css" />
+        <script type="text/javascript" src="PLUGINS_ROOT/org.eclipse.help/livehelp.js"></script>
+  <script type="text/javascript" src="viewer.js"></script>
+
+      </head>
+      <body>
+<div id="header">
+  <img class="watermark" src="images/brand_cimug_mark.svg" alt="" />
+  <div class="brand">
+    <img class="logo" src="images/brand_cimtool_logo.svg" alt="CIMTool" />
+    <div class="divider"></div>
+    <div class="title"><span class="cim">CIM</span>Tool Help</div>
+  </div>
+</div>
+
+        <div id="main">
+          <div id="content">
+<h1>Modeling Extensions When Using an EA Project File Directly</h1>
+
+<p>This page is for you if the EA project file is your preferred schema format: <b>CIMTool</b> reads your Sparx EA model directly, from its <code>.eap</code>, <code>.eapx</code>, <code>.qea</code> or <code>.qeax</code> file, and your extensions sit beside the normative CIM in the same file. A project holds one EA project file, which is its base CIM schema (see <a class="internal" href="PLUGINS_ROOT/au.com.langdale.cimtoole.help/html/modeling_extensions_in_the_cim.html#one-ea-project-file">One EA Project File per Project</a>).</p>
+
+<div class="wiki-toc">
+<ol>
+<li><a href="#shadow-classes">Shadow Classes</a>
+<ol>
+<li><a href="#variant-1">Variant 1</a></li>
+<li><a href="#variant-2">Variant 2</a></li>
+<li><a href="#variant-3">Variant 3</a></li>
+</ol>
+</li>
+<li><a href="#relationships">Relationships to CIM Classes</a></li>
+<li><a href="#extension-types">The Eight Extension Types</a></li>
+<li><a href="#preparing-existing-model">Preparing an Existing Model for Import</a></li>
+<li><a href="#merge-setting">Enabling Shadow Class Merging</a></li>
+<li><a href="#self-healing">Self-Healing on Import</a></li>
+<li><a href="#ea-versions">EA Versions and File Formats</a></li>
+<li><a href="#cheat-sheet">Cheat Sheet</a></li>
+<li><a href="#related">Related Topics</a></li>
+</ol>
+</div>
+
+<h2 id="shadow-classes">Shadow Classes</h2>
+
+<p>Shadow classes are classes modeled in the UML that allow extensions to be added to existing normative CIM classes. A shadow class adds attributes or associations to a normative CIM class from another namespace. In an EA project file, the normative CIM class always inherits from the shadow class through a UML generalization, drawn from the normative CIM class to the shadow class. The shadow class is identified in one of three ways, described below.</p>
+
+<p><b>CIMTool</b> supports all three, and merges them the same way on import, provided merging is enabled (see <a href="#merge-setting">Enabling Shadow Class Merging</a>). As a best practice, choose one of the three conventions for your model and use it throughout, rather than mixing them.</p>
+
+<h3 id="variant-1">Variant 1: «ShadowExtension» Stereotype</h3>
+
+<p>The shadow class has its own name, by convention prefixed <code>Ext</code> (for example <code>ExtEuIdentifiedObject</code>), and carries the <code>«ShadowExtension»</code> stereotype. The stereotype is especially useful for an existing model whose shadow classes use a naming prefix, or, as is often the case, a mix of prefixed and same-named classes. Applying the stereotype to every class meant to serve as a shadow class removes any ambiguity for <b>CIMTool</b>. For a model that uses a naming prefix, such as CGMES, this step is mandatory: tag all of its shadow classes with <code>«ShadowExtension»</code> before importing the model (see <a href="#preparing-existing-model">Preparing an Existing Model for Import</a>).</p>
+
+<p><img class="zoomable" src="images/modeling_extensions_in_the_cim_ea_projects_variant1.png" alt="The shadow class ExtEuIdentifiedObject, outlined in red, carries the ShadowExtension stereotype and is joined by a generalization from Core::IdentifiedObject" /><br />
+<i>Variant 1: <code>ExtEuIdentifiedObject</code> carries <code>«ShadowExtension»</code>.</i></p>
+
+<h3 id="variant-2">Variant 2: Same-Named Class in Another Namespace</h3>
+
+<p>The shadow class has exactly the same name as the normative CIM class it shadows, with a different namespace set by a <code>baseuri</code> tagged value or a <code>*.namespaces</code> file. No stereotype is needed: <b>CIMTool</b> recognizes a class as a shadow class when its namespace differs from that of the normative CIM class with the same name. This suits a model in which every shadow class follows that naming convention.</p>
+
+<p><img class="zoomable" src="images/modeling_extensions_in_the_cim_ea_projects_variant2.png" alt="A shadow class named IdentifiedObject, the same name as the normative class, joined by a generalization from Core::IdentifiedObject" /><br />
+<i>Variant 2: the shadow class shares the name <code>IdentifiedObject</code>.</i></p>
+
+<h3 id="variant-3">Variant 3: «MixIn» Generalization</h3>
+
+<p>The shadow class may have its own name. The generalization carries the <code>«MixIn»</code> stereotype, so the class itself needs none.</p>
+
+<p><img class="zoomable" src="images/modeling_extensions_in_the_cim_ea_projects_variant3.png" alt="The generalization from Core::IdentifiedObject to ExtEuIdentifiedObject, highlighted in yellow, carries the MixIn stereotype, outlined in red" /><br />
+<i>Variant 3: the generalization carries <code>«MixIn»</code>.</i></p>
+
+<p>A class stereotype on a shadow class, such as <code>«European»</code> in these diagrams, is left behind when the shadow class is merged. It does not appear on the normative CIM class.</p>
+
+<div class="note">
+<p class="note-title">Watch out: the arrow points the other way</p>
+<p>How a shadow class is joined to its normative CIM class depends on the schema format you choose, even though both kinds of model are drawn in Sparx EA. If your preferred schema format is the EA project file, then in your extensions modeling the shadow class is joined by a generalization drawn from the normative CIM class to the shadow class. If your preferred schema format is XMI, then in your extensions modeling it is joined by a dependency drawn from the shadow class to the normative CIM class, and that dependency only visualizes the loose relationship created when the two classes are combined in the union during import. Using the wrong relationship, or drawing it in the wrong direction, produces an error for the EA project file format but not for the XMI format. Use the relationship and direction that match the schema format you choose, especially when following examples or diagrams drawn for the other format.</p>
+<table class="wiki">
+<tr>
+<th></th>
+<th>Schema format: EA project file</th>
+<th>Schema format: XMI</th>
+</tr>
+<tr>
+<td><b>Relationship</b></td>
+<td>UML generalization</td>
+<td>UML dependency</td>
+</tr>
+<tr>
+<td><b>Drawn</b></td>
+<td>from the normative CIM class to the shadow class</td>
+<td>from the shadow class to the normative CIM class</td>
+</tr>
+<tr>
+<td><b>Meaning to CIMTool</b></td>
+<td>Real: <b>CIMTool</b> merges the shadow class into the CIM class</td>
+<td>None: purely visual; the union comes from <code>baseuri</code></td>
+</tr>
+</table>
+</div>
+
+<h2 id="relationships">Relationships to CIM Classes</h2>
+
+<p>Extension classes are in the same model as the CIM, so new extension classes may generalize, and associate with, normative CIM classes directly. For example, CGMES draws <code>BoundaryPoint</code> to <code>Core::PowerSystemResource</code>. Shadow classes are needed only to add members to an existing CIM class or enumeration.</p>
+
+<p>An association is the case to think about. A generalization from a new class adds nothing to the normative class, so it is drawn to the normative class directly. An association adds a new role on each side, and on the normative class's side that role is a new member of the class. As a best practice, attach that end of the association to a shadow class rather than to the normative class. <b>CIMTool</b> also resolves an association drawn to the normative class directly.</p>
+
+<p><img class="zoomable" src="images/modeling_extensions_in_the_cim_ea_shadow_class_inheritance.png" alt="The ExtUcaCore package modeled for an EA project file: the shadow class ExtUcaIdentifiedObject joined by a generalization from Core::IdentifiedObject, and PowerGenerationUnit generalizing Core::EquipmentContainer directly" /><br />
+<i>The <code>ExtUcaCore</code> package, modeled for an EA project file.</i></p>
+
+<div class="note">
+<p class="note-title">Best practice: model extension associations between two shadow classes</p>
+<p>When your model uses the <code>«ShadowExtension»</code> stereotype on a class, or the <code>«MixIn»</code> stereotype on its generalization, to mark it as a shadow class, it is safest practice to model extension associations between <b>two</b> shadow classes rather than between a shadow class and a normative CIM class directly.</p>
+<p>An association between a shadow class and a normative CIM class is not invalid, and <b>CIMTool</b> processes and namespaces it correctly. When you model one, always draw it from the shadow class to the normative CIM class. In Sparx EA, an association belongs to the package of the class it is drawn from. Drawn from the shadow class, it belongs to the extension package, with the rest of your extensions. Drawn the other way, it belongs to the normative CIM package, so it is left out whenever the extension package is exported or moved on its own, for example as XMI or when the extensions are carried forward to a new CIM version, and nothing reports that it is missing.</p>
+<p>Drawing the association between two shadow classes removes that risk. Both ends are in the extension package, so it owns the association whichever way it is drawn, and the normative CIM package is never touched. This matters most in model upgrades and migrations, where a dropped association may not come to light until the migration to a new CIM version is complete. The CIM Modeling Guide gives the same advice, in <a href="https://cim-mg.ucaiug.io/latest/section6-cim-uml-extension-rules-and-recommendations/#custom-cim-extensions">Section 6.1.2</a> and <a href="https://cim-mg.ucaiug.io/latest/section6-cim-uml-extension-rules-and-recommendations/#association-extension-rules">Rule204</a>.</p>
+</div>
+
+<h2 id="extension-types">The Eight Extension Types</h2>
+
+<p>Every extension to the CIM is one of eight types. The table shows how each is modeled for an EA project file, with the example from the cheat sheet at the end of this page, where the same numbers label each type (see <a href="#cheat-sheet">Cheat Sheet</a>).</p>
+
+<table class="wiki">
+<tr>
+<th>#</th>
+<th>Extension type</th>
+<th>How it's modeled</th>
+</tr>
+<tr>
+<td>1</td>
+<td>Add a new attribute to an existing CIM class</td>
+<td>A shadow class (<code>ExtUcaCore::ExtUcaIdentifiedObject</code>, <code>«ShadowExtension»</code>) holds the new attribute (<code>uuid</code>). It is joined by a generalization drawn from the normative <code>Core::IdentifiedObject</code> to the shadow class.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Add a new literal to an existing CIM enumeration</td>
+<td>A shadow enumeration (<code>ExtUcaProduction::ExtUcaGeneratorControlMode</code>, <code>«enumeration»</code> and <code>«ShadowExtension»</code>) holds the new literal (<code>custom</code>). It is joined by a generalization drawn from the normative <code>Production::GeneratorControlMode</code>.</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Add a new extension class that is a child of an existing CIM class</td>
+<td>The new class (<code>PowerGenerationUnit</code>) generalizes the normative class (<code>Core::EquipmentContainer</code>) directly. It needs no <code>baseuri</code> of its own, because its package hierarchy supplies the extension namespace, or its <code>«UCA»</code> stereotype does when a <code>*.namespaces</code> file is used.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Add a new association between two new extension classes</td>
+<td>A plain association (<code>NuclearPowerGenerationUnit</code> and <code>PWRSteamGenerator</code>). <code>PWRSteamGenerator</code> generalizes the normative <code>Core::Equipment</code> directly.</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Add a new association between existing CIM classes</td>
+<td>Drawn on a shadow class (<code>ExtUcaProduction::ExtUcaGeneratingUnit</code>, <code>«ShadowExtension»</code>, joined by a generalization from <code>Production::GeneratingUnit</code>), as a self-association (<code>ParentGeneratingUnit</code> and <code>ChildGeneratingUnit</code>).</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Add a new association between a new extension class and an existing CIM class</td>
+<td>The association is drawn between the new class (<code>GenUnitGroup</code>) and a shadow of the CIM class (<code>ExtUcaProduction::ExtUcaGeneratingUnit</code>). The new class needs no shadow, because it is an extension class itself. On the CIM class's side, the association adds a new role to the normative class, so as a best practice it attaches to the shadow class. An association drawn to the normative class directly is also resolved by <b>CIMTool</b>; it must then be drawn from <code>GenUnitGroup</code> to the normative class, so that the extension package owns it (see <a href="#relationships">Relationships to CIM Classes</a>). <code>GenUnitGroup</code> itself generalizes <code>Core::IdentifiedObject</code> directly.</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Use a normative Primitive, CIMDatatype or Compound class as the type of an extension attribute</td>
+<td><b>Not applicable.</b> No shadow class is needed. The extension attribute is typed directly with the normative class in the CIM <code>Domain</code> package.</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Add a new extension enumeration</td>
+<td>A new enumeration in an extension package (<code>ExtUcaProduction::CoolingWaterKind</code>, <code>«enumeration»</code>), used as the type of an extension attribute (<code>PWRNuclearPowerGenerationUnit.coolingWaterKind</code>).</td>
+</tr>
+</table>
+
+<h2 id="preparing-existing-model">Preparing an Existing Model for Import</h2>
+
+<div class="note">
+<p class="note-title">Using a CGMES model published by ENTSO-E</p>
+<p>A CGMES model as ENTSO-E publishes it needs three changes before it is used in <b>CIMTool</b>, and the tagging described below is one of them. All three are set out in <a class="internal" href="PLUGINS_ROOT/au.com.langdale.cimtoole.help/html/modeling_extensions_in_the_cim.html#preparing-cgmes">Preparing a CGMES Model Published by ENTSO-E</a>, together with a prepared <b>CIMTool</b> project for CIM17 that you can start from instead. To see the same extensions modeled for XMI, see <a class="internal" href="PLUGINS_ROOT/au.com.langdale.cimtoole.help/html/modeling_extensions_in_the_cim_xmi.html#cgmes-example">CGMES Worked Example</a>.</p>
+</div>
+
+<p>A model whose shadow classes have their own prefixed names, such as <code>ExtEuIdentifiedObject</code>, is ambiguous to <b>CIMTool</b> until its shadow classes are marked. To prepare one:</p>
+
+<ol>
+<li>In Sparx EA, apply the <code>«ShadowExtension»</code> stereotype to every class meant to serve as a shadow class (see <a href="#variant-1">Variant 1</a>). Leave the generalizations as they are, drawn from each normative CIM class to its shadow class.</li>
+<li>Make sure <b>During import merge shadow/mixin extensions into the CIM classes that inherit from them</b> is checked for the project (see <a href="#merge-setting">Enabling Shadow Class Merging</a>).</li>
+<li>Import the EA project file, or re-import it if the project already has it.</li>
+<li>Check the result in the <b>Project Model</b> view in <b>CIMTool</b>, which shows the project's schema as a tree of packages, classes and their members (see <a class="internal" href="PLUGINS_ROOT/au.com.langdale.cimtoole.help/html/browsing_the_cim.html#opening">Opening the Browsing Perspective</a>). Click the <b>Search</b> button at the top right of the view and find a normative CIM class that your extensions add to, for example <code>IdentifiedObject</code> (see <a class="internal" href="PLUGINS_ROOT/au.com.langdale.cimtoole.help/html/browsing_the_cim.html#jump-search">Jump and Search</a>). Expand it: its extension attributes, such as <code>energyIdentCodeEic</code>, should be listed among its members. If an extension attribute is listed on a shadow class instead, such as <code>ExtEuIdentifiedObject</code>, that shadow class is missing the <code>«ShadowExtension»</code> stereotype.</li>
+</ol>
+
+<p>Without the stereotype, the model still imports without error, but the extension attributes stay on the shadow classes instead of merging into the CIM classes, and profiles built against it have to be redone once the mistake comes to light.</p>
+
+<h2 id="merge-setting">Enabling Shadow Class Merging</h2>
+
+<p>The setting <b>During import merge shadow/mixin extensions into the CIM classes that inherit from them</b> decides whether <b>CIMTool</b> merges shadow classes into their normative CIM classes on import. Check it for an EA project file, and leave it unchecked for XMI. It is set in the New Project wizard, normally when you create the project, or afterwards on the <b>CIMTool</b> page of the project's Properties. After changing it, re-import the project's schema file, because the setting takes effect on import.</p>
+
+<p><img class="zoomable" src="images/modeling_extensions_in_the_cim_ea_projects_merge_setting.png" alt="The CIMTool page of a project's Properties, with Enable self-healing and During import merge shadow/mixin extensions into the CIM classes that inherit from them both checked" /><br />
+<i>The merge setting on the <b>CIMTool</b> page of the project's Properties.</i></p>
+
+<h2 id="self-healing">Self-Healing on Import</h2>
+
+<p>With <b>Enable self-healing</b> checked on import, <b>CIMTool</b> works around two common problems in the CIM UML model as it reads the EA project file:</p>
+
+<ul>
+<li><b>Orphaned classifiers:</b> in EA, an attribute's type can be typed in by hand, for example <code>String</code>, but EA links the attribute to that type only when the type is chosen in the type (classifier) browser. A typed-in name shows on the diagram while the link in the EA project file stays empty. <b>CIMTool</b> matches the type by name to the CIM type that exists in the model, and maps EA's native types to their CIM equivalents where it can. The CIM Modeling Guide requires an attribute's type to be one of the CIM's own stereotyped classes (<a href="https://cim-mg.ucaiug.io/latest/section5-cim-uml-modeling-rules-and-recommendations/#Rule055">Rule055</a>).</li>
+<li><b>Enumerations of the wrong element type:</b> the CIM Modeling Guidelines require an enumeration to be modeled as a Class with the <code>«enumeration»</code> stereotype (the element's Type is <code>Class</code>) (<a href="https://cim-mg.ucaiug.io/latest/section5-cim-uml-modeling-rules-and-recommendations/#Rule084">Rule084</a>). An enumeration created as EA's Enumeration element, with Type <code>Enumeration</code>, does not conform and would otherwise break in <b>CIMTool</b>. Self-healing maps it to the correct form when the schema is translated into <b>CIMTool</b>'s internal OWL representation, so it can be profiled.</li>
+</ul>
+
+<p>Self-healing does not change the EA project file itself. It makes the model usable for profiling, on the expectation that the underlying problems are fixed in the model as they are identified. The import's validation report lists each correction. Self-healing is not available for XMI.</p>
+
+<p><img class="zoomable" src="images/modeling_extensions_in_the_cim_ea_projects_classifier_browser.png" alt="The Switch class in EA, with the Type cell of normalOpen outlined in red and the Select Type dialog open with Primitive Boolean selected" /><br />
+<i>Choosing an attribute's type in EA's classifier browser, which links the attribute to the type.</i></p>
+
+<p><img class="zoomable" src="images/modeling_extensions_in_the_cim_ea_projects_enumeration_type.png" alt="EA's Properties window for MarketRoleKind, with Type Class outlined in red and Stereotype enumeration" /><br />
+<i>A correctly modeled enumeration: Type <code>Class</code>, with the <code>«enumeration»</code> stereotype. An element whose Type is <code>Enumeration</code> is what self-healing corrects.</i></p>
+
+<h2 id="ea-versions">EA Versions and File Formats</h2>
+
+<p><b>CIMTool</b> reads the EA project file itself, so EA doesn't need to be installed where <b>CIMTool</b> runs, including on build servers that use <code>cimtool-cli</code>. Which EA builds can open which files:</p>
+
+<ul>
+<li><b>32-bit EA 16.x and 17.x</b> open both <code>.qea</code>/<code>.qeax</code> and <code>.eap</code>/<code>.eapx</code> files, without converting an <code>.eap</code> file.</li>
+<li><b>64-bit EA 16.x and later</b> open <code>.qea</code>/<code>.qeax</code> files. An <code>.eap</code>/<code>.eapx</code> file must first be transferred into a format the 64-bit build can open, such as a <code>.qea</code> file.</li>
+<li><b>EA 15.x and earlier</b> use <code>.eap</code>/<code>.eapx</code>.</li>
+</ul>
+
+<h2 id="cheat-sheet">Cheat Sheet</h2>
+
+<p>The diagram below brings everything on this page together: all eight extension types, modeled for an EA project file in one EA diagram, with the rules that apply to each in red notes beside it. Keep it at hand as a summary while you model. Click it to open it in the image viewer, then click again to zoom in. For the same eight types modeled for XMI, see the <a class="internal" href="PLUGINS_ROOT/au.com.langdale.cimtoole.help/html/modeling_extensions_in_the_cim_xmi.html#cheat-sheet">XMI cheat sheet</a>.</p>
+
+<p><img class="zoomable" src="images/modeling_extensions_in_the_cim_ea_cheat_sheet.svg" alt="The eight extension types, modeled for an EA project file: a numbered dashed box for each type, a legend of class colours, and red notes giving the rules" /><br />
+<i>The eight extension types, modeled for an EA project file.</i></p>
+
+<h2 id="related">Related Topics</h2>
+<ul>
+<li><a href="PLUGINS_ROOT/au.com.langdale.cimtoole.help/html/modeling_extensions_in_the_cim.html">Modeling Extensions in the CIM</a></li>
+<li><a href="PLUGINS_ROOT/au.com.langdale.cimtoole.help/html/modeling_extensions_in_the_cim_namespaces.html">Namespaces for Extensions</a></li>
+<li><a href="PLUGINS_ROOT/au.com.langdale.cimtoole.help/html/modeling_extensions_in_the_cim_xmi.html">Modeling Extensions When Using an XMI Export</a></li>
+<li><a href="PLUGINS_ROOT/au.com.langdale.cimtoole.help/html/modeling_extensions_in_the_cim_schema_mapping.html">Schema Mapping</a></li>
+<li><a href="PLUGINS_ROOT/au.com.langdale.cimtoole.help/html/using_cimtool_with_enterprise_architect.html">Using CIMTool with Enterprise Architect</a></li>
+</ul>
+
+</div>
+
+        </div>
+
+<div id="footer">
+  <a href="https://cimtool.ucaiug.io">cimtool.ucaiug.io</a>
+  <div class="sponsor"><span>Developed and sponsored by</span><a href="https://www.aspentech.com/en/products/suites/digital-grid-management"><img src="images/brand_emerson_aspentech.svg" alt="Emerson | AspenTech" /></a></div>
+</div>
+      </body>
+    </html>

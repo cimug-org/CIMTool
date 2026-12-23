@@ -12,11 +12,11 @@ import java.net.URI;
 import java.net.URL;
 import java.nio.charset.Charset;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Comparator;
 import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import org.apache.commons.io.IOUtils;
@@ -43,6 +43,7 @@ import au.com.langdale.cimtoole.CIMToolPlugin;
 import au.com.langdale.cimtoole.registries.ModelParserRegistry;
 import au.com.langdale.colors.util.ColorUtils;
 import au.com.langdale.profiles.CopyrightTemplates;
+import au.com.langdale.profiles.SchemaFiles;
 import au.com.langdale.profiles.SchemaMerger;
 import au.com.langdale.util.Jobs;
 import au.com.langdale.xmi.EAProjectParserFactory;
@@ -147,6 +148,38 @@ public class Info implements QualifiedNames {
 	}
 
 	/**
+	 * Returns true for a file directly in the project's Schema folder that the
+	 * project's merged schema includes, mapping definitions among them: a file
+	 * that {@link SchemaFiles} identifies as a schema file, counting the
+	 * extensions of the registered model parsers. The merge itself
+	 * includes exactly these files, and cimtool-cli applies the same rule, whereas
+	 * {@link #isSchema(IResource)} is limited to the primary schema files that are
+	 * imported. A merged schema export ({@code .merged-owl}) is not a schema file:
+	 * CIMTool writes it during a build, so it must never cause another rebuild.
+	 * 
+	 * @param resource the resource to test
+	 * @return true if changing the resource changes the merged schema
+	 */
+	public static boolean contributesToSchema(IResource resource) {
+		if (!(resource instanceof IFile))
+			return false;
+		IPath path = resource.getProjectRelativePath();
+		return path.segmentCount() == 2 && path.segment(0).equals("Schema")
+				&& SchemaFiles.isSchemaFile(resource.getName(), getModelParserExtensions());
+	}
+
+	/**
+	 * Returns the extensions of the registered model parsers in lower case, the
+	 * extra schema extensions of {@link SchemaFiles} in CIMTool.
+	 */
+	private static List<String> getModelParserExtensions() {
+		List<String> extensions = new ArrayList<String>();
+		for (String extension : ModelParserRegistry.INSTANCE.getExtensions())
+			extensions.add(extension.toLowerCase(Locale.ROOT));
+		return extensions;
+	}
+
+	/**
 	 * Returns true if the resource is an Enterprise Architect project file in the
 	 * project's Schema folder. The extensions are those of
 	 * {@link EAProjectParserFactory#EXTENSIONS}.
@@ -247,12 +280,11 @@ public class Info implements QualifiedNames {
 		if (ext != null && ext.equalsIgnoreCase("annotation")) {
 			IFile master = null;
 
-			String[] schemaExt = new String[] { "xmi", "eap", "eapx", "qea", "qeax" };
-			for (String s : schemaExt) {
-				master = getRelated(file, s);
-				if (master.exists())
-					return master;
-			}
+			// Annotation files are supported for XMI schemas, and for schemas read by a
+			// registered model parser, but not for EA project files.
+			master = getRelated(file, "xmi");
+			if (master.exists())
+				return master;
 
 			for (String s : ModelParserRegistry.INSTANCE.getExtensions()) {
 				master = getRelated(file, s);
@@ -713,25 +745,23 @@ public class Info implements QualifiedNames {
 	}
 
 	/**
-	 * Method that retrieve a project level property.
+	 * Returns a setting of a resource from the project's {@code .cimtool-settings}
+	 * file, or the workspace value when the resource has no value of its own.
+	 * Reading never writes: a missing value is not copied into the file.
+	 * Values that must stay fixed for a resource, such as a schema's
+	 * namespace, are written explicitly when the resource is created or imported.
 	 * 
-	 * @param resource
-	 * @param symbol
-	 * @return
-	 * @throws CoreException
+	 * @param resource the resource the setting applies to
+	 * @param symbol   the setting
+	 * @return the resource's value, or the workspace value
+	 * @throws CoreException if the settings cannot be read
 	 */
 	public static String getProperty(IResource resource, QualifiedName symbol) throws CoreException {
-		String value;
-		if (resource.exists()) {
-			Settings settings = CIMToolPlugin.getSettings();
-			value = settings.getSetting(resource, symbol);
-			if (value == null) {
-				value = getPreference(symbol);
-				settings.putSetting(resource, symbol, value);
-			}
-		} else {
+		String value = null;
+		if (resource.exists())
+			value = CIMToolPlugin.getSettings().getSetting(resource, symbol);
+		if (value == null)
 			value = getPreference(symbol);
-		}
 		return value;
 	}
 
@@ -744,12 +774,70 @@ public class Info implements QualifiedNames {
 		return value;
 	}
 
+	/**
+	 * Returns the value of a builder preference for a resource: the resource's own
+	 * value when it has one, otherwise the value it inherits (see
+	 * {@link #getInheritedBuilderPreference(IResource, QualifiedName)}). A file
+	 * therefore resolves to its own value, then its project's, then the
+	 * workspace's.
+	 * 
+	 * @param resource the file or project the preference applies to
+	 * @param symbol   the preference
+	 * @return the resolved value
+	 */
 	public static String getBuilderPreference(IResource resource, QualifiedName symbol) {
 		String value = CIMToolPlugin.getBuilderPreferences().getPreference(resource, symbol);
 		if (value == null) {
-			value = getPreference(symbol);
+			value = getInheritedBuilderPreference(resource, symbol);
 		}
 		return value;
+	}
+
+	/**
+	 * Returns the value of a builder preference that a resource inherits when it
+	 * has no value of its own: for a file, its project's value when the project
+	 * has one, otherwise the workspace value; for a project, the workspace value.
+	 * The resource's own value, if any, is ignored.
+	 * 
+	 * @param resource the file or project the preference applies to
+	 * @param symbol   the preference
+	 * @return the inherited value
+	 */
+	public static String getInheritedBuilderPreference(IResource resource, QualifiedName symbol) {
+		if (!(resource instanceof IProject)) {
+			String value = CIMToolPlugin.getBuilderPreferences().getPreference(resource.getProject(), symbol);
+			if (value != null)
+				return value;
+		}
+		return getPreference(symbol);
+	}
+
+	/**
+	 * Records a builder preference value for a resource as an override only when it
+	 * differs from the value the resource would otherwise inherit (see
+	 * {@link #getInheritedBuilderPreference(IResource, QualifiedName)}). When the
+	 * value is empty, or equal to the inherited value, any existing override is
+	 * removed instead, so the resource keeps inheriting and later changes at a
+	 * higher level reach it. Colors compare without regard to case.
+	 * 
+	 * @param resource the file or project the preference applies to
+	 * @param symbol   the preference
+	 * @param value    the value chosen for the resource
+	 */
+	public static void setBuilderOverride(IResource resource, QualifiedName symbol, String value) {
+		String inherited = getInheritedBuilderPreference(resource, symbol);
+		if (value == null || value.isEmpty() || sameBuilderPreferenceValue(value, inherited))
+			CIMToolPlugin.getBuilderPreferences().removePreference(resource, symbol);
+		else
+			CIMToolPlugin.getBuilderPreferences().putPreference(resource, symbol, value);
+	}
+
+	private static boolean sameBuilderPreferenceValue(String value, String inherited) {
+		if (inherited == null)
+			return false;
+		if (value.equals(inherited))
+			return true;
+		return value.startsWith("#") && value.equalsIgnoreCase(inherited);
 	}
 
 	public static void putBuilderPreference(IResource resource, QualifiedName symbol, String value) {
@@ -797,7 +885,7 @@ public class Info implements QualifiedNames {
 				// Step 2: When not, we next check to see if the preference is specified at the
 				// project-level...
 				IProject project = resource.getProject();
-				style = CIMToolPlugin.getSettings().getSetting(project, CURRENT_PROFILE_PREVIEW_STYLE);
+				style = CIMToolPlugin.getBuilderPreferences().getPreference(project, CURRENT_PROFILE_PREVIEW_STYLE);
 				if (style == null || style.isEmpty()) {
 					// Step 3: If not, then the preference's global default is used...
 					style = getPreference(CURRENT_PROFILE_PREVIEW_STYLE);
@@ -808,38 +896,21 @@ public class Info implements QualifiedNames {
 	}
 
 	/**
-	 * Method that determines the default display style that corresponds to the type
-	 * of the specified resource (i.e. the "level").
+	 * Returns the Diagram Style set at the level of the given project or profile
+	 * itself, from {@code .builder-preferences}, without falling back to a higher
+	 * level. A {@code null} or empty result means the level sets no style of its
+	 * own and inherits one. Used by the property pages, which must show only what
+	 * their own level sets.
 	 * 
-	 * If it is a project then the value configured at the project-level is returned
-	 * and if it is a profile then the value configured at the profile-level is
-	 * returned. If the type is neither then it is understood to be the default
-	 * global preference setting that is to be returned.
-	 * 
-	 * @param resource The resource to retrieve the value for.
-	 * @param symbol   The QualifedName for the preference to retrieve.
-	 * @return The preference value.
+	 * @param resource the project or profile
+	 * @return the style set at that level, or {@code null} if none
 	 */
 	public static String getCurrentProfileRealTimePreviewDisplayStyleByLevel(IResource resource) {
-		if (!(resource instanceof IProject)) {
-			// Resource is a profile so we get the profile-level preference and return it.
-			// Note for this method we do not resort to a "fallback" default hierarchically
-			// as we intentionally want to know if a value is explicitly set or not.
-			return CIMToolPlugin.getBuilderPreferences().getPreference(resource, CURRENT_PROFILE_PREVIEW_STYLE);
-		} else if (resource instanceof IProject) {
-			// Resource is a project so we get the project-level preference and return it.
-			try {
-				return getProperty(resource.getProject(), CURRENT_PROFILE_PREVIEW_STYLE);
-			} catch (CoreException e) {
-				return null;
-			}
-		} else {
-			return getPreference(CURRENT_PROFILE_PREVIEW_STYLE);
-		}
+		return CIMToolPlugin.getBuilderPreferences().getPreference(resource, CURRENT_PROFILE_PREVIEW_STYLE);
 	}
 
 	/**
-	 * Returns the namespace of the project's base CIM schema (issue #391), or the
+	 * Returns the namespace of the project's base CIM schema, or the
 	 * Schema Namespace preference when the project has no base CIM schema. The base
 	 * is chosen from the schema files' names and settings alone, without parsing
 	 * them.
@@ -853,37 +924,43 @@ public class Info implements QualifiedNames {
 
 	/**
 	 * Chooses the project's base CIM schema from its schema files' names and
-	 * settings alone, without parsing them (issue #391). The selection's problems
+	 * settings alone, without parsing them. The selection's problems
 	 * are those of the choice itself; problems with the base's ontology header are
 	 * found only when the files are merged.
 	 */
 	public static SchemaMerger.Selection selectBaseSchema(IProject project) throws CoreException {
-		return SchemaMerger.selectBase(getSchemaFiles(project), getPreference(SCHEMA_NAMESPACE));
+		return SchemaMerger.selectBase(getSchemaFiles(project));
 	}
 
 	/**
-	 * Lists the project's schema files, sorted by name, with their namespaces and
-	 * base CIM schema flags but without their models (issue #391).
+	 * Lists the project's schema files with their namespaces and base CIM schema
+	 * flags but without their models: the files the merged schema includes
+	 * ({@link #getSchemaFileResources(IProject)}), in the same order.
 	 */
 	public static List<SchemaMerger.SchemaFile> getSchemaFiles(IProject project) throws CoreException {
-		IFolder folder = getSchemaFolder(project.getProject());
-		if (!folder.exists())
-			return new ArrayList<SchemaMerger.SchemaFile>();
-		IResource[] schemas = folder.members();
-		Arrays.sort(schemas, new Comparator<IResource>() {
-			public int compare(IResource a, IResource b) {
-				return a.getName().compareTo(b.getName());
-			}
-		});
 		Settings settings = CIMToolPlugin.getSettings();
 		List<SchemaMerger.SchemaFile> files = new ArrayList<SchemaMerger.SchemaFile>();
-		for (int ix = 0; ix < schemas.length; ix++) {
-			IResource schema = schemas[ix];
-			if (isSchema(schema))
-				files.add(new SchemaMerger.SchemaFile(schema.getName(), null,
-						settings.getSetting(schema, SCHEMA_NAMESPACE), isFlaggedAsBaseSchema(schema)));
-		}
+		for (IFile schema : getSchemaFileResources(project))
+			files.add(new SchemaMerger.SchemaFile(schema.getName(), null, settings.getSetting(schema, SCHEMA_NAMESPACE),
+					isFlaggedAsBaseSchema(schema)));
 		return files;
+	}
+
+	/**
+	 * Lists the files directly in the project's Schema folder that the merged
+	 * schema includes ({@link #contributesToSchema(IResource)}), sorted by name as
+	 * the merge sorts them.
+	 */
+	public static List<IFile> getSchemaFileResources(IProject project) throws CoreException {
+		final List<IFile> schemas = new ArrayList<IFile>();
+		IFolder folder = getSchemaFolder(project.getProject());
+		if (!folder.exists())
+			return schemas;
+		for (IResource resource : folder.members())
+			if (contributesToSchema(resource))
+				schemas.add((IFile) resource);
+		schemas.sort(Comparator.comparing(IFile::getName));
+		return schemas;
 	}
 
 	/**
@@ -892,6 +969,25 @@ public class Info implements QualifiedNames {
 	 */
 	public static boolean isFlaggedAsBaseSchema(IResource schema) {
 		return "true".equalsIgnoreCase(CIMToolPlugin.getSettings().getSetting(schema, CANONICAL_SCHEMA));
+	}
+
+	/**
+	 * Writes the base CIM schema flag on the project's base when the base was
+	 * chosen without one: as the Enterprise Architect project file or the only
+	 * schema file. Only that file's flag is written, and a flag on any other file
+	 * is left for the user to clear. Nothing is written when there is no base or
+	 * the base is flagged.
+	 *
+	 * @param project the project
+	 * @return the file whose flag was written, or null if none was
+	 */
+	public static IFile writeBaseSchemaFlag(IProject project) throws CoreException {
+		SchemaMerger.SchemaFile base = selectBaseSchema(project).getBase();
+		if (base == null || base.isFlaggedAsBase())
+			return null;
+		IFile file = getSchemaFolder(project).getFile(base.getName());
+		CIMToolPlugin.getSettings().putSetting(file, CANONICAL_SCHEMA, "true");
+		return file;
 	}
 
 	public static String getSchemaNamespace(IResource schemaFile) throws CoreException {

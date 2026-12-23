@@ -15,9 +15,9 @@ public class Validators {
 	/**
 	 * A namespace accepted by CIMTool: an {@code http:} or {@code https:} URI
 	 * (scheme compared case-insensitively) with an authority, no whitespace, and
-	 * a final {@code #} or {@code /} (issue #377). This rule must remain identical
-	 * to {@code au.com.langdale.util.NamespaceUtils.NAMESPACE_PATTERN} in Kena,
-	 * on which RCPUtil does not depend.
+	 * a final {@code #} or {@code /}. This rule must remain identical to
+	 * {@code au.com.langdale.util.NamespaceUtils.NAMESPACE_PATTERN} in Kena, on
+	 * which RCPUtil does not depend.
 	 */
 	public static final Pattern NAMESPACE_REGEX = Pattern.compile("(?i:https?)://\\S+[#/]");
 	public static final Pattern NCNAME_REGEX = Pattern.compile("[A-Za-z_][A-Za-z0-9-_.]*");

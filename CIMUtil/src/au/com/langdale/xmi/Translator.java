@@ -282,7 +282,7 @@ public class Translator implements Runnable {
 		 * Package URIs are built from the full package path (see pathName()), so a
 		 * package with no namespace of its own or from an ancestor is based on the
 		 * schema namespace, never on its parent's namespace. In this pass the parent
-		 * is still untranslated and its namespace is internal (issue #385).
+		 * is still untranslated and its namespace is internal.
 		 */
 		@Override
 		protected String fallbackNamespace(OntResource p) {
@@ -355,10 +355,10 @@ public class Translator implements Runnable {
 
 	/**
 	 * Returns the namespace for a package path such as "/Global/Base/Wires" under
-	 * a base namespace, following the base's convention (issue #377). A valid
-	 * http: or https: slash base gives http://x/y/Global/Base/Wires/ and any
-	 * other base keeps the historical form http://x/y/Global/Base/Wires# built
-	 * with {@link #stripHash(String)}.
+	 * a base namespace, following the base's convention. A valid http: or https:
+	 * slash base gives http://x/y/Global/Base/Wires/ and any other base keeps the
+	 * historical form http://x/y/Global/Base/Wires# built with
+	 * {@link #stripHash(String)}.
 	 * 
 	 * @param base the base namespace
 	 * @param path the package path, empty or beginning with '/'
@@ -373,7 +373,7 @@ public class Translator implements Runnable {
 	}
 
 	/**
-	 * Returns the IRI of the schema ontology for a schema namespace (issue #377).
+	 * Returns the IRI of the schema ontology for a schema namespace.
 	 * A valid http: or https: slash namespace is its own ontology IRI. Any other
 	 * namespace keeps the historical {@link #stripHash(String)} form.
 	 * 

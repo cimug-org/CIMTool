@@ -127,8 +127,8 @@ public class SplitWriter extends SplitBase implements Injector {
 	public void setBase(String base) {
 		if(freeze)
 			return;
-		// A valid hash or slash namespace is kept as it is (issue #377). Any other
-		// base, such as the default file: URI, is given a trailing '#' as before.
+		// A valid hash or slash namespace is kept as it is. Any other base, such as
+		// the default file: URI, is given a trailing '#' as before.
 		if( ! base.endsWith("#") && ! NamespaceUtils.isValidNamespace(base))
 			base += "#";
 		this.base = base;
@@ -150,7 +150,7 @@ public class SplitWriter extends SplitBase implements Injector {
 	public void setPrefix(String prefix, String namespace) {
 		if( freeze )
 			return;
-		// Accept http: and https: namespaces ending in '#' or '/' (issue #377).
+		// Accept http: and https: namespaces ending in '#' or '/'.
 		if( ! NamespaceUtils.isValidNamespace(namespace))
 			return;
 		if( prefixes.containsKey(prefix) || spaces.containsKey(namespace))
@@ -238,7 +238,7 @@ public class SplitWriter extends SplitBase implements Injector {
 				return ":" + name;
 		}
 		else {
-			// Split at the last '#', or the last '/' for slash namespaces (issue #377).
+			// Split at the last '#', or the last '/' for slash namespaces.
 			String namespace = NamespaceUtils.namespaceOf(uri);
 			String name = NamespaceUtils.localNameOf(uri);
 			if( namespace.length() > 0 && name.length() > 0) {

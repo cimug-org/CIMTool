@@ -12,6 +12,7 @@ import au.com.langdale.kena.OntResource;
 import au.com.langdale.kena.Property;
 import au.com.langdale.kena.ResourceFactory;
 import au.com.langdale.preferences.GlobalPreferences;
+import au.com.langdale.profiles.SchemaFiles;
 
 import java.io.BufferedInputStream;
 import java.io.File;
@@ -119,9 +120,8 @@ public class CLISettings implements GlobalPreferences {
 	 * Project-level settings (such as {@code merge_shadow_extensions} and
 	 * {@code self_heal_on_import}) are written by CIMToolPlugin against the project
 	 * root resource, not against individual file resources. This method looks them
-	 * up using {@link GlobalPreferences#GLOBAL_SUBJECT_URI} as the subject,
-	 * consistent with how {@link CLIGlobalPreferences} reads its project-root
-	 * preferences.
+	 * up using {@link GlobalPreferences#PROJECT_NS}, the subject CIMToolPlugin
+	 * writes for the project itself.
 	 * </p>
 	 *
 	 * @param settingName the setting name
@@ -216,43 +216,21 @@ public class CLISettings implements GlobalPreferences {
 	}
 
 	/**
-	 * Get all schema files referenced in the settings.
-	 * 
-	 * <p>
-	 * Schema files are identified by subjects with URIs starting with
-	 * {@code http://cimtoole.langdale.com.au/2009/project/Schema/}
-	 * </p>
-	 * 
-	 * @return list of schema files (relative to project directory)
+	 * Lists the project's schema files: every file directly in the project's
+	 * {@code Schema} folder that the merged schema includes ({@link SchemaFiles}),
+	 * in the order in which they are merged. Files in folders beneath the
+	 * {@code Schema} folder are not included. The files are found in the folder
+	 * itself, as CIMTool finds them, so a file with no entry in
+	 * {@code .cimtool-settings}, such as a schema mapping file, is included, and an
+	 * entry for a file that no longer exists is ignored. Ecore schema files are
+	 * included, so that the CLI can report each one it does not read
+	 * ({@link CLISchemaParser#ECORE_EXTENSIONS}).
+	 *
+	 * @return the schema files
+	 * @throws IOException if the Schema folder cannot be read
 	 */
-	public List<File> getSchemaFiles() {
-		List<File> schemaFiles = new java.util.ArrayList<>();
-		String schemaPrefix = PROJECT_NS + "Schema/";
-
-		// Iterate through all subjects in the model
-		au.com.langdale.kena.ResIterator subjects = this.settingsModel.listSubjects();
-		while (subjects.hasNext()) {
-			au.com.langdale.kena.OntResource subject = subjects.nextResource();
-			if (subject.isURIResource()) {
-				String uri = subject.getURI();
-				if (uri.startsWith(schemaPrefix)) {
-					// Extract filename from URI
-					String filename = uri.substring(schemaPrefix.length());
-					// Decode URI encoding if present
-					try {
-						filename = java.net.URLDecoder.decode(filename, "UTF-8");
-					} catch (java.io.UnsupportedEncodingException e) {
-						// UTF-8 is always supported, this shouldn't happen
-					}
-					File schemaFile = new File(projectDir, "Schema" + File.separator + filename);
-					if (!schemaFiles.contains(schemaFile)) {
-						schemaFiles.add(schemaFile);
-					}
-				}
-			}
-		}
-
-		return schemaFiles;
+	public List<File> getSchemaFiles() throws IOException {
+		return SchemaFiles.list(new File(projectDir, "Schema"), CLISchemaParser.ECORE_EXTENSIONS);
 	}
 
 }

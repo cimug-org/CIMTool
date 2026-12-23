@@ -31,11 +31,11 @@ The suite covers two kinds of behavior:
   SQL and HTML, the RDF output of the Java builders written as CIMTool writes
   it, the indentation of source listings in AsciiDoc documentation,
   stereotype labels in the documentation builders, the `cimtool-cli` option
-  rules, `cimtool-cli` run end to end on a project, stylesheet references that
-  resolve without network access, the release version declarations that must
-  change together, profiles whose schema classes are undeclared or whose
-  hierarchy is cyclic, the namespaces given to packages on schema import, and
-  every stylesheet compiling.
+  rules, `cimtool-cli` run end to end on a project, how `cimtool-cli` reads the builder
+  and global preference files, stylesheet references that resolve without network
+  access, the release version declarations that must change together, profiles
+  whose schema classes are undeclared or whose hierarchy is cyclic, the namespaces
+  given to packages on schema import, and every stylesheet compiling.
 
 Tests that cover a specific behavior are written to fail against the code as it
 was before that behavior was introduced or fixed.
@@ -68,6 +68,7 @@ CIMUtilTest/
 │       │   ├── ReorganizerByReferenceTest.java
 │       │   ├── ReorganizerCardinalityTest.java
 │       │   ├── ReorganizerStereotypeTest.java
+│       │   ├── SchemaFilesTest.java
 │       │   ├── SchemaMergerTest.java
 │       │   └── cl/                          ← Builder and command-line tests
 │       │       ├── AllBuildersSmokeTest.java
@@ -77,8 +78,12 @@ CIMUtilTest/
 │       │       ├── BaseSchemaCLITest.java
 │       │       ├── CIMDatatypeUnresolvedSerializationTest.java
 │       │       ├── CIMToolCLIEndToEndTest.java
+│       │       ├── CLIBuilderPreferencesTest.java
+│       │       ├── CLIGlobalPreferencesTest.java
+│       │       ├── CLIMappingSchemaTest.java
 │       │       ├── CLINamespacePrefixesTest.java
 │       │       ├── CLIOptionsTest.java
+│       │       ├── CLISchemaDiscoveryTest.java
 │       │       ├── CopyrightBuildersTest.java
 │       │       ├── CustomStylesheetReferencesTest.java
 │       │       ├── CyclicProfileSerializationTest.java
@@ -110,6 +115,11 @@ CIMUtilTest/
     ├── enumeration-project/                 ← One enumeration against a hand-written schema
     │   ├── Profiles/EnumerationProfile.owl
     │   └── Schema/EnumerationSchema.owl
+    ├── mapping-project/                     ← A schema mapping file and a profile that uses it, as CIMTool built them
+    │   ├── Profiles/
+    │   │   ├── TestProfile.legacy-rdfs
+    │   │   └── TestProfile.owl
+    │   └── Schema/European_Mappings.mapping-owl
     ├── minimal-project/                     ← One profile class against a hand-written schema
     │   ├── Profiles/MinimalProfile.owl
     │   └── Schema/MinimalSchema.owl
@@ -169,11 +179,15 @@ The sample projects also read the CGMES CIM17 schema from
 | `AsciiDocBuildersProfilesDirTest` | Each AsciiDoc builder references its PlantUML diagram through `{profilesdir}` and defines the `{docdir}/Profiles` fallback ([Issue #291](https://github.com/cimug-org/CIMTool/issues/291)). |
 | `AsciiDocSchemaNamespacePrefixTest` | Each AsciiDoc builder labels only extension members with a namespace prefix: with a prefix also bound to the schema's own namespace, such as `cim=`, no member is written with an empty prefix marker or labelled `cim:`, and the European extension row keeps its `eu:` label ([Issue #427](https://github.com/cimug-org/CIMTool/issues/427)). |
 | `AsciiDocWhitespaceTest` | Each `ASCIIDOC` builder keeps the leading whitespace of every line of a source listing in AsciiDoc documentation ([Issue #288](https://github.com/cimug-org/CIMTool/issues/288)). |
-| `BaseSchemaCLITest` | `cimtool-cli` on a project with two XMI schema files: the profile XML's `ontologyURI` is the base CIM ontology whether the base is flagged or found by the Schema Namespace, and with no base, or two flagged, nothing is generated, the CLI says why and how to fix it, and exits with code 2 ([Issue #391](https://github.com/cimug-org/CIMTool/issues/391)). |
+| `BaseSchemaCLITest` | `cimtool-cli` on a project with two XMI schema files: the profile XML's `ontologyURI` is the base CIM ontology when the base is flagged, and with no base (even when one file has the project's Schema Namespace preference), or two flagged, nothing is generated, the CLI says why and how to fix it, naming the checkbox on a schema file's Properties page, and exits with code 2 ([Issue #391](https://github.com/cimug-org/CIMTool/issues/391)). |
 | `CIMDatatypeUnresolvedSerializationTest` | The `unit` and `multiplier` elements that the profile XML holds for a CIMDatatype carry `unresolved` beside their `baseClass`, saying whether the schema declares `UnitSymbol` or `UnitMultiplier` ([Issue #387](https://github.com/cimug-org/CIMTool/issues/387)). |
 | `CIMToolCLIEndToEndTest` | `cimtool-cli` run on a copy of the sample project, in project mode unless stated: project copyright templates in the `html` and `sql-rdfs-ansi92` output, `--xslt` with `--type TEXT` producing plain text, the `.namespaces` file beside the schema being applied, and the `.namespace-prefixes` file beside the schema labelling the European extension attribute in both project mode and single-profile mode ([Issue #287](https://github.com/cimug-org/CIMTool/issues/287), [Issue #421](https://github.com/cimug-org/CIMTool/issues/421)). |
+| `CLIBuilderPreferencesTest` | The order in which `cimtool-cli` resolves a builder preference: a file's own value, then its project's value, both from `.builder-preferences`, then `.cimtool-global-preferences`, then the shipped default. |
+| `CLIGlobalPreferencesTest` | `cimtool-cli` reading `.cimtool-global-preferences` in the form the workbench writes it. |
+| `CLIMappingSchemaTest` | `cimtool-cli` reads OWL and schema mapping files, and builds a profile that uses a mapped property with the same `legacy-rdfs` output as CIMTool, with the mapping file in RDF/XML and in Turtle ([Issue #394](https://github.com/cimug-org/CIMTool/issues/394)). |
 | `CLINamespacePrefixesTest` | The prefixes of the sample project's `.namespace-prefixes` file reach the builders: the extension rows in the `adoc-inline-rdfs` output carry their `eu:` and `nc:` labels, whichever of `setNamespacePrefixes()` and `setProfile()` is called first, and the `ttl` output declares `eu` and `nc`. A profile's own `xmlns` declarations neither supply prefixes nor override those of the file ([Issue #421](https://github.com/cimug-org/CIMTool/issues/421)). |
 | `CLIOptionsTest` | Each rule that `CLIOptions` enforces, with the exact error message for each rejected command line ([Issue #287](https://github.com/cimug-org/CIMTool/issues/287)). |
+| `CLISchemaDiscoveryTest` | `cimtool-cli` finds the schema files in the `Schema` folder rather than in `.cimtool-settings`, does not merge a schema file in a subfolder, reads a file with its own namespace, otherwise with the Schema Namespace preference or its default, reports each Ecore schema file and builds from the rest, and stops when there is no schema file it reads ([Issue #394](https://github.com/cimug-org/CIMTool/issues/394)). |
 | `CopyrightBuildersTest` | The copyright notices that `sql.xsl`, `sql-rdfs-ansi92.xsl` and `html.xsl` write, and their absence when the copyright templates are empty ([Issue #272](https://github.com/cimug-org/CIMTool/issues/272)). |
 | `CustomStylesheetReferencesTest` | Relative references in a custom `--xslt` stylesheet resolve against the stylesheet's own folder ([Issue #311](https://github.com/cimug-org/CIMTool/issues/311)). |
 | `CyclicProfileSerializationTest` | For a profile whose classes name each other as superclasses, the profile XML leaves out the `SuperType` elements that close the cycle, and a class leading into the cycle keeps its `SuperType` ([Issue #387](https://github.com/cimug-org/CIMTool/issues/387)). |
@@ -199,7 +213,8 @@ The sample projects also read the CGMES CIM17 schema from
 | `ReorganizerByReferenceTest` | The byreference stereotype in the profile each of the three Repair and Reorganize options writes, on the ProfileP1 profiles of CIMTool 1.9.7, 2.3.1 and 2.4.0: with 'Stereotype all associations as By Reference' checked only associations are set by reference, and with it unchecked an association keeps the byreference stereotype it carries while an attribute whose type is an enumeration or compound loses one an earlier release left on it ([Issue #462](https://github.com/cimug-org/CIMTool/issues/462)). |
 | `ReorganizerCardinalityTest` | The cardinalities written by the three Repair and Reorganize options. The schema option resets the minimum and maximum of each attribute and association to those of the schema, and keeps the profile's where the schema records none. The profile option keeps the profile's, and the plain option keeps only whether a property is required and single-valued ([Issue #459](https://github.com/cimug-org/CIMTool/issues/459)). |
 | `ReorganizerStereotypeTest` | The stereotypes a profile class has after each of the three Repair and Reorganize options, and in the simple OWL and legacy RDFS generators' output: the stereotypes of an attribute or association stay on that property and do not reach the class of its type; a class keeps the stereotypes of its schema class, not those of its parent, and those a user can set on it; reorganizing removes any other stereotype an earlier reorganize left on a class; and, in the ProfileP1 profiles of CIMTool 1.9.7, 2.3.1 and 2.4.0, an association is still treated as an association, and an enumeration attribute is not offered the byreference stereotype, when stereotypes are edited after a reorganize ([Issue #458](https://github.com/cimug-org/CIMTool/issues/458), [Issue #462](https://github.com/cimug-org/CIMTool/issues/462)). |
-| `SchemaMergerTest` | `SchemaMerger` chooses the base CIM schema (the Enterprise Architect project file, the file flagged as the base, the only file, or the one file with the Schema Namespace), reports each case in which there is none, including two Enterprise Architect project files, warns of a flag that an Enterprise Architect project file overrides, chooses the base from names and settings alone with `selectBase()`, has the base import every other schema file's ontology, hides the schema files' own `owl:imports`, and writes nothing to the files' models ([Issue #391](https://github.com/cimug-org/CIMTool/issues/391)). |
+| `SchemaFilesTest` | Which files in a project's `Schema` folder the merged schema includes: every schema extension, ignoring case, and any extra extension; not the files the merge leaves out; not files in its subfolders; files ordered by name; mapping files recognized by their extension; and the RDF syntax of each OWL, N3 and mapping file ([Issue #394](https://github.com/cimug-org/CIMTool/issues/394)). |
+| `SchemaMergerTest` | `SchemaMerger` chooses the base CIM schema (the Enterprise Architect project file, the file flagged as the base, or the only file, and never by a namespace), reports each case in which there is none, including two Enterprise Architect project files, warns of a flag that an Enterprise Architect project file overrides, chooses the base from names and settings alone with `selectBase()`, lists the candidates, the Enterprise Architect project files and the flagged files in its result with the mapping files excluded, has the base import every other schema file's ontology, accepts a base file with several ontology headers when exactly one of them is imported by none of the others, directly or through a chain, and reports headers that are unconnected or import each other in a cycle, hides the schema files' own `owl:imports`, writes nothing to the files' models, never chooses a schema mapping file as the base, ignoring a flag on one with a warning of its own type, and chooses no base by the namespace of the CIM or the default of the Schema Namespace preference ([Issue #391](https://github.com/cimug-org/CIMTool/issues/391)). |
 | `ReleaseVersionConsistencyTest` | The version declarations that must change together at each release agree ([Issue #310](https://github.com/cimug-org/CIMTool/issues/310)). |
 | `ProfileValidatorCycleTest` | `ProfileValidator` reports each superclass statement on a cycle in the profile hierarchy, with a repair that removes it, and reports neither a class leading into the cycle nor self and mutual associations ([Issue #387](https://github.com/cimug-org/CIMTool/issues/387)). |
 | `NamespacePrefixesTest` | `NamespacePrefixes.addToModel()` adds a prefix only when neither the prefix nor its namespace is already bound in the model, changes nothing when called again or with no prefixes, and adds the prefixes loaded from a namespace prefixes file ([Issue #421](https://github.com/cimug-org/CIMTool/issues/421)). |
@@ -275,6 +290,12 @@ beside them. Each test copies the files it needs into a temporary folder.
 `European.xmi`, and a profile with one class from each, for the tests of
 [Issue #391](https://github.com/cimug-org/CIMTool/issues/391). The tests write the project's `.cimtool-settings`
 themselves, to set each file's namespace and which file is flagged as the base.
+
+`test-resources/mapping-project` holds a project created and built in CIMTool
+for the tests of [Issue #394](https://github.com/cimug-org/CIMTool/issues/394): a mapping file created with the New Mappings wizard,
+holding one Functional Property added in the Mapping Editor, a profile that
+uses the property, and CIMTool's `legacy-rdfs` output for that profile. The
+tests add the two XMI schema files of `multi-schema-project`.
 
 Tests that need the repository, such as the sample projects and
 `ReleaseVersionConsistencyTest`, find it by walking up from the working folder,

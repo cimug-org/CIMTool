@@ -68,6 +68,13 @@
       </persistent>
    </extension>
    <extension
+         point="org.eclipse.ui.ide.markerResolution">
+      <markerResolutionGenerator
+            class="au.com.langdale.cimtoole.project.BaseSchemaMarkerResolutions"
+            markerType="au.com.langdale.cimtoole.schemaproblem">
+      </markerResolutionGenerator>
+   </extension>
+   <extension
          point="org.eclipse.ui.importWizards">
       <category
             name="CIMTool"
@@ -79,6 +86,9 @@
             icon="icons/catalog.png"
             id="au.com.langdale.cimtoole.wizards.ImportProfile"
             name="Import Profile">
+         <description>
+            Import an OWL profile definition into a project.
+         </description>
       </wizard>
       <wizard
             category="au.com.langdale.cimtoole"
@@ -96,6 +106,9 @@
             icon="icons/rules.png"
             id="au.com.langdale.cimtoole.wizards.ImportRuleset"
             name="Import Validation Rules">
+         <description>
+            Import a set of rules for validating CIM/XML models against a profile.
+         </description>
       </wizard>
       <wizard
             category="au.com.langdale.cimtoole"
@@ -103,6 +116,9 @@
             icon="icons/html.png"
             id="au.com.langdale.cimtoole.wizards.ImportHTMLRules"
             name="Import HTML Rules">
+         <description>
+            Import an XSLT stylesheet that replaces the built-in HTML documentation rules for one profile.
+         </description>
       </wizard>
       <wizard
             category="au.com.langdale.cimtoole"
@@ -130,6 +146,9 @@
             icon="icons/xsd.png"
             id="au.com.langdale.cimtoole.wizards.ImportXSDRules"
             name="Import XML Schema Rules">
+         <description>
+            Import an XSLT stylesheet that replaces the built-in XML Schema (XSD) generation rules for one profile.
+         </description>
       </wizard>
       <wizard
             category="au.com.langdale.cimtoole"
@@ -157,6 +176,9 @@
             icon="icons/package.png"
             id="au.com.langdale.cimtoole.wizards.ImportSchema"
             name="Import Schema">
+         <description>
+            Import a schema (XMI, OWL or an EA project file) into a project, as an additional schema or in place of an existing one.
+         </description>
       </wizard>
       <wizard
             category="au.com.langdale.cimtoole"
@@ -164,6 +186,9 @@
             icon="icons/rules.png"
             id="au.com.langdale.cimtoole.wizards.IncImportRuleset"
             name="Import Incremental Validation Rules">
+         <description>
+            Import a set of rules for validating incremental CIM/XML models against a profile.
+         </description>
       </wizard>
       <wizard
             category="au.com.langdale.cimtoole"
@@ -237,6 +262,9 @@
             id="au.com.langdale.cimtoole.wizards.NewProject"
             name="CIMTool Project"
             project="true">
+         <description>
+            Create a new CIMTool project and import a copy of the CIM as its schema.
+         </description>
       </wizard>
       <wizard
             category="au.com.langdale.cimtoole"
@@ -244,6 +272,9 @@
             icon="icons/catalog.png"
             id="au.com.langdale.cimtoole.wizards.NewProfile"
             name="CIMTool Profile">
+         <description>
+            Create a new OWL profile definition in a project.
+         </description>
       </wizard>
       <wizard
             category="au.com.langdale.cimtoole"
@@ -251,6 +282,9 @@
             icon="icons/rules.png"
             id="au.com.langdale.cimtoole.wizards.NewRuleset"
             name="CIMTool Validation Rules">
+         <description>
+            Create a new set of rules for validating CIM/XML models against a profile.
+         </description>
       </wizard>
       <wizard
             category="au.com.langdale.cimtoole"
@@ -258,6 +292,9 @@
             icon="icons/html.png"
             id="au.com.langdale.cimtoole.wizards.NewHTMLRules"
             name="CIMTool HTML Rules">
+         <description>
+            Create an XSLT stylesheet that replaces the built-in HTML documentation rules for one profile.
+         </description>
       </wizard>
       <wizard
             category="au.com.langdale.cimtoole"
@@ -265,6 +302,9 @@
             icon="icons/xsd.png"
             id="au.com.langdale.cimtoole.wizards.NewXSDRules"
             name="CIMTool XML Schema Rules">
+         <description>
+            Create an XSLT stylesheet that replaces the built-in XML Schema (XSD) generation rules for one profile.
+         </description>
       </wizard>
       <wizard
             category="au.com.langdale.cimtoole"
@@ -272,6 +312,9 @@
             icon="icons/rules.png"
             id="au.com.langdale.cimtoole.wizards.NewIncRuleset"
             name="CIMTool Incremental Validation Rules">
+         <description>
+            Create a new set of rules for validating incremental CIM/XML models against a profile.
+         </description>
       </wizard>
       <wizard
             category="au.com.langdale.cimtoole"
@@ -279,6 +322,9 @@
             icon="icons/equiv.png"
             id="au.com.langdale.cimtoole.wizards.NewMappings"
             name="CIMTool Mappings">
+         <description>
+            Create a mappings file that relates classes and properties across a project's schemas.
+         </description>
       </wizard>
    </extension>
 	<extension point="org.eclipse.ui.preferencePages">
@@ -287,6 +333,7 @@
             name="CIMTool"
             class="au.com.langdale.cimtoole.preferences.GeneralPreferencesPage"
             id="au.com.langdale.cimtoole.preferences.GeneralPreferencesPage">
+         <keywordReference id="au.com.langdale.cimtoole.keywords.general"/>
       </page>
 	  <!-- Child Page under the top-level parent node. The "category" attribute references the "id" attribute of the parent. -->
 	  <page
@@ -294,8 +341,25 @@
 	        id="au.com.langdale.cimtoole.preferences.PlantUMLBuildersPreferencesPage"
 	        class="au.com.langdale.cimtoole.preferences.PlantUMLBuildersPreferencesPage"
 	        category="au.com.langdale.cimtoole.preferences.GeneralPreferencesPage">
+	     <keywordReference id="au.com.langdale.cimtoole.keywords.plantuml"/>
 	  </page>
 	</extension>
+   <!-- Keywords that let the Preferences and Properties dialog filters find the CIMTool pages. -->
+   <extension
+         point="org.eclipse.ui.keywords">
+      <keyword
+            id="au.com.langdale.cimtoole.keywords.general"
+            label="CIMTool namespace schema instance profile envelope mapping label self-healing shadow mixin validation">
+      </keyword>
+      <keyword
+            id="au.com.langdale.cimtoole.keywords.properties"
+            label="CIMTool namespace merged schema self-healing shadow mixin location">
+      </keyword>
+      <keyword
+            id="au.com.langdale.cimtoole.keywords.plantuml"
+            label="PlantUML diagram style theme color class classes spacing horizontal vertical hide dark mode shadowing preview real-time real time">
+      </keyword>
+   </extension>
    <extension
          point="org.eclipse.core.runtime.preferences">
       <initializer
@@ -304,13 +368,42 @@
    </extension>
    <extension
          point="org.eclipse.ui.propertyPages">
+      <!-- Parent node "CIMTool", applicable to every resource. -->
       <page
             class="au.com.langdale.cimtoole.properties.PropertyPage"
             icon="icons/package.png"
-            id="au.com.langdale.cimtoole.properties.samplePropertyPage"
+            id="au.com.langdale.cimtoole.properties.CIMToolPropertyPage"
             name="CIMTool"
             objectClass="org.eclipse.core.resources.IResource">
+         <keywordReference id="au.com.langdale.cimtoole.keywords.properties"/>
       </page>
+      <!-- Child page under the parent node. The "category" attribute references the "id" attribute of the parent.
+           Shown only for CIMTool projects, profiles and generated .puml files (see CIMToolPropertyTester). -->
+      <page
+            class="au.com.langdale.cimtoole.properties.PlantUMLBuilderPropertyPage"
+            id="au.com.langdale.cimtoole.properties.PlantUMLBuilderPropertyPage"
+            name="PlantUML Builder Preferences"
+            category="au.com.langdale.cimtoole.properties.CIMToolPropertyPage">
+         <keywordReference id="au.com.langdale.cimtoole.keywords.plantuml"/>
+         <enabledWhen>
+            <adapt
+                  type="org.eclipse.core.resources.IResource">
+               <test
+                     property="au.com.langdale.cimtoole.hasPlantUMLPreferences">
+               </test>
+            </adapt>
+         </enabledWhen>
+      </page>
+   </extension>
+   <extension
+         point="org.eclipse.core.expressions.propertyTesters">
+      <propertyTester
+            class="au.com.langdale.cimtoole.properties.CIMToolPropertyTester"
+            id="au.com.langdale.cimtoole.properties.CIMToolPropertyTester"
+            namespace="au.com.langdale.cimtoole"
+            properties="hasPlantUMLPreferences"
+            type="org.eclipse.core.resources.IResource">
+      </propertyTester>
    </extension>
    <extension
          point="org.eclipse.ui.views">
@@ -342,19 +435,19 @@
             restorable="true">
       </view>
       <view
-            name="CIMTool PlantUML Svg"
-            icon="platform:/plugin/net.sourceforge.plantuml.eclipse/icons/p5.gif"
-            category="au.com.langdale.cimtoole"
-            class="net.sourceforge.plantuml.eclipse.svg.PlantUmlSvgView"
-            id="net.sourceforge.plantuml.eclipse.views.PlantUmlSvgView"
-            allowMultiple="true">
-      </view>
-      <view
-            name="Profile Preview"
+            name="Profile Real-Time Preview"
             icon="icons/cimtool-icon.bmp"
             category="au.com.langdale.cimtoole"
             class="au.com.langdale.cimtoole.views.CurrentProfilePlantUmlSvgView"
             id="au.com.langdale.cimtoole.views.CurrentProfilePlantUmlSvgView"
+            allowMultiple="false">
+      </view>
+      <view
+            name="CIMTool Context Help"
+            icon="icons/cimtool-icon.bmp"
+            category="au.com.langdale.cimtoole"
+            class="au.com.langdale.cimtoole.views.CIMToolHelpView"
+            id="au.com.langdale.cimtoole.views.CIMToolHelpView"
             allowMultiple="false">
       </view>
    </extension>
@@ -508,6 +601,9 @@
             icon="icons/package.png"
             id="au.com.langdale.cimtoole.wizards.ExportSchema"
             name="Export merged schema">
+         <description>
+            Export a project's merged schema as an OWL file.
+         </description>
       </wizard>
       <category
             id="au.com.langdale.cimtoole"
@@ -544,12 +640,33 @@
          </adapter>
       </factory>
    </extension>
-   <!-- Regenerates profile artifacts once after a CIMTool upgrade (issue #310). Kept in its own
-        extension so that removing the temporary fix below does not remove it. -->
+   <!-- Regenerates profile artifacts once after a CIMTool upgrade. Kept in its own extension
+        so that removing the temporary fix below does not remove it. -->
    <extension
          point="org.eclipse.ui.startup">
       <startup
             class="au.com.langdale.cimtoole.builder.UpgradeRegenerationStartup">
+      </startup>
+   </extension>
+   <!-- Opens the CIMTool Context Help panel beside Eclipse's Help view in the CIMTool perspective. -->
+   <extension
+         point="org.eclipse.ui.startup">
+      <startup
+            class="au.com.langdale.cimtoole.views.CIMToolHelpCompanion">
+      </startup>
+   </extension>
+   <!-- Makes the Text Editor the default for generated PlantUML (*.puml) files. -->
+   <extension
+         point="org.eclipse.ui.startup">
+      <startup
+            class="au.com.langdale.cimtoole.editors.PlantUmlEditorDefaultStartup">
+      </startup>
+   </extension>
+   <!-- Hides the Browsing perspective's editor area again when its last editor closes. -->
+   <extension
+         point="org.eclipse.ui.startup">
+      <startup
+            class="au.com.langdale.cimtoole.BrowsingPerspectiveEditorArea">
       </startup>
    </extension>
    <!-- TEMPORARY FIX: Addresses known Eclipse SWT #1848 probe issues) - remove this block why the next platform upgrade is performed -->
