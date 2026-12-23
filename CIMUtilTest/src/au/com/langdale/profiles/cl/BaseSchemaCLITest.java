@@ -17,6 +17,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 import au.com.langdale.cimutil.test.NoNetwork;
 import au.com.langdale.cimutil.test.TestProjects;
+import au.com.langdale.profiles.SchemaMerger;
 
 /**
  * Runs {@code cimtool-cli} on a project with two schema files, a base CIM
@@ -118,11 +119,13 @@ class BaseSchemaCLITest {
 	}
 
 	@Test
-	void withoutAFlagTheSchemaNamespacePreferenceChoosesTheBase() throws IOException {
+	void withoutAFlagTheSchemaNamespacePreferenceChoosesNoBase() throws IOException {
+		// Base.xmi has the project's exported Schema Namespace preference; no
+		// namespace selects the base (issue #391, Reference D-42)
 		settings(CIM, false, EUROPEAN, false);
-		assertEquals(CIMToolCLI.EXIT_SUCCESS, run(), errors);
-		assertTrue(profileXml().contains("ontologyURI=\"http://iec.ch/TC57/CIM100\""),
-				"the schema with the default Schema Namespace is the base");
+		assertEquals(CIMToolCLI.EXIT_TRANSFORM_ERROR, run());
+		assertEquals(0, outputCount(), "no output is written");
+		assertTrue(errors.contains("Error: No base CIM schema is identified"), errors);
 	}
 
 	@Test
@@ -132,6 +135,8 @@ class BaseSchemaCLITest {
 		assertEquals(0, outputCount(), "no output is written");
 		assertTrue(errors.contains("Error: No base CIM schema is identified"), errors);
 		assertTrue(errors.contains("To fix:") && errors.contains("tool:canonical_schema"), errors);
+		assertTrue(errors.contains("tick \"" + SchemaMerger.BASE_SCHEMA_PROPERTY_LABEL + "\" on the Properties page"),
+				errors);
 		assertTrue(errors.contains("No output was generated."), errors);
 	}
 
@@ -141,5 +146,7 @@ class BaseSchemaCLITest {
 		assertEquals(CIMToolCLI.EXIT_TRANSFORM_ERROR, run());
 		assertEquals(0, outputCount(), "no output is written");
 		assertTrue(errors.contains("Base.xmi and European.xmi are all marked as the base CIM schema"), errors);
+		assertTrue(errors.contains("untick \"" + SchemaMerger.BASE_SCHEMA_PROPERTY_LABEL + "\" on the Properties page"),
+				errors);
 	}
 }

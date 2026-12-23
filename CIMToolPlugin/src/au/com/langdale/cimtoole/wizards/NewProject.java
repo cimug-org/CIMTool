@@ -97,7 +97,7 @@ public class NewProject extends Wizard implements INewWizard {
 			if (reportGenerationSettings.shouldGenerateReport()) {
 				job = Task.chain(job, Task.generateImportSchemaReport(schemaFile, reportGenerationSettings));
 			}
-			// The project's first schema file is its base CIM schema (issue #391)
+			// The project's first schema file is its base CIM schema
 			job = BaseSchemaFinish.chain(job, schema, getShell());
 			if (job == null)
 				return false;

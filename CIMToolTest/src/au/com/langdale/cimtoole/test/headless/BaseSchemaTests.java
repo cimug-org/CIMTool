@@ -17,12 +17,15 @@ import org.eclipse.core.resources.IResource;
 import org.eclipse.core.resources.IncrementalProjectBuilder;
 import org.eclipse.core.runtime.CoreException;
 import org.eclipse.core.runtime.jobs.Job;
+import org.eclipse.ui.IMarkerResolution;
 import org.eclipse.jface.preference.IPreferenceStore;
 
 import au.com.langdale.cimtoole.CIMToolPlugin;
 import au.com.langdale.cimtoole.builder.ProfileBuildlets.XSDBuildlet;
+import au.com.langdale.cimtoole.project.BaseSchemaMarkerResolutions;
 import au.com.langdale.cimtoole.project.Info;
 import au.com.langdale.cimtoole.project.SchemaMergeMarkers;
+import au.com.langdale.cimtoole.project.Settings;
 import au.com.langdale.cimtoole.project.Task;
 import au.com.langdale.cimtoole.test.ProjectTest;
 import au.com.langdale.cimtoole.test.WorkspaceTest;
@@ -35,8 +38,10 @@ import au.com.langdale.profiles.SchemaMerger;
  * the base is shown as markers on the schema files, and the project's profiles
  * are not built until it is resolved.
  * <p>
- * The project has two small XMI schemas: {@code Base.xmi}, whose namespace is the
- * Schema Namespace preference, and {@code European.xmi}, an extension.
+ * The project has two small XMI schemas, neither flagged: {@code Base.xmi}, whose
+ * namespace is also the Schema Namespace preference, and {@code European.xmi}, an
+ * extension. No namespace selects the base (Reference D-42), so until a file is
+ * flagged the project has no base.
  */
 public class BaseSchemaTests extends WorkspaceTest {
 
@@ -44,6 +49,7 @@ public class BaseSchemaTests extends WorkspaceTest {
 	private static final String BASE_NS = "http://iec.ch/TC57/CIM100#";
 	private static final String EUROPEAN_NS = "http://iec.ch/TC57/CIM100-European#";
 	private static final long TIMEOUT_MILLIS = 30000;
+	private static final SchemaMerger.ProblemType MULTIPLE = SchemaMerger.ProblemType.MULTIPLE_BASE_SCHEMAS;
 
 	private static final XSDBuildlet xsdBuildlet = new XSDBuildlet("xsd", "xsd");
 
@@ -61,6 +67,11 @@ public class BaseSchemaTests extends WorkspaceTest {
 		schemaFolder = Info.getSchemaFolder(project);
 		base = importSchema("Base.xmi", BASE_NS);
 		european = importSchema("European.xmi", EUROPEAN_NS);
+		// The settings first load during the first import, when Base.xmi is the only
+		// schema file, so the base CIM schema migration flags it. Every test starts
+		// from an older two-file project with no flag, so the flag is removed.
+		CIMToolPlugin.getSettings().removeSetting(base, Info.CANONICAL_SCHEMA);
+		waitForSettingsSaves();
 	}
 
 	@Override
@@ -69,13 +80,37 @@ public class BaseSchemaTests extends WorkspaceTest {
 		super.tearDown();
 	}
 
-	public final void testPreferenceChoosesTheBase() throws Exception {
-		// Base.xmi has the Schema Namespace preference and is not flagged
+	/**
+	 * Without a flag, two schema files have no base, even though one has the
+	 * Schema Namespace preference, and the project's schema namespace is that
+	 * preference, the default used when nothing else is provided (issue #391).
+	 */
+	public final void testWithoutAFlagThereIsNoBase() throws Exception {
 		SchemaMerger.Result result = merge();
-		assertEquals("base CIM schema", base.getName(), result.getBase().getName());
-		assertFalse(result.hasErrors());
+		assertNull("no base CIM schema", result.getBase());
+		assertTrue(result.hasErrors());
 		assertEquals(BASE_NS, Info.getSchemaNamespace(project));
-		assertEquals("no markers", 0, markers(base).length + markers(european).length);
+		waitFor("markers on both files", () -> isMarked(base) && isMarked(european));
+	}
+
+	/**
+	 * Changing the Schema Namespace preference changes no project's base and
+	 * adds or removes no marker: a workspace preference never decides a
+	 * per-project fact (issue #391, Reference D-42).
+	 */
+	public final void testChangingTheSchemaNamespacePreferenceChangesNoBase() throws Exception {
+		waitFor("markers on both files", () -> isMarked(base) && isMarked(european));
+		store.setValue(Info.SCHEMA_NAMESPACE.getLocalName(), EUROPEAN_NS);
+		Job.getJobManager().join(SchemaMergeMarkers.JOB_FAMILY, monitor);
+		assertNull("still no base", merge().getBase());
+		assertTrue("markers stay", isMarked(base) && isMarked(european));
+
+		flag(base, true);
+		waitFor("the flagged file to be the base", () -> base.getName().equals(baseName()));
+		store.setValue(Info.SCHEMA_NAMESPACE.getLocalName(), "http://www.ucaiug.org/CIM-generic#");
+		Job.getJobManager().join(SchemaMergeMarkers.JOB_FAMILY, monitor);
+		assertEquals("the base stays", base.getName(), baseName());
+		assertFalse("no markers", isMarked(base) || isMarked(european));
 	}
 
 	public final void testFlagChoosesTheBase() throws Exception {
@@ -87,20 +122,22 @@ public class BaseSchemaTests extends WorkspaceTest {
 	public final void testTwoFlagsAreMarkedAsErrors() throws Exception {
 		flag(base, true);
 		flag(european, true);
-		waitFor("markers on both files", () -> isMarked(base) && isMarked(european));
+		waitFor("the two-flag markers on both files",
+				() -> hasProblem(base, MULTIPLE) && hasProblem(european, MULTIPLE));
 		IMarker marker = markers(base)[0];
 		assertEquals(IMarker.SEVERITY_ERROR, marker.getAttribute(IMarker.SEVERITY, -1));
 		assertEquals(SchemaMerger.ProblemType.MULTIPLE_BASE_SCHEMAS.name(),
 				marker.getAttribute(SchemaMergeMarkers.PROBLEM_TYPE, ""));
 		assertTrue("marker states the action",
-				marker.getAttribute(IMarker.MESSAGE, "").contains("Base CIM schema"));
+				marker.getAttribute(IMarker.MESSAGE, "").contains(SchemaMerger.BASE_SCHEMA_PROPERTY_LABEL));
 		assertNull("no base", merge().getBase());
 	}
 
 	public final void testMarkersClearWhenResolved() throws Exception {
 		flag(base, true);
 		flag(european, true);
-		waitFor("markers on both files", () -> isMarked(base) && isMarked(european));
+		waitFor("the two-flag markers on both files",
+				() -> hasProblem(base, MULTIPLE) && hasProblem(european, MULTIPLE));
 		flag(european, false);
 		waitFor("markers removed", () -> !isMarked(base) && !isMarked(european));
 		assertEquals(base.getName(), baseName());
@@ -196,6 +233,7 @@ public class BaseSchemaTests extends WorkspaceTest {
 	 * agrees with the merge (issue #394).
 	 */
 	public final void testChoiceBeforeParsingCountsTheFilesTheMergeIncludes() throws Exception {
+		flag(base, true);
 		IFolder extensions = schemaFolder.getFolder("Extensions");
 		extensions.create(true, true, monitor);
 		IFile extra = extensions.getFile("Extra.xmi");
@@ -247,6 +285,198 @@ public class BaseSchemaTests extends WorkspaceTest {
 		SchemaMerger.Result result = merge();
 		assertFalse("no problem choosing the base", result.hasErrors());
 		assertEquals("base CIM schema", base.getName(), result.getBase().getName());
+	}
+
+	/**
+	 * A base chosen without a flag, here the project's only schema file, gets its
+	 * flag written (issue #391).
+	 */
+	public final void testWriteBaseSchemaFlagFlagsAnUnflaggedBase() throws Exception {
+		workspace.run(Task.removeSchema(european), monitor);
+		assertFalse(isFlagged(base));
+		assertEquals("the flag written", base, Info.writeBaseSchemaFlag(project));
+		assertTrue("base flagged", isFlagged(base));
+		waitFor("the flagged file to stay the base", () -> base.getName().equals(baseName()));
+	}
+
+	/** Nothing is written when the base is already flagged (issue #391). */
+	public final void testWriteBaseSchemaFlagLeavesAFlaggedBase() throws Exception {
+		flag(european, true);
+		assertNull("nothing written", Info.writeBaseSchemaFlag(project));
+		assertTrue(isFlagged(european));
+		assertFalse("the other file not flagged", isFlagged(base));
+	}
+
+	/** Nothing is written when there is no base (issue #391). */
+	public final void testWriteBaseSchemaFlagWritesNothingWithoutABase() throws Exception {
+		flag(base, true);
+		flag(european, true);
+		assertNull("no base, nothing written", Info.writeBaseSchemaFlag(project));
+		assertTrue(isFlagged(base));
+		assertTrue(isFlagged(european));
+	}
+
+	/**
+	 * Unticking one of several flags on its Properties page removes that flag
+	 * alone, and the remaining flag makes its file the base (issue #391).
+	 */
+	public final void testClearingOneOfTwoFlagsLeavesTheOther() throws Exception {
+		flag(base, true);
+		flag(european, true);
+		waitFor("the two-flag markers on both files",
+				() -> hasProblem(base, MULTIPLE) && hasProblem(european, MULTIPLE));
+		CIMToolPlugin.getSettings().removeSetting(european, Info.CANONICAL_SCHEMA);
+		assertNull("the flag is removed", CIMToolPlugin.getSettings().getSetting(european, Info.CANONICAL_SCHEMA));
+		assertTrue("the other flag stays", isFlagged(base));
+		waitFor("markers removed", () -> !isMarked(base) && !isMarked(european));
+		assertEquals(base.getName(), baseName());
+	}
+
+	/**
+	 * When a project's settings load with no file flagged and one schema file, that
+	 * file gets its flag, which is saved (issue #391).
+	 */
+	public final void testLoadingSettingsFlagsTheOnlySchemaFile() throws Exception {
+		workspace.run(Task.removeSchema(european), monitor);
+		assertFalse(isFlagged(base));
+		reloadSettings();
+		assertTrue("the only schema file flagged on load", isFlagged(base));
+		waitForSettingsSaves();
+		assertEquals("one flag saved", 1, countFlagsSaved());
+	}
+
+	/**
+	 * An older project with several schema files and no flag has no base, so
+	 * loading its settings flags nothing and its marker stays until the user
+	 * chooses the base (issue #391).
+	 */
+	public final void testLoadingSettingsFlagsNothingWithSeveralFiles() throws Exception {
+		reloadSettings();
+		assertFalse(isFlagged(base));
+		assertFalse(isFlagged(european));
+		waitForSettingsSaves();
+		assertEquals("no flag saved", 0, countFlagsSaved());
+		waitFor("the no-base markers on both files", () -> isMarked(base) && isMarked(european));
+	}
+
+	/** Two flags are left for the user to resolve on load (issue #391). */
+	public final void testLoadingSettingsLeavesTwoFlags() throws Exception {
+		flag(base, true);
+		flag(european, true);
+		reloadSettings();
+		assertTrue(isFlagged(base));
+		assertTrue(isFlagged(european));
+	}
+
+	/** A flagged file stays the only flag on load (issue #391). */
+	public final void testLoadingSettingsLeavesAFlaggedBase() throws Exception {
+		flag(european, true);
+		reloadSettings();
+		assertTrue(isFlagged(european));
+		assertFalse(isFlagged(base));
+	}
+
+	/**
+	 * Without a flag, the Quick Fix on a schema file's marker makes that file the
+	 * base, and the markers clear (issue #391).
+	 */
+	public final void testQuickFixMakesAFileTheBase() throws Exception {
+		waitFor("markers on both files", () -> isMarked(base) && isMarked(european));
+		IMarkerResolution[] fixes = quickFixes(european);
+		assertEquals(1, fixes.length);
+		assertEquals("Make European.xmi the base CIM schema", fixes[0].getLabel());
+		fixes[0].run(markers(european)[0]);
+		assertTrue(isFlagged(european));
+		assertFalse(isFlagged(base));
+		waitFor("the markers to clear", () -> !isMarked(base) && !isMarked(european));
+		assertEquals(european.getName(), baseName());
+	}
+
+	/**
+	 * With two flags, the Quick Fix on one file's marker makes it the only base,
+	 * and the markers clear (issue #391).
+	 */
+	public final void testQuickFixMakesAFileTheOnlyBase() throws Exception {
+		flag(base, true);
+		flag(european, true);
+		waitFor("the two-flag markers on both files",
+				() -> hasProblem(base, MULTIPLE) && hasProblem(european, MULTIPLE));
+		IMarkerResolution[] fixes = quickFixes(base);
+		assertEquals(1, fixes.length);
+		assertEquals("Make Base.xmi the only base CIM schema", fixes[0].getLabel());
+		fixes[0].run(markers(base)[0]);
+		assertTrue(isFlagged(base));
+		assertFalse(isFlagged(european));
+		waitFor("the markers to clear", () -> !isMarked(base) && !isMarked(european));
+	}
+
+	/**
+	 * A file without a namespace of its own is not offered the Quick Fix that makes
+	 * it the base, since the project would have no namespace (issue #391).
+	 */
+	public final void testNoQuickFixMakesAFileWithoutANamespaceTheBase() throws Exception {
+		CIMToolPlugin.getSettings().removeSetting(european, Info.SCHEMA_NAMESPACE);
+		waitFor("markers on both files", () -> isMarked(base) && isMarked(european));
+		assertEquals("no fix on the file without a namespace", 0, quickFixes(european).length);
+		assertEquals("a fix on the file with one", 1, quickFixes(base).length);
+	}
+
+	/**
+	 * The Quick Fix on a flagged schema mapping file clears its flag, which no
+	 * Properties page can do, and its marker clears (issue #391).
+	 */
+	public final void testQuickFixClearsAFlagOnAMappingFile() throws Exception {
+		flag(base, true);
+		IFile mappings = schemaFolder.getFile("European_Mappings.mapping-owl");
+		workspace.run(Task.createMappings(mappings, "http://www.ucaiug.io/mapping#", "European_Mappings"), monitor);
+		flag(mappings, true);
+		waitFor("a marker on the mapping file", () -> isMarked(mappings));
+		IMarkerResolution[] fixes = quickFixes(mappings);
+		assertEquals(1, fixes.length);
+		assertEquals("Clear the base CIM schema flag on European_Mappings.mapping-owl", fixes[0].getLabel());
+		fixes[0].run(markers(mappings)[0]);
+		assertFalse(isFlagged(mappings));
+		waitFor("the marker to clear", () -> !isMarked(mappings));
+	}
+
+	/**
+	 * A project holding only schema mapping files has no base, and no Quick Fix
+	 * makes a mapping file the base (issue #391).
+	 */
+	public final void testNoQuickFixMakesAMappingFileTheBase() throws Exception {
+		workspace.run(Task.removeSchema(base), monitor);
+		workspace.run(Task.removeSchema(european), monitor);
+		IFile mappings = schemaFolder.getFile("European_Mappings.mapping-owl");
+		workspace.run(Task.createMappings(mappings, "http://www.ucaiug.io/mapping#", "European_Mappings"), monitor);
+		waitFor("the no-base marker on the mapping file", () -> isMarked(mappings));
+		assertEquals(0, quickFixes(mappings).length);
+	}
+
+	/** The Quick Fixes offered on the file's base CIM schema marker. */
+	private IMarkerResolution[] quickFixes(IFile file) throws CoreException {
+		IMarker[] markers = markers(file);
+		assertEquals("one marker on " + file.getName(), 1, markers.length);
+		return new BaseSchemaMarkerResolutions().getResolutions(markers[0]);
+	}
+
+	/**
+	 * Waits for the project's settings to be saved and drops them from the
+	 * session, so that the next read loads .cimtool-settings again.
+	 */
+	private void reloadSettings() throws Exception {
+		waitForSettingsSaves();
+		project.setSessionProperty(Settings.SETTINGS, null);
+	}
+
+	/** The number of base CIM schema flags in the saved .cimtool-settings file. */
+	private int countFlagsSaved() throws Exception {
+		IFile settings = Info.getSettings(project);
+		settings.refreshLocal(IResource.DEPTH_ZERO, monitor);
+		String text;
+		try (InputStream in = settings.getContents()) {
+			text = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+		}
+		return text.split(Info.CANONICAL_SCHEMA.getLocalName(), -1).length - 1;
 	}
 
 	private boolean isFlagged(IFile file) {
@@ -315,6 +545,22 @@ public class BaseSchemaTests extends WorkspaceTest {
 	private boolean isMarked(IFile file) {
 		try {
 			return markers(file).length > 0;
+		} catch (CoreException e) {
+			throw new RuntimeException(e);
+		}
+	}
+
+	/**
+	 * Whether the file has a marker for the given problem. A wait after a settings
+	 * change checks the problem type, since every test starts with the no-base
+	 * markers already on both files (issue #391).
+	 */
+	private boolean hasProblem(IFile file, SchemaMerger.ProblemType problem) {
+		try {
+			for (IMarker marker : markers(file))
+				if (problem.name().equals(marker.getAttribute(SchemaMergeMarkers.PROBLEM_TYPE, "")))
+					return true;
+			return false;
 		} catch (CoreException e) {
 			throw new RuntimeException(e);
 		}

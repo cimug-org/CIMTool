@@ -96,7 +96,7 @@ CIMToolPlugin/
         │   ├── pandoc/           ← Pandoc path resolution and conversion (not currently invoked)
         │   ├── preferences/      ← Preference pages and initializer
         │   ├── project/          ← Core project model — Cache, Settings, Task, importers
-        │   ├── properties/       ← CIMTool and PlantUML Builder Preferences property pages, and their property tester
+        │   ├── properties/       ← CIMTool and PlantUML Builder Preferences property pages, the rules of the base CIM schema checkbox, and their property tester
         │   ├── registries/       ← Model parser and profile buildlet registry infrastructure
         │   │   └── config/       ← JSON serialization for buildlet configuration
         │   ├── reporting/        ← CIM modelling guide violation report generation
@@ -295,6 +295,10 @@ CIMToolPlugin contributes to the following Eclipse platform extension points via
 | Defines CIMTool-specific problem markers used to display build errors and
   validation warnings in the Eclipse Problems view and editor gutter, including
   the base CIM schema problems on schema files (see <<The Base CIM Schema>>)
+
+| `org.eclipse.ui.ide.markerResolution`
+| Registers `BaseSchemaMarkerResolutions`, the Quick Fixes for the base CIM
+  schema problems (see <<The Base CIM Schema>>)
 
 | `org.eclipse.core.contenttype.contentTypes`
 | Defines the "CIMTool Profile" content type (XML-based, for `.owl` files) to
@@ -595,20 +599,19 @@ manually via *Project > Build Project*.
 ==== The Base CIM Schema
 
 `Cache` merges each project's schema files with `SchemaMerger` (see the CIMUtil
-documentation), so that profiles are built against the project's base CIM schema
-(https://github.com/cimug-org/CIMTool/issues/391[Issue #391]). The files merged
+documentation), so that profiles are built against the project's base CIM schema. The files merged
 are those directly in the `Schema` folder that `SchemaFiles` identifies,
 together with the extensions of the parsers registered through `model_parser`,
 such as the Ecore types. `Info.contributesToSchema()` applies the same rule to
 decide whether a changed file rebuilds the profiles, and `Info.getSchemaFiles()`
 counts the same files. The base is the project's Enterprise Architect project
 file, otherwise the schema file checked as the base CIM schema, otherwise the
-only schema file, otherwise the one schema file whose namespace is the Schema
-Namespace preference. A schema mapping file is never the base.
+only schema file; no namespace selects it. A schema mapping file is never the
+base.
 `Info.getSchemaNamespace(IProject)` returns the base's namespace, or the
 preference when there is no base. The files are merged again when one is added
-or removed, when a project's settings change, and when the Schema Namespace
-preference changes; they are parsed again only when their content changes. The
+or removed, and when a project's settings change; they are parsed again only
+when their content changes. The
 parsing and merging run in the background. A file or folder whose model is out
 of date is marked when that work is scheduled, and a change to a project's
 settings marks its `Schema` folder at once, before `.cimtool-settings` is saved.
@@ -621,8 +624,20 @@ work completes.
 `SchemaMergeMarkers` shows each problem found choosing the base as a marker of
 type `au.com.langdale.cimtoole.schemaproblem` (a kind of CIMTool problem) on
 the schema files involved. The marker states what is wrong and how to resolve
-it. The markers are written in a background job after each merge, and are
+it: the checkbox on a schema file's Properties page, or, for a flag on a
+schema mapping file, which has no such page, the project's `.cimtool-settings`
+file. The markers are written in a background job after each merge, and are
 replaced each time, so they disappear once the problem is resolved.
+
+`BaseSchemaMarkerResolutions` offers Quick Fixes on these markers, running the
+same operations as the Properties page. When the project has no base, or
+several files are flagged, the fix on a schema file makes it the base through
+`Task.setBaseSchema()`. A flag that does not decide the base, beside the
+Enterprise Architect project file or on a schema mapping file, is cleared
+through `Settings.removeSetting()`; for a mapping file this is the only remedy
+in the user interface. No fix makes a schema mapping file the base, or a file
+without a namespace of its own, which would leave the project without a
+namespace. The marker's remedy text mentions Quick Fix wherever one applies.
 
 When the problem is an error, there is no usable base, and output built now
 would have no ontology URI. `ProfileBuildlet.run()` therefore builds none of the
@@ -634,12 +649,18 @@ The `Import Schema` and `New Project` wizards (`SchemaWizardPage`) have a
 "Make this schema the project's base CIM schema (canonical CIM)" checkbox. Its
 state comes from `BaseSchemaChoice`, which is private to the `wizards` package
 since the wizard is its only user, and is loaded only when the target project
-or file changes, so the user's choice survives re-validation. A line under the
+or file changes, so the user's choice survives re-validation. It takes every
+count and candidate from `SchemaMerger.selectBase()` and applies none of the
+rules itself, so schema mapping files never count. A line under the
 checkbox explains its state: why it cannot be changed (the first schema file,
 a re-import of the base, an Enterprise Architect project file), or what
 ticking it does. When finishing would make the imported file the base in place
-of another, `BaseSchemaFinish` asks the user to confirm, with the option to
-remove the previous base and its companion files. A project can have only one
+of another, `BaseSchemaFinish` explains why (the user ticked the checkbox, or
+the file is an Enterprise Architect project file) and asks the user to choose:
+Remove It, which also removes the previous base and its companion files; Keep
+It, which keeps the previous base as one of the project's schema files, for
+example an extension that was the base only because it was imported first; or
+Cancel, the default, which imports nothing. A project can have only one
 Enterprise Architect project file, so importing a differently named one, such
 as a later CIM release, replaces it: after the user confirms, the old file and
 its companion files are always removed. The import, `Task.setBaseSchema()` and, if chosen, `Task.removeSchema()`
@@ -649,6 +670,48 @@ the new base and removes it from every other file through
 project never has two bases or none. Every import leaves the project with an
 explicit base. Since the import changes a schema file, `CIMBuilder` rebuilds the
 project's profiles, including any skipped while there was no base.
+
+The same page's Namespace URI field starts empty, with no namespace button
+selected, so the user chooses the namespace of every imported schema. The one
+exception is a re-import of a file of the same name, where the field starts at
+that file's own namespace from the project's settings. While a file is chosen
+and the field is empty, the page asks "Choose or enter the namespace URI for
+this schema." and Finish is disabled. The workspace Schema Namespace preference
+is applied only when the user picks its button. The field's value is decided by
+`ImportNamespace`, which is private to the `wizards` package, and is replaced
+when the target file changes only if the page filled it in, so a namespace the
+user typed or chose is kept.
+
+A schema file's **Properties > CIMTool** page (`PropertyPage`) has a "This
+schema is the project's base CIM schema (canonical CIM)" checkbox, with a line
+under it that explains its state. The state comes from `BaseSchemaState`, which
+is private to the `properties` package and, like `BaseSchemaChoice`, takes every
+count and candidate from `SchemaMerger.selectBase()`. The base is ticked and
+cannot be changed there. Another file can be ticked to replace it, after the
+user confirms, or to become the base of a project that has none. A file beside
+the Enterprise Architect project file cannot be ticked, and with two Enterprise
+Architect project files no file can. A flag that does not decide the base, on a
+file beside the Enterprise Architect project file or on one of several flagged
+files, shows ticked and can be unticked, which removes that file's flag alone
+(`Settings.removeSetting()`). The confirmation comes before anything is
+written, so Cancel leaves the page open with nothing changed. Its text comes
+from `Task.setBaseSchemaConfirmation()`, which puts each file name on a line of
+its own, since schema file names are often long. Every dialog that confirms a
+change of base states its effect in the words of
+`Task.BASE_SCHEMA_CHANGE_EFFECT`. On every Apply,
+after the namespace is written, `Info.writeBaseSchemaFlag()` flags a base that
+was chosen without a flag, and changes no other file's flag.
+
+Projects whose settings have no base CIM schema flag, such as those from
+releases before the flag existed, get one when their settings load, if their
+base is still identified. After `Settings` loads a project's `.cimtool-settings`
+and keeps it for the session, it checks whether any schema file is flagged. If
+none is, it calls `Info.writeBaseSchemaFlag()`, which flags the Enterprise
+Architect project file or the only schema file and writes nothing otherwise. A
+project with several schema files and no flag has no base, so it keeps its
+marker until the user ticks the base on a schema file's Properties page. Once a
+file is flagged, later loads find it and do nothing. A failure is logged as a
+warning and never stops the settings from loading.
 
 
 [[regeneration-after-an-upgrade]]

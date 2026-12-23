@@ -83,7 +83,7 @@ Point this to the root directory of your **CIMTool** project, the folder that co
 
 Your project directory must contain `.cimtool-settings` and `.builder-preferences` files, and may optionally contain a `.cimtool-global-preferences` file. All of these are created automatically by **CIMTool** when a project is created, loaded, or imported in the desktop application. The CLI finds your schema files in the project's `Schema` folder, as **CIMTool** does: XMI files, Enterprise Architect project files (`.eap`, `.eapx`, `.qea`, `.qeax`), OWL and N3 files, and schema mapping files (`.mapping-owl`, `.mapping-ttl`). It reads each schema file's namespace and base CIM schema flag from `.cimtool-settings`, your builder configurations from `.builder-preferences`, and, when present, any global preference values (such as PlantUML diagram style settings) from `.cimtool-global-preferences`. If `.cimtool-global-preferences` is absent, built-in defaults are used for those values. The CLI does not read Ecore schema files (`.ecore`, `.ecore-registry`). It prints a warning for each one and builds from the other schema files.
 
-`.cimtool-global-preferences` mirrors the **CIMTool** preferences of the workspace you use in the desktop application (**Window → Preferences → CIMTool** and its **PlantUML Builder Preferences** page). **CIMTool** updates it to match your workspace whenever the project is opened or imported, whenever **CIMTool** starts with the project open, and whenever you apply changes on those preference pages, so the CLI uses the same settings as your workspace. Settings made for a project or profile on its **Properties** pages are stored in `.builder-preferences` and take precedence over it.
+`.cimtool-global-preferences` mirrors the **CIMTool** preferences of the workspace you use in the desktop application (**Window > Preferences > CIMTool** and its **PlantUML Builder Preferences** page). **CIMTool** updates it to match your workspace whenever the project is opened or imported, whenever **CIMTool** starts with the project open, and whenever you apply changes on those preference pages, so the CLI uses the same settings as your workspace. Settings made for a project or profile on its **Properties** pages are stored in `.builder-preferences` and take precedence over it.
 
 !!! note
 
@@ -275,6 +275,18 @@ The `--list-builders` output shows each builder's type in parentheses. There are
 | `JAVA` | 2.3.0 | Java-based builders that use CIMTool generator classes directly, with no XSLT involved | `xml`, `ttl`, `simple-flat-owl`, `simple-owl`, `legacy-rdfs`, `simple-flat-owl-augmented`, `simple-owl-augmented`, `legacy-rdfs-augmented` |
 
 The eight AsciiDoc builders were registered as `TEXT` in 2.3.0 and are registered as `ASCIIDOC` beginning with 2.3.1.
+
+### Changes in 2.4.0
+
+If you are upgrading from 2.3.1, the following behavior changed. A project whose base CIM schema can't be identified, or has a problem, now stops the run with exit code `2`, and the CLI prints how to fix it, so check your projects before upgrading your pipeline.
+
+| Change | 2.3.1 behavior | 2.4.0 behavior |
+|---|---|---|
+| Schema the profiles are built against | All schema files were merged with no base CIM schema, so output from a project whose files declared more than one ontology could have an empty ontology URI | The project's base CIM schema: its Enterprise Architect project file, otherwise the schema file flagged as the base in `.cimtool-settings`, otherwise its only schema file. The CLI prints the base it uses |
+| Several schema files, none flagged as the base, and no Enterprise Architect project file | Every profile was built | Nothing is generated; the CLI prints the problem and how to choose a base, and exits with code `2` |
+| Two schema files flagged as the base, two Enterprise Architect project files, a base whose ontology headers have no single root, or a base whose ontology URI is not valid | Every profile was built | Nothing is generated; the CLI prints the problem and how to fix it, and exits with code `2` |
+
+A project with an Enterprise Architect project file, or with only one schema file, needs no change. For any other project, open it in **CIMTool** 2.4.0 and choose the base once, with **Quick Fix** on the error marker or on a schema file's **Properties > CIMTool** page, then commit the updated `.cimtool-settings`. A base schema file may declare several ontology headers when exactly one of them is imported by none of the others.
 
 ### Changes in 2.3.1
 

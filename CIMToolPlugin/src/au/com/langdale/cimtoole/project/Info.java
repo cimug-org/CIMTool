@@ -910,7 +910,7 @@ public class Info implements QualifiedNames {
 	}
 
 	/**
-	 * Returns the namespace of the project's base CIM schema (issue #391), or the
+	 * Returns the namespace of the project's base CIM schema, or the
 	 * Schema Namespace preference when the project has no base CIM schema. The base
 	 * is chosen from the schema files' names and settings alone, without parsing
 	 * them.
@@ -924,12 +924,12 @@ public class Info implements QualifiedNames {
 
 	/**
 	 * Chooses the project's base CIM schema from its schema files' names and
-	 * settings alone, without parsing them (issue #391). The selection's problems
+	 * settings alone, without parsing them. The selection's problems
 	 * are those of the choice itself; problems with the base's ontology header are
 	 * found only when the files are merged.
 	 */
 	public static SchemaMerger.Selection selectBaseSchema(IProject project) throws CoreException {
-		return SchemaMerger.selectBase(getSchemaFiles(project), getPreference(SCHEMA_NAMESPACE));
+		return SchemaMerger.selectBase(getSchemaFiles(project));
 	}
 
 	/**
@@ -969,6 +969,25 @@ public class Info implements QualifiedNames {
 	 */
 	public static boolean isFlaggedAsBaseSchema(IResource schema) {
 		return "true".equalsIgnoreCase(CIMToolPlugin.getSettings().getSetting(schema, CANONICAL_SCHEMA));
+	}
+
+	/**
+	 * Writes the base CIM schema flag on the project's base when the base was
+	 * chosen without one: as the Enterprise Architect project file or the only
+	 * schema file. Only that file's flag is written, and a flag on any other file
+	 * is left for the user to clear. Nothing is written when there is no base or
+	 * the base is flagged.
+	 *
+	 * @param project the project
+	 * @return the file whose flag was written, or null if none was
+	 */
+	public static IFile writeBaseSchemaFlag(IProject project) throws CoreException {
+		SchemaMerger.SchemaFile base = selectBaseSchema(project).getBase();
+		if (base == null || base.isFlaggedAsBase())
+			return null;
+		IFile file = getSchemaFolder(project).getFile(base.getName());
+		CIMToolPlugin.getSettings().putSetting(file, CANONICAL_SCHEMA, "true");
+		return file;
 	}
 
 	public static String getSchemaNamespace(IResource schemaFile) throws CoreException {

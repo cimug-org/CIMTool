@@ -68,6 +68,13 @@
       </persistent>
    </extension>
    <extension
+         point="org.eclipse.ui.ide.markerResolution">
+      <markerResolutionGenerator
+            class="au.com.langdale.cimtoole.project.BaseSchemaMarkerResolutions"
+            markerType="au.com.langdale.cimtoole.schemaproblem">
+      </markerResolutionGenerator>
+   </extension>
+   <extension
          point="org.eclipse.ui.importWizards">
       <category
             name="CIMTool"

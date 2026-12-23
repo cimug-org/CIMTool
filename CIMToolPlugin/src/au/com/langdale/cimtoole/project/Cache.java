@@ -29,7 +29,6 @@ import org.eclipse.core.resources.ResourcesPlugin;
 import org.eclipse.core.runtime.CoreException;
 import org.eclipse.core.runtime.IProgressMonitor;
 import org.eclipse.core.runtime.ListenerList;
-import org.eclipse.core.runtime.Preferences;
 import org.eclipse.core.runtime.QualifiedName;
 
 
@@ -139,7 +138,7 @@ public class Cache extends Info {
 	}
 	/**
 	 * Return the result of merging a schema folder's files: the base CIM schema
-	 * and any problems found choosing it (issue #391). Parse and merge the files
+	 * and any problems found choosing it. Parse and merge the files
 	 * first if necessary.
 	 * @param folder: the folder containing the schema files
 	 * @return: the result of the merge, or null if the folder does not exist
@@ -166,20 +165,6 @@ public class Cache extends Info {
 			merger = (DynamicMergedModel) folder.getSessionProperty(ONTMODEL);
 		return merger;
 	}
-	/**
-	 * Merge every open project's schema files again when the Schema Namespace
-	 * preference changes, since it can decide which file is the base CIM schema.
-	 * The files are not parsed again.
-	 * @param preferences: the plugin's preferences
-	 */
-	public void watchSchemaNamespacePreference(Preferences preferences) {
-		preferences.addPropertyChangeListener(new Preferences.IPropertyChangeListener() {
-			public void propertyChange(Preferences.PropertyChangeEvent event) {
-				if( SCHEMA_NAMESPACE.getLocalName().equals(event.getProperty()))
-					remergeAll();
-			}
-		});
-	}
 
 	/**
 	 * Merge a project's schema files again when its settings change. The
@@ -193,16 +178,10 @@ public class Cache extends Info {
 		remerge(project);
 	}
 
-	private void remergeAll() {
-		IProject[] projects = ResourcesPlugin.getWorkspace().getRoot().getProjects();
-		for (int ix = 0; ix < projects.length; ix++)
-			remerge(projects[ix]);
-	}
-
 	/**
 	 * Merge a project's schema files again if they are merged already. Otherwise
 	 * check the choice of the base CIM schema without parsing the files, so that
-	 * its markers are current (issue #391); the files are parsed and merged when
+	 * its markers are current; the files are parsed and merged when
 	 * the merged schema is first needed.
 	 */
 	private void remerge(IProject project) {
@@ -440,12 +419,12 @@ public class Cache extends Info {
 
 		/**
 		 * Merge the schema files around the project's base CIM schema, and show
-		 * any problem found choosing it as markers on the files (issue #391).
+		 * any problem found choosing it as markers on the files.
 		 */
 		public OntModel createMergedModel() {
 			if( ! folder.isAccessible()) {
 				// The project is closed or deleted: there is nothing to merge
-				result = SchemaMerger.merge(new ArrayList<SchemaMerger.SchemaFile>(), null);
+				result = SchemaMerger.merge(new ArrayList<SchemaMerger.SchemaFile>());
 				return ModelFactory.createMem(result.getGraph());
 			}
 			List files = new ArrayList(inputs.keySet());
@@ -464,7 +443,7 @@ public class Cache extends Info {
 						settings.getSetting(file, SCHEMA_NAMESPACE), flaggedAsBase));
 			}
 
-			result = SchemaMerger.merge(schemaFiles, getPreference(SCHEMA_NAMESPACE));
+			result = SchemaMerger.merge(schemaFiles);
 			SchemaMergeMarkers.update(folder, result);
 			return ModelFactory.createMem(result.getGraph());
 		}
@@ -536,7 +515,7 @@ public class Cache extends Info {
 				IFile file = (IFile) raw;
 				if( SETTINGS_EXTENSION.equals(file.getFileExtension()) && delta.getKind() == IResourceDelta.CHANGED ) {
 					// A schema file's settings, such as its base CIM schema flag, decide
-					// how the schema files are merged (issue #391). Merge them again.
+					// how the schema files are merged. Merge them again.
 					projects.add(file.getProject());
 					return false;
 				}

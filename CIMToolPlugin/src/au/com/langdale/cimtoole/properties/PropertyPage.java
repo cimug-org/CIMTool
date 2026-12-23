@@ -4,6 +4,7 @@
  */
 package au.com.langdale.cimtoole.properties;
 
+import static au.com.langdale.ui.builder.Templates.CheckBox;
 import static au.com.langdale.ui.builder.Templates.DisplayField;
 import static au.com.langdale.ui.builder.Templates.Grid;
 import static au.com.langdale.ui.builder.Templates.Group;
@@ -14,11 +15,16 @@ import org.eclipse.core.resources.IFile;
 import org.eclipse.core.resources.IProject;
 import org.eclipse.core.resources.IResource;
 import org.eclipse.core.runtime.CoreException;
+import org.eclipse.core.runtime.NullProgressMonitor;
+import org.eclipse.jface.dialogs.MessageDialog;
+import org.eclipse.swt.widgets.Button;
 
 import au.com.langdale.cimtoole.CIMToolPlugin;
 import au.com.langdale.cimtoole.builder.SchemaBuildlet;
 import au.com.langdale.cimtoole.project.FurnishedPropertyPage;
 import au.com.langdale.cimtoole.project.Info;
+import au.com.langdale.cimtoole.project.Task;
+import au.com.langdale.profiles.SchemaMerger;
 import au.com.langdale.ui.binding.Validators;
 import au.com.langdale.ui.builder.Template;
 import au.com.langdale.util.Jobs;
@@ -33,6 +39,12 @@ import au.com.langdale.util.Jobs;
 public class PropertyPage extends FurnishedPropertyPage {
 
 	private static final String LOCATION = "location";
+	private static final String BASE = "base";
+	private static final String BASE_HINT = "base-hint";
+
+	/** The base CIM schema checkbox's state, for a schema file's page. */
+	private BaseSchemaState baseState;
+	private Button baseButton;
 
 	public PropertyPage() {
 		setPreferenceStore(CIMToolPlugin.getDefault().getPreferenceStore());
@@ -45,6 +57,19 @@ public class PropertyPage extends FurnishedPropertyPage {
 	private boolean isReadOnly(IResource resource) {
 		return !(Info.isSchema(resource) || Info.isInstance(resource) || Info.isSplitInstance(resource)
 				|| Info.isIncremental(resource) || resource instanceof IProject);
+	}
+
+	/**
+	 * Asks the user to confirm a change of base CIM schema before anything is
+	 * written, so that Cancel leaves the page open with nothing changed.
+	 */
+	@Override
+	public boolean performOk() {
+		if (baseState != null && baseButton != null && !baseButton.isDisposed()
+				&& baseState.needsConfirmation(baseButton.getSelection())
+				&& !MessageDialog.openConfirm(getShell(), "Change the base CIM schema", baseState.getConfirmation()))
+			return false;
+		return super.performOk();
 	}
 
 	@Override
@@ -75,6 +100,35 @@ public class PropertyPage extends FurnishedPropertyPage {
 							Group(Label("settings from that file. Set them on that file's Properties page.")));
 				else
 					return Label("No properties or preferences available for this resource.");
+			}
+
+			/**
+			 * Loads the base CIM schema checkbox from the project's schema files. This
+			 * content is the last binding refreshed, after the namespace field.
+			 */
+			@Override
+			public void refresh() {
+				IResource resource = getResource();
+				if (!Info.isSchema(resource))
+					return;
+				try {
+					baseState = BaseSchemaState.decide(Info.getSchemaFiles(resource.getProject()), resource.getName());
+				} catch (CoreException e) {
+					throw new RuntimeException(e);
+				}
+				baseButton = getButton(BASE);
+				baseButton.setSelection(baseState.isChecked());
+				baseButton.setEnabled(baseState.isEnabled());
+				org.eclipse.swt.widgets.Label hint = getLabel(BASE_HINT);
+				hint.setText(baseState.getHint());
+				hint.requestLayout();
+			}
+
+			/** Restore Defaults does not change the base CIM schema. */
+			@Override
+			public void reset() {
+				if (baseState != null)
+					getButton(BASE).setSelection(baseState.isChecked());
 			}
 
 			@Override
@@ -146,7 +200,27 @@ public class PropertyPage extends FurnishedPropertyPage {
 
 			private Template defineSchemaPage() {
 				return Grid(Group(Label("Namespace URI:"), new Property(Info.SCHEMA_NAMESPACE, Validators.NAMESPACE)),
-						Group(Label("Warning: changing this namespace will affect existing profiles.")));
+						Group(Label("Warning: changing this namespace will affect existing profiles.")),
+						Group(CheckBox(BASE, SchemaMerger.BASE_SCHEMA_PROPERTY_LABEL)), //
+						Group(Label(BASE_HINT, "")));
+			}
+
+			/**
+			 * Applies the base CIM schema checkbox, after the namespace has been
+			 * written, and then writes the base's own flag if it has none.
+			 */
+			private void applyBaseSchema(IFile file) throws CoreException {
+				switch (baseState.getAction(getButton(BASE).getSelection())) {
+				case MAKE_BASE:
+					Task.setBaseSchema(file).run(new NullProgressMonitor());
+					break;
+				case CLEAR_FLAG:
+					CIMToolPlugin.getSettings().removeSetting(file, Info.CANONICAL_SCHEMA);
+					break;
+				default:
+					break;
+				}
+				Info.writeBaseSchemaFlag(file.getProject());
 			}
 
 			@Override
@@ -164,6 +238,8 @@ public class PropertyPage extends FurnishedPropertyPage {
 						// Read-only here. Diagram settings are applied, and their views
 						// refreshed, by PlantUMLBuilderPropertyPage.
 					} else {
+						if (Info.isSchema(resource) && baseState != null)
+							applyBaseSchema((IFile) resource);
 						resource.touch(null);
 					}
 				} catch (CoreException e) {

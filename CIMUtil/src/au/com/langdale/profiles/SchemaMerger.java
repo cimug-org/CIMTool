@@ -27,7 +27,7 @@ import au.com.langdale.xmi.Translator;
 
 /**
  * Merges a project's schema files into one schema whose ontology is the
- * project's base CIM schema (issue #391).
+ * project's base CIM schema.
  * <p>
  * One schema file is chosen as the base CIM schema. The merged schema contains
  * every file's content and an additional graph in which the base's ontology
@@ -43,11 +43,11 @@ import au.com.langdale.xmi.Translator;
  * <li>the project's Enterprise Architect project file, of which a project may
  * have only one;</li>
  * <li>the one schema file flagged as the base ({@code tool:canonical_schema});</li>
- * <li>the only schema file, when there is just one;</li>
- * <li>the one schema file whose namespace equals the Schema Namespace
- * preference.</li>
+ * <li>the only schema file, when there is just one.</li>
  * </ol>
- * Otherwise there is no base, and the problem is reported. A schema mapping file
+ * Otherwise there is no base, and the problem is reported. No namespace, and no
+ * preference, selects the base: a project's base is a fact about the project,
+ * recorded in its settings. A schema mapping file
  * ({@link SchemaFiles#isMappingFile(String)}) is never the base: it is merged,
  * but none of these rules counts it, and a flag on it is ignored.
  */
@@ -55,10 +55,19 @@ public class SchemaMerger {
 
 	/**
 	 * The default of the Schema Namespace preference, which CIMTool and
-	 * cimtool-cli both take from {@link GlobalPreferences}.
+	 * cimtool-cli both take from {@link GlobalPreferences}. It is the namespace of
+	 * the header built for a base that declares no ontology header and has no
+	 * namespace of its own. It never selects the base.
 	 */
 	public static final String DEFAULT_SCHEMA_NAMESPACE = (String) new GlobalPreferences() {
 	}.getPreferenceDefaults().get(GlobalPreferences.PREF_SCHEMA_NAMESPACE);
+
+	/**
+	 * The label of the checkbox on a schema file's Properties page that makes the
+	 * file the base CIM schema. The remedy text of the problems, in CIMTool's
+	 * markers and in cimtool-cli's output, names it, so it is defined once here.
+	 */
+	public static final String BASE_SCHEMA_PROPERTY_LABEL = "This schema is the project's base CIM schema (canonical CIM)";
 
 	/** A schema file to merge. */
 	public static final class SchemaFile {
@@ -109,17 +118,20 @@ public class SchemaMerger {
 		/** More than one schema file is an Enterprise Architect project file. */
 		MULTIPLE_EA_SCHEMAS(true),
 		/**
-		 * A schema file other than the Enterprise Architect project file, or a schema
-		 * mapping file, is flagged as the base.
+		 * A schema file other than the Enterprise Architect project file is flagged as
+		 * the base.
 		 */
 		IGNORED_BASE_FLAG(false),
-		/** Several schema files, none flagged, and none has the Schema Namespace. */
+		/** A schema mapping file is flagged as the base, which it can never be. */
+		IGNORED_MAPPING_BASE_FLAG(false),
+		/** Several schema files, and none is flagged as the base. */
 		NO_BASE_SCHEMA(true),
-		/** No schema file is flagged and several have the Schema Namespace. */
-		AMBIGUOUS_BASE_SCHEMA(true),
 		/** More than one schema file is flagged as the base. */
 		MULTIPLE_BASE_SCHEMAS(true),
-		/** The base schema file declares more than one ontology header. */
+		/**
+		 * The base schema file declares several ontology headers, and not exactly one
+		 * of them is imported by none of the others.
+		 */
 		BASE_SCHEMA_HEADERS(true),
 		/** The base schema file's ontology header is a blank node or its URI contains '#'. */
 		BASE_SCHEMA_INVALID_URI(true),
@@ -216,10 +228,17 @@ public class SchemaMerger {
 	public static final class Selection {
 		private final SchemaFile base;
 		private final List<Problem> problems;
+		private final List<SchemaFile> candidates;
+		private final List<SchemaFile> eaProjectFiles;
+		private final List<SchemaFile> flaggedFiles;
 
-		Selection(SchemaFile base, List<Problem> problems) {
+		Selection(SchemaFile base, List<Problem> problems, List<SchemaFile> candidates,
+				List<SchemaFile> eaProjectFiles, List<SchemaFile> flaggedFiles) {
 			this.base = base;
 			this.problems = Collections.unmodifiableList(problems);
+			this.candidates = Collections.unmodifiableList(candidates);
+			this.eaProjectFiles = Collections.unmodifiableList(eaProjectFiles);
+			this.flaggedFiles = Collections.unmodifiableList(flaggedFiles);
 		}
 
 		/** The base CIM schema file, or null if none was identified. */
@@ -230,44 +249,58 @@ public class SchemaMerger {
 		public List<Problem> getProblems() {
 			return problems;
 		}
+
+		/**
+		 * The files that the rules consider as the base, in the order given: every
+		 * file except the schema mapping files.
+		 */
+		public List<SchemaFile> getCandidates() {
+			return candidates;
+		}
+
+		/** The Enterprise Architect project files among the candidates. */
+		public List<SchemaFile> getEAProjectFiles() {
+			return eaProjectFiles;
+		}
+
+		/**
+		 * The candidates flagged as the base, whether or not the flag decided the
+		 * base. A flagged schema mapping file is not among them.
+		 */
+		public List<SchemaFile> getFlaggedFiles() {
+			return flaggedFiles;
+		}
 	}
 
 	private SchemaMerger() {
 	}
 
 	/**
-	 * Chooses the base CIM schema from the schema files' names, namespaces and
-	 * flags alone, without their models. It applies the same rules as
+	 * Chooses the base CIM schema from the schema files' names and flags alone,
+	 * without their models. It applies the same rules as
 	 * {@link #merge}, apart from the checks on the base's ontology header, which
 	 * need the base's model.
 	 * 
-	 * @param files                     the schema files, in a stable order; their
-	 *                                  models may be null
-	 * @param schemaNamespacePreference the Schema Namespace preference, or null
-	 *                                  for its default
+	 * @param files the schema files, in a stable order; their models may be null
 	 * @return the base CIM schema, if any, and the problems found
 	 */
-	public static Selection selectBase(List<SchemaFile> files, String schemaNamespacePreference) {
+	public static Selection selectBase(List<SchemaFile> files) {
 		List<Problem> problems = new ArrayList<Problem>();
-		SchemaFile base = chooseBase(files, preference(schemaNamespacePreference), problems);
-		return new Selection(base, problems);
-	}
-
-	private static String preference(String schemaNamespacePreference) {
-		return schemaNamespacePreference != null && !schemaNamespacePreference.isEmpty() ? schemaNamespacePreference
-				: DEFAULT_SCHEMA_NAMESPACE;
+		List<SchemaFile> candidates = new ArrayList<SchemaFile>();
+		List<SchemaFile> eaProjects = new ArrayList<SchemaFile>();
+		List<SchemaFile> flagged = new ArrayList<SchemaFile>();
+		SchemaFile base = chooseBase(files, problems, candidates, eaProjects, flagged);
+		return new Selection(base, problems, candidates, eaProjects, flagged);
 	}
 
 	/**
 	 * Merges the schema files.
 	 *
-	 * @param files                     the schema files, in a stable order
-	 * @param schemaNamespacePreference the Schema Namespace preference, or null
-	 *                                  for its default
+	 * @param files the schema files, in a stable order
 	 * @return the merged schema, the base CIM schema and any problems
 	 */
-	public static Result merge(List<SchemaFile> files, String schemaNamespacePreference) {
-		Selection selection = selectBase(files, schemaNamespacePreference);
+	public static Result merge(List<SchemaFile> files) {
+		Selection selection = selectBase(files);
 		List<Problem> problems = new ArrayList<Problem>(selection.getProblems());
 
 		SchemaFile base = selection.getBase();
@@ -284,8 +317,24 @@ public class SchemaMerger {
 		return new Result(union, base, problems);
 	}
 
-	private static SchemaFile chooseBase(List<SchemaFile> allFiles, String preference, List<Problem> problems) {
-		List<SchemaFile> files = new ArrayList<SchemaFile>();
+	/**
+	 * Applies the rules for choosing the base CIM schema, described on the class.
+	 * They are applied only here. Every user takes them from here, through
+	 * {@link #selectBase} or {@link #merge}, and none restates them: the merge
+	 * itself, the Import Schema wizard's base CIM schema checkbox, the checkbox
+	 * on a schema file's Properties page, and the remedy text of the base CIM
+	 * schema markers and of cimtool-cli. A change to a rule here is checked
+	 * against each of them.
+	 *
+	 * @param candidates filled with the files the rules consider, mapping files
+	 *                   excluded
+	 * @param eaProjects filled with the Enterprise Architect project files among
+	 *                   the candidates
+	 * @param flagged    filled with the candidates flagged as the base
+	 */
+	private static SchemaFile chooseBase(List<SchemaFile> allFiles, List<Problem> problems, List<SchemaFile> candidates,
+			List<SchemaFile> eaProjects, List<SchemaFile> flagged) {
+		List<SchemaFile> files = candidates;
 		List<SchemaFile> flaggedMappings = new ArrayList<SchemaFile>();
 		for (SchemaFile file : allFiles) {
 			if (!SchemaFiles.isMappingFile(file.getName()))
@@ -294,7 +343,7 @@ public class SchemaMerger {
 				flaggedMappings.add(file);
 		}
 		if (!flaggedMappings.isEmpty())
-			problems.add(new Problem(ProblemType.IGNORED_BASE_FLAG, flaggedMappings, names(flaggedMappings)
+			problems.add(new Problem(ProblemType.IGNORED_MAPPING_BASE_FLAG, flaggedMappings, names(flaggedMappings)
 					+ (flaggedMappings.size() == 1 ? " is" : " are")
 					+ " marked as the base CIM schema, but a schema mapping file is never the base, so the flag is ignored"));
 		if (files.isEmpty()) {
@@ -304,8 +353,6 @@ public class SchemaMerger {
 			return null;
 		}
 
-		List<SchemaFile> eaProjects = new ArrayList<SchemaFile>();
-		List<SchemaFile> flagged = new ArrayList<SchemaFile>();
 		for (SchemaFile file : files) {
 			if (EAProjectParserFactory.isEAProject(file.getName()))
 				eaProjects.add(file);
@@ -320,10 +367,11 @@ public class SchemaMerger {
 		}
 		if (eaProjects.size() == 1) {
 			SchemaFile eaProject = eaProjects.get(0);
-			flagged.remove(eaProject);
-			if (!flagged.isEmpty())
-				problems.add(new Problem(ProblemType.IGNORED_BASE_FLAG, flagged, names(flagged)
-						+ (flagged.size() == 1 ? " is" : " are") + " marked as the base CIM schema, but "
+			List<SchemaFile> ignored = new ArrayList<SchemaFile>(flagged);
+			ignored.remove(eaProject);
+			if (!ignored.isEmpty())
+				problems.add(new Problem(ProblemType.IGNORED_BASE_FLAG, ignored, names(ignored)
+						+ (ignored.size() == 1 ? " is" : " are") + " marked as the base CIM schema, but "
 						+ eaProject.getName()
 						+ " is the project's Enterprise Architect project file and is always the base, so the flag is ignored"));
 			return eaProject;
@@ -340,27 +388,20 @@ public class SchemaMerger {
 		if (files.size() == 1)
 			return files.get(0);
 
-		List<SchemaFile> matching = new ArrayList<SchemaFile>();
-		for (SchemaFile file : files)
-			if (preference.equals(file.getNamespace()))
-				matching.add(file);
-
-		if (matching.size() == 1)
-			return matching.get(0);
-		if (matching.size() > 1) {
-			problems.add(new Problem(ProblemType.AMBIGUOUS_BASE_SCHEMA, matching, names(matching)
-					+ " all have the namespace " + preference + ", so the base CIM schema cannot be identified"));
-			return null;
-		}
-
 		problems.add(new Problem(ProblemType.NO_BASE_SCHEMA, files,
-				"No base CIM schema is identified: no schema file is marked as the base, and none has the namespace "
-						+ preference));
+				"No base CIM schema is identified: no schema file is marked as the base"));
 		return null;
 	}
 
 	/**
-	 * Adds the base's header and its imports of every other file's headers.
+	 * Adds the base's header and its imports of every other header: the other
+	 * files' headers and, when the base declares several, the base's own other
+	 * headers. A base with several headers is used when exactly one of them is
+	 * imported by none of the others, through the base's own
+	 * {@code owl:imports}, which is the test {@link OntModel#getValidOntology()}
+	 * applies to the merged schema; a merged schema file written by CIMTool has
+	 * that shape. The base's own imports are hidden from the merged schema like
+	 * every file's, so its other headers are imported again here.
 	 *
 	 * @return false if the base's header cannot be used
 	 */
@@ -369,15 +410,21 @@ public class SchemaMerger {
 		Set baseHeaders = headers(base.getModel());
 		OntResource header;
 
+		OntResource declared = null;
 		if (baseHeaders.size() > 1) {
-			problems.add(new Problem(ProblemType.BASE_SCHEMA_HEADERS, Collections.singletonList(base),
-					base.getName() + " declares more than one ontology header (" + uris(baseHeaders)
-							+ "), so the base CIM ontology cannot be identified"));
-			return false;
+			declared = rootHeader(baseHeaders);
+			if (declared == null) {
+				problems.add(new Problem(ProblemType.BASE_SCHEMA_HEADERS, Collections.singletonList(base),
+						base.getName() + " declares several ontology headers (" + uris(baseHeaders)
+								+ "), and not exactly one of them is imported by none of the others,"
+								+ " so the base CIM ontology cannot be identified"));
+				return false;
+			}
+		} else if (baseHeaders.size() == 1) {
+			declared = (OntResource) baseHeaders.iterator().next();
 		}
 
-		if (baseHeaders.size() == 1) {
-			OntResource declared = (OntResource) baseHeaders.iterator().next();
+		if (declared != null) {
 			if (!declared.isURIResource() || declared.getURI().contains("#")) {
 				problems.add(new Problem(ProblemType.BASE_SCHEMA_INVALID_URI, Collections.singletonList(base),
 						base.getName() + "'s ontology header " + (declared.isURIResource() ? declared.getURI() : "has no URI")
@@ -396,8 +443,6 @@ public class SchemaMerger {
 		}
 
 		for (SchemaFile file : files) {
-			if (file == base)
-				continue;
 			for (Iterator it = headers(file.getModel()).iterator(); it.hasNext();) {
 				OntResource other = (OntResource) it.next();
 				if (!other.equals(header))
@@ -405,6 +450,28 @@ public class SchemaMerger {
 			}
 		}
 		return true;
+	}
+
+	/**
+	 * The one header that no other header imports, or null if there is none (a
+	 * cycle) or more than one (headers not connected to one root).
+	 */
+	private static OntResource rootHeader(Set headers) {
+		OntResource root = null;
+		for (Iterator it = headers.iterator(); it.hasNext();) {
+			OntResource candidate = (OntResource) it.next();
+			boolean imported = false;
+			for (Iterator others = headers.iterator(); others.hasNext() && !imported;) {
+				OntResource other = (OntResource) others.next();
+				imported = !other.equals(candidate) && other.hasProperty(OWL2.imports, candidate);
+			}
+			if (!imported) {
+				if (root != null)
+					return null;
+				root = candidate;
+			}
+		}
+		return root;
 	}
 
 	private static Set headers(OntModel model) {
