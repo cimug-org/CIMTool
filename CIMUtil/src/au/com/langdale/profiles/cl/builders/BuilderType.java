@@ -30,7 +30,7 @@ public enum BuilderType {
 	 * respects except post-processing stylesheet selection: the indent-asciidoc.xsl
 	 * stylesheet is applied instead of indent.xsl so that authored whitespace in
 	 * AsciiDoc documentation (marked xml:space="preserve" by
-	 * ProfileSerializer.emitAsciiDoc()) is preserved verbatim. See defect #288.
+	 * ProfileSerializer.emitAsciiDoc()) is preserved verbatim.
 	 */
 	ASCIIDOC,
 

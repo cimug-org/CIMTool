@@ -338,7 +338,7 @@ public class CIMBuilder extends IncrementalProjectBuilder {
 	 * Regenerates every profile artifact in the project, building the outputs of
 	 * the builders enabled on each profile and cleaning the others, exactly as a
 	 * full build does for profiles. The schema and instance validation are not
-	 * rebuilt (issue #310).
+	 * rebuilt.
 	 *
 	 * <p>
 	 * An artifact that cannot be generated does not stop the others. Each one is

@@ -13,8 +13,7 @@ import org.eclipse.core.resources.ResourcesPlugin;
 import org.eclipse.ui.IStartup;
 
 /**
- * Starts the regeneration of profile artifacts after a CIMTool upgrade (issue
- * #310).
+ * Starts the regeneration of profile artifacts after a CIMTool upgrade.
  *
  * <p>
  * Contributed through {@code org.eclipse.ui.startup}, separately from the

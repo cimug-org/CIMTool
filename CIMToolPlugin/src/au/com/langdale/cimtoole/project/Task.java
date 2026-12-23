@@ -149,7 +149,7 @@ public class Task extends Info {
 				project.create(description, monitor);
 				project.open(monitor);
 				// A project created by this release has no artifacts from an earlier one, so
-				// it is stamped now and never queued for upgrade regeneration (issue #310).
+				// it is stamped now and never queued for upgrade regeneration.
 				UpgradeRegeneration.stampRunningVersion(project);
 				monitor.worked(1);
 				getDocumentationFolder(project).create(false, true, monitor);
@@ -901,7 +901,7 @@ public class Task extends Info {
 	/**
 	 * Ensures the project's Profiles folder contains an .asciidoctorconfig.adoc
 	 * that defines the profilesdir attribute referenced by the AsciiDoc builders'
-	 * plantuml:: diagram macros (issue #291).
+	 * plantuml:: diagram macros.
 	 * <ul>
 	 * <li>When the file is missing it is created from the bundled template.</li>
 	 * <li>When it exists and already defines profilesdir it is left unchanged,

@@ -231,7 +231,7 @@ public class CLIOptions {
 		// --type and --output-ext are meaningful only for a custom --xslt stylesheet. In
 		// --builder mode the registered builder is authoritative, and in flagged-builder
 		// mode each flagged builder supplies its own. Rejecting them elsewhere avoids
-		// silently discarding a value the user supplied. See defect #287.
+		// silently discarding a value the user supplied.
 		if (xsltTypeValue != null && xsltFile == null) {
 			throw new IllegalArgumentException("--type is only valid when --xslt is specified");
 		}

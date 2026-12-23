@@ -363,7 +363,7 @@ These options are standalone, printing output and exiting immediately without pe
 | `--type <type>` | `-t` | Conditionally, with `--xslt` | Builder type for a custom `--xslt` stylesheet: `TEXT`, `ASCIIDOC`, `XSD`, or `TRANSFORM` (any letter case). Determines the post-processing applied after the stylesheet runs: `indent.xsl` for `TEXT`, `indent-asciidoc.xsl` for `ASCIIDOC`, none for `XSD` and `TRANSFORM`. `JAVA` is rejected. Valid only with `--xslt`. Introduced in 2.3.1. |
 | `--output-ext <ext>` | `-oe` | Conditionally, with `--xslt` | Output file extension for artifacts produced by a custom `--xslt` stylesheet (without the leading dot). Inherited from a matching bundled builder when not specified, and required otherwise. Valid only with `--xslt`; beginning with 2.3.1 it is rejected with `--builder` or on its own, where 2.3.0 silently ignored it. |
 
-> **Note:** Resolution of the type and extension for `--xslt` is implemented in `CLIOptions.resolveXsltTypeAndExtension()` using `BuilderRegistry.findBuilderForStylesheet()`. A match on a `JAVA` builder name (`legacy-rdfs`, `legacy-rdfs-augmented`) is deliberately treated as no match, since a JAVA builder has no stylesheet to inherit from; `findJavaBuilderCollision()` produces the corresponding diagnostic. Prior to 2.3.1 the builder type was never assigned in `--xslt` mode, so `TEXT` stylesheets skipped the indentation stage and emitted raw Indent-namespace XML (`<item>` elements). See defect #287.
+> **Note:** Resolution of the type and extension for `--xslt` is implemented in `CLIOptions.resolveXsltTypeAndExtension()` using `BuilderRegistry.findBuilderForStylesheet()`. A match on a `JAVA` builder name (`legacy-rdfs`, `legacy-rdfs-augmented`) is deliberately treated as no match, since a JAVA builder has no stylesheet to inherit from; `findJavaBuilderCollision()` produces the corresponding diagnostic. Prior to 2.3.1 the builder type was never assigned in `--xslt` mode, so `TEXT` stylesheets skipped the indentation stage and emitted raw Indent-namespace XML (`<item>` elements).
 
 #### Copyright Options
 
@@ -398,7 +398,7 @@ Copyright templates are handled as a pair, a multi-line and a single-line templa
 | Type | Description |
 | ---- | ----------- |
 | `TEXT` | XSLT-based; produces text output with indentation post-processing applied |
-| `ASCIIDOC` | XSLT-based; produces AsciiDoc output, applying `indent-asciidoc.xsl` in place of `indent.xsl` so that authored whitespace marked `xml:space="preserve"` is kept verbatim. The eight `adoc-*` builders were registered as `TEXT` in 2.3.0 and as `ASCIIDOC` from 2.3.1 (defect #288) |
+| `ASCIIDOC` | XSLT-based; produces AsciiDoc output, applying `indent-asciidoc.xsl` in place of `indent.xsl` so that authored whitespace marked `xml:space="preserve"` is kept verbatim. The eight `adoc-*` builders were registered as `TEXT` in 2.3.0 and as `ASCIIDOC` from 2.3.1 |
 | `XSD` | XSLT-based; produces XSD schemas. The desktop application validates the generated schema; the CLI applies no post-processing or validation |
 | `TRANSFORM` | XSLT-based; produces XML output without additional post-processing |
 | `JAVA` | Java-based; uses CIMTool generator classes directly: no XSLT stylesheet involved |

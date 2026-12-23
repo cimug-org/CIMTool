@@ -520,8 +520,7 @@ Resolution of the type and extension for `--xslt` is implemented in
 A match on a `JAVA` builder name (`legacy-rdfs`, `legacy-rdfs-augmented`) is deliberately treated as no
 match, since a JAVA builder has no stylesheet to inherit from; `findJavaBuilderCollision()` produces the
 corresponding diagnostic. Prior to 2.3.1 the builder type was never assigned in `--xslt` mode, so `TEXT`
-stylesheets skipped the indentation stage and emitted raw Indent-namespace XML (`<item>` elements). See
-defect #287.
+stylesheets skipped the indentation stage and emitted raw Indent-namespace XML (`<item>` elements).
 ====
 
 ===== Copyright Options
@@ -601,7 +600,7 @@ substitution applies to desktop, CLI and programmatic callers alike.
 | `ASCIIDOC`
 | XSLT-based; produces AsciiDoc output, applying `indent-asciidoc.xsl` in place of `indent.xsl` so that
   authored whitespace marked `xml:space="preserve"` is kept verbatim. The eight `adoc-*` builders were
-  registered as `TEXT` in 2.3.0 and as `ASCIIDOC` from 2.3.1 (defect #288)
+  registered as `TEXT` in 2.3.0 and as `ASCIIDOC` from 2.3.1
 
 | `XSD`
 | XSLT-based; produces XSD schemas. The desktop application validates the generated schema; the CLI applies no post-processing or validation

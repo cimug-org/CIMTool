@@ -36,7 +36,7 @@ else normal execution
         - .cimtool-settings exists
         - .builder-preferences exists
         - ~--profile exists, if given
-        - the option rules (#287)
+        - the option rules
     end note
     OPT --> CLI
     deactivate OPT

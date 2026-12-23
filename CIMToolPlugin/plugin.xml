@@ -640,8 +640,8 @@
          </adapter>
       </factory>
    </extension>
-   <!-- Regenerates profile artifacts once after a CIMTool upgrade (issue #310). Kept in its own
-        extension so that removing the temporary fix below does not remove it. -->
+   <!-- Regenerates profile artifacts once after a CIMTool upgrade. Kept in its own extension
+        so that removing the temporary fix below does not remove it. -->
    <extension
          point="org.eclipse.ui.startup">
       <startup

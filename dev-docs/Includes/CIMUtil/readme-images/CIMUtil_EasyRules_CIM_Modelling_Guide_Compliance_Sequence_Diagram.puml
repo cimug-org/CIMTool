@@ -123,7 +123,7 @@ note right of MVAL
     Each engine has a DefaultRuleListener
     registered for invocation statistics.
     An eleventh engine, allRulesEngine,
-    has its own combined rule set (#331).
+    has its own combined rule set.
 end note
 MVAL --> INTERP : modelValidator
 deactivate MVAL
@@ -184,7 +184,7 @@ note right of MVAL
     allRulesEngine's violations, and prints
     both listeners' statistics to stdout.
     The two rule sets differ, so Rule 198
-    violations are not reported (#331).
+    violations are not reported.
 end note
 MVAL --> INTERP : List<RuleViolation> owlViolations
 deactivate MVAL

@@ -433,7 +433,7 @@ public class ProfileBuildlets extends Task {
 	 * selection. The indent-asciidoc.xsl stylesheet is applied instead of
 	 * indent.xsl so that authored whitespace in AsciiDoc documentation (marked
 	 * xml:space="preserve" by ProfileSerializer.emitAsciiDoc()) is preserved
-	 * verbatim in the generated artifacts. See defect #288.
+	 * verbatim in the generated artifacts.
 	 */
 	public static class AsciiDocBuildlet extends TextBuildlet {
 
@@ -459,12 +459,12 @@ public class ProfileBuildlets extends Task {
 		}
 
 		/**
-		 * Generated AsciiDoc references its diagrams through {profilesdir} (issue
-		 * #291), so the Profiles folder's Asciidoctor editor configuration is ensured
-		 * before each build. This covers projects that reach this release without the
-		 * New Project or Import CIMTool Projects wizards, such as an existing workspace
-		 * opened by a newer CIMTool, a generic Eclipse import, or a Git clone where the
-		 * hidden configuration file is not under version control.
+		 * Generated AsciiDoc references its diagrams through {profilesdir}, so the
+		 * Profiles folder's Asciidoctor editor configuration is ensured before each
+		 * build. This covers projects that reach this release without the New Project
+		 * or Import CIMTool Projects wizards, such as an existing workspace opened by a
+		 * newer CIMTool, a generic Eclipse import, or a Git clone where the hidden
+		 * configuration file is not under version control.
 		 */
 		@Override
 		protected void build(IFile result, IProgressMonitor monitor) throws CoreException {

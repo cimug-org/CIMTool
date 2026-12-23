@@ -251,7 +251,7 @@ public class CLIProfileTransformer {
 	 * <p>
 	 * Prior to CIMTool 2.3.1 the builder type was never assigned in custom XSLT
 	 * mode, so TEXT-style stylesheets skipped the required indent stage and emitted
-	 * raw Indent-namespace XML instead of rendered text. See defect #287.
+	 * raw Indent-namespace XML instead of rendered text.
 	 * </p>
 	 * 
 	 * @param xsltFile        the custom stylesheet
@@ -731,10 +731,10 @@ public class CLIProfileTransformer {
 	 * which its relative xsl:include, xsl:import and document() references
 	 * resolve. A custom stylesheet given through {@code --xslt} resolves against
 	 * its own file, so that sibling files it includes are found. A stylesheet from
-	 * the builder registry has no base, as in the desktop application (issue
-	 * #292). The namespace identifier {@link ProfileSerializer#XSDGEN} is never
-	 * used as a base, since relative references would then resolve to, and be
-	 * fetched from, langdale.com.au (issue #311).
+	 * the builder registry has no base, as in the desktop application. The
+	 * namespace identifier {@link ProfileSerializer#XSDGEN} is never used as a
+	 * base, since relative references would then resolve to, and be fetched from,
+	 * langdale.com.au.
 	 */
 	private String getStyleSheetSystemId() {
 		return (xsltFile != null) ? xsltFile.getAbsoluteFile().toURI().toString() : null;
