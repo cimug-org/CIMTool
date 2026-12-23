@@ -220,12 +220,7 @@ public class SchemaWizardPage extends FurnishedWizardPage {
 			super.refresh();
 			for (int ix = 0; ix < radios.length; ix++) {
 				// An empty field selects no button, even one whose value is empty
-				boolean selected = getText().length() > 0 && values[ix].equals(getValue());
-				// Only touch a radio button whose state changes: setting the
-				// selection again on every refresh leaves Windows not painting
-				// the radio buttons until the mouse passes over them.
-				if (radios[ix].getSelection() != selected)
-					radios[ix].setSelection(selected);
+				radios[ix].setSelection(getText().length() > 0 && values[ix].equals(getValue()));
 			}
 		}
 
