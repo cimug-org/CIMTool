@@ -7,6 +7,7 @@ package au.com.langdale.xmi;
 import au.com.langdale.kena.OntModel;
 import au.com.langdale.kena.OntResource;
 import au.com.langdale.kena.ResIterator;
+import au.com.langdale.util.NamespaceUtils;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -21,6 +22,24 @@ import com.hp.hpl.jena.vocabulary.RDFS;
 public final class ShadowClassUtils {
 
 	private static final Logger log = LoggerFactory.getLogger(ShadowClassUtils.class);
+
+	/**
+	 * Tests whether a class belongs to the CIM schema itself, by its URI. The class
+	 * is in the schema's namespace or, when that is a slash namespace, in one of the
+	 * package namespaces that {@link Translator} builds beneath it when the "Add
+	 * package names to default schema namespace" preference is enabled, such as
+	 * {@code http://x/y/Global/Core/}. A class in any other namespace beneath a
+	 * slash namespace, such as {@code http://x/y/ext/}, is an extension.
+	 * 
+	 * @param uri     The URI of the class.
+	 * @param baseURI The namespace of the CIM schema.
+	 * @return true if the class belongs to the CIM schema; false otherwise.
+	 */
+	static boolean isSchemaClass(String uri, String baseURI) {
+		if (NamespaceUtils.isInNamespace(uri, baseURI))
+			return true;
+		return uri != null && NamespaceUtils.isSlashNamespace(baseURI) && uri.startsWith(baseURI + "Global/");
+	}
 
 	/**
 	 * This method is responsible for retrieving the complete list of "shadow
@@ -46,7 +65,7 @@ public final class ShadowClassUtils {
 		ResIterator classesIterator = model.listSubjectsBuffered(RDF.type, OWL2.Class);
 		while (classesIterator.hasNext()) {
 			OntResource aClass = classesIterator.nextResource();
-			if (aClass.getURI().startsWith(baseURI) && aClass.hasProperty(RDFS.subClassOf)) {
+			if (isSchemaClass(aClass.getURI(), baseURI) && aClass.hasProperty(RDFS.subClassOf)) {
 				if (log.isTraceEnabled())
 					log.trace("CIM classes:  {}", aClass.describe());
 				ResIterator it = aClass.listProperties(RDFS.subClassOf);
@@ -91,7 +110,7 @@ public final class ShadowClassUtils {
 		while (shadowClassesIterator.hasNext()) {
 			OntResource aShadowClass = shadowClassesIterator.nextResource();
 			if (!shadowClasses.containsKey(aShadowClass.getString(UML.id))
-					&& !aShadowClass.getURI().startsWith(baseURI)) {
+					&& !isSchemaClass(aShadowClass.getURI(), baseURI)) {
 				if (log.isTraceEnabled())
 					log.trace("Shadow class:  {}", aShadowClass.describe());
 				shadowClasses.put(aShadowClass.getString(UML.id), aShadowClass);
@@ -133,7 +152,7 @@ public final class ShadowClassUtils {
 	 *         otherwise.
 	 */
 	public static boolean isShadowClass(String baseURI, OntResource potentialShadowClass) {
-		if (baseURI != null && !baseURI.isBlank() && !potentialShadowClass.getURI().startsWith(baseURI)) {
+		if (baseURI != null && !baseURI.isBlank() && !isSchemaClass(potentialShadowClass.getURI(), baseURI)) {
 			if (hasShadowExtension(potentialShadowClass) || //
 					hasMixIn(potentialShadowClass) || //
 					hasCIMExtension(potentialShadowClass)) {
@@ -145,8 +164,8 @@ public final class ShadowClassUtils {
 						OntResource aSubClass = it.nextResource();
 						if (log.isTraceEnabled())
 							log.trace("Subclass of {}:  {}", potentialShadowClass.getURI(), aSubClass.describe());
-						if (aSubClass.getURI() != null && aSubClass.getURI().startsWith(baseURI)
-								&& aSubClass.getURI().endsWith("#" + potentialShadowClass.getLabel())) {
+						if (aSubClass.getURI() != null && isSchemaClass(aSubClass.getURI(), baseURI)
+								&& NamespaceUtils.localNameOf(aSubClass.getURI()).equals(potentialShadowClass.getLabel())) {
 							if (log.isTraceEnabled())
 								log.trace("Implied shadow class:  {}", potentialShadowClass.describe());
 							return true;
@@ -190,7 +209,7 @@ public final class ShadowClassUtils {
 	public static boolean isShadowClass(String baseURI, OntResource potentialShadowClass, OntResource normativeClass) {
 		if (baseURI == null || potentialShadowClass == null || normativeClass == null)
 			return false;
-		if (!potentialShadowClass.getURI().startsWith(baseURI)) {
+		if (!isSchemaClass(potentialShadowClass.getURI(), baseURI)) {
 			if (hasShadowExtension(potentialShadowClass) || //
 					hasMixIn(potentialShadowClass) || //
 					hasCIMExtension(potentialShadowClass) || //
@@ -247,8 +266,8 @@ public final class ShadowClassUtils {
 		isImpliedShadowClass = normativeClass.getLabel() != null && //
 				baseURI != null && //
 				!baseURI.isBlank() && //
-				normativeClass.getURI().startsWith(baseURI) && //
-				potentialShadowClass.getURI().endsWith("#" + normativeClass.getLabel());
+				isSchemaClass(normativeClass.getURI(), baseURI) && //
+				NamespaceUtils.localNameOf(potentialShadowClass.getURI()).equals(normativeClass.getLabel());
 
 		return isImpliedShadowClass;
 	}
@@ -343,7 +362,7 @@ public final class ShadowClassUtils {
 				ResIterator it = shadowClass.listSubClasses(true);
 				while (it.hasNext()) {
 					OntResource aSubClass = it.nextResource();
-					if (aSubClass.getURI() != null && aSubClass.getURI().startsWith(baseURI)) {
+					if (aSubClass.getURI() != null && isSchemaClass(aSubClass.getURI(), baseURI)) {
 						return normativeClass = aSubClass;
 					}
 				}

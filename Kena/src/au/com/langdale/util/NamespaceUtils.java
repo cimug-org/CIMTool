@@ -115,6 +115,25 @@ public final class NamespaceUtils {
 	}
 
 	/**
+	 * Tests whether a URI is in a namespace. For a slash namespace, a URI in a
+	 * namespace nested beneath it is not: {@code http://x/y/ext/Name} is in
+	 * {@code http://x/y/ext/}, not in {@code http://x/y/}. For any other namespace,
+	 * the URI must start with it.
+	 *
+	 * @param uri       a URI
+	 * @param namespace a namespace
+	 * @return {@code true} if the URI is in the namespace; {@code false} if it is
+	 *         not or if either argument is {@code null}
+	 */
+	public static boolean isInNamespace(String uri, String namespace) {
+		if (uri == null || namespace == null)
+			return false;
+		if (isSlashNamespace(namespace))
+			return namespace.equals(namespaceOf(uri));
+		return uri.startsWith(namespace);
+	}
+
+	/**
 	 * Returns the ontology IRI for a namespace. For a hash namespace this is the
 	 * namespace without its trailing {@code #}. For a slash namespace it is the
 	 * namespace itself.

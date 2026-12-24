@@ -192,6 +192,32 @@ public class NamespaceUtilsTest {
 	}
 
 	// ---------------------------------------------------------------------
+	// Membership of a namespace
+	// ---------------------------------------------------------------------
+
+	@Test
+	public void uriIsInItsHashNamespace() {
+		assertTrue(NamespaceUtils.isInNamespace(CIM + "ACLineSegment", CIM));
+		assertTrue(NamespaceUtils.isInNamespace(CIM + "ACLineSegment.r", CIM));
+		assertFalse(NamespaceUtils.isInNamespace("http://iec.ch/TC57/CIM100-European#Fault", CIM));
+		assertFalse(NamespaceUtils.isInNamespace("http://iec.ch/TC57/CIM100/Global/Core#Fault", CIM));
+	}
+
+	@Test
+	public void uriIsInItsSlashNamespaceButNotInOneAboveIt() {
+		assertTrue(NamespaceUtils.isInNamespace(DCTERMS + "title", DCTERMS));
+		assertTrue(NamespaceUtils.isInNamespace("http://x/y/ext/Name", "http://x/y/ext/"));
+		assertFalse(NamespaceUtils.isInNamespace("http://x/y/ext/Name", "http://x/y/"));
+		assertFalse(NamespaceUtils.isInNamespace("http://x/y/ext#Name", "http://x/y/"));
+	}
+
+	@Test
+	public void nullIsInNoNamespace() {
+		assertFalse(NamespaceUtils.isInNamespace(null, CIM));
+		assertFalse(NamespaceUtils.isInNamespace(CIM + "ACLineSegment", null));
+	}
+
+	// ---------------------------------------------------------------------
 	// Relationship to Jena's namespace splitting
 	// ---------------------------------------------------------------------
 

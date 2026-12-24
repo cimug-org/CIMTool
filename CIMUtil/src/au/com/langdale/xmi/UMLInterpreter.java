@@ -9,6 +9,7 @@ import au.com.langdale.kena.OntResource;
 import au.com.langdale.kena.ResIterator;
 import au.com.langdale.logging.SchemaImportLogger;
 import au.com.langdale.logging.SchemaImportLoggerFactory;
+import au.com.langdale.util.NamespaceUtils;
 
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -153,11 +154,12 @@ public class UMLInterpreter {
 					attrib.addRDFType(OWL.FunctionalProperty);
 			} else {
 				OntResource domain = attrib.getDomain();
-				String attrURI = attrib.getURI();
-				String qualifiedAttribute = attrURI.contains("#") ? attrURI.substring(attrURI.indexOf("#") + 1)
-						: attrURI;
-				String className = qualifiedAttribute.substring(0, qualifiedAttribute.indexOf("."));
-				String attributeName = qualifiedAttribute.substring(qualifiedAttribute.indexOf(".") + 1);
+				String qualifiedAttribute = NamespaceUtils.localNameOf(attrib.getURI());
+				int dot = qualifiedAttribute.indexOf('.');
+				// Only an annotation file can declare an attribute that is not named
+				// "Class.name". Its class is then named by the domain.
+				String className = dot < 0 ? domain.getLabel() : qualifiedAttribute.substring(0, dot);
+				String attributeName = qualifiedAttribute.substring(dot + 1);
 				log.debug("classifyAttributes: '{}' -> no range type (will log missing range)", attrib.getLabel());
 				logger.logAttributeMissingRange(getPackageHierarchy(domain.getIsDefinedBy()), className, attributeName);
 			}

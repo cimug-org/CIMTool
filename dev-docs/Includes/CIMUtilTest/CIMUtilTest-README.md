@@ -107,7 +107,8 @@ CIMUtilTest/
 │               ├── EAPCharacterSetTest.java
 │               ├── EAProjectParserFactoryTest.java
 │               ├── PackageNamespaceTest.java
-│               └── PackageNamespaceTranslationTest.java
+│               ├── PackageNamespaceTranslationTest.java
+│               └── SlashShadowClassTest.java
 └── test-resources/                          ← On the bundle class path
     ├── character-sets/                      ← A Jet 3.5 .eap file whose descriptions hold non-ASCII characters
     │   └── CharactersetTest.eap
@@ -222,6 +223,7 @@ The sample projects also read the CGMES CIM17 schema from
 | `EAProjectParserFactoryTest` | `EAProjectParserFactory.isEAProject` recognises the Enterprise Architect project file extensions in `EXTENSIONS`, ignoring case, and every listed extension has a parser in `createParser`. The plug-in, the command line and `SchemaMerger` all use this one definition ([Issue #391](https://github.com/cimug-org/CIMTool/issues/391)). |
 | `PackageNamespaceTest` | `Translator.packageNamespace` and `Translator.schemaOntologyUri`, which build package namespaces and the schema ontology IRI during schema import ([Issue #377](https://github.com/cimug-org/CIMTool/issues/377)). |
 | `PackageNamespaceTranslationTest` | The namespaces `Translator` gives packages and classes that have no baseuri or stereotype namespace of their own, the search of ancestor packages for a stereotype namespace, and that `ResourceNamespaceResolver` agrees with `Translator` ([Issue #381](https://github.com/cimug-org/CIMTool/issues/381), [Issue #385](https://github.com/cimug-org/CIMTool/issues/385)). |
+| `SlashShadowClassTest` | Shadow classes in slash namespaces, and beneath a slash schema namespace, are merged into the CIM classes that inherit from them as they are in hash namespaces: implied and `«ShadowExtension»` shadow classes, enumerations and associations, with package names in the namespaces or not, and with a property that an annotation file declares without its class name ([Issue #377](https://github.com/cimug-org/CIMTool/issues/377)). |
 
 Tests that run every builder, or every builder of a type, take the builders
 from the registry, so a newly registered builder is covered without a change to

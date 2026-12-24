@@ -8,6 +8,7 @@ import au.com.langdale.kena.ModelFactory;
 import au.com.langdale.kena.OntModel;
 import au.com.langdale.kena.OntResource;
 import au.com.langdale.kena.ResIterator;
+import au.com.langdale.util.NamespaceUtils;
 
 import java.util.Iterator;
 
@@ -199,8 +200,14 @@ public class ExtensionsTranslator implements Runnable {
 							inversePropNamespace = inverse.getNameSpace();
 						}
 						//
-						String propDomain = r.getURI().substring(r.getURI().lastIndexOf("#") + 1,
-								r.getURI().lastIndexOf("."));
+						String localName = NamespaceUtils.localNameOf(r.getURI());
+						int dot = localName.lastIndexOf('.');
+						if (dot < 0) {
+							// Not named "Class.name", so there is no class name to replace. Only an
+							// annotation file can declare such a property.
+							return r;
+						}
+						String propDomain = localName.substring(0, dot);
 						String propName = r.getString(RDFS.label);
 
 						/**

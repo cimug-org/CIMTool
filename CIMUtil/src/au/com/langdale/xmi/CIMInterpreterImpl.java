@@ -507,7 +507,7 @@ class CIMInterpreterImpl extends UMLInterpreter implements CIMInterpreter {
 		ResIterator allClasses = model.listSubjectsBuffered(RDF.type, OWL2.Class);
 		allClasses.forEachRemaining(resource -> {
 			OntResource aClass = (OntResource) resource;
-			if (aClass.getURI().startsWith(baseURI) && aClass.hasProperty(RDFS.subClassOf)) {
+			if (ShadowClassUtils.isSchemaClass(aClass.getURI(), baseURI) && aClass.hasProperty(RDFS.subClassOf)) {
 				normativeClasses.add(aClass);
 			}
 		});
