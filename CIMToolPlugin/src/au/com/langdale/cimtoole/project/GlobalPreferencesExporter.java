@@ -118,7 +118,7 @@ public class GlobalPreferencesExporter extends Task {
 
 		// Export each preference
 		for (QualifiedName symbol : PREFERENCES_SYMBOLS) {
-			String value = store.getString(symbol.getLocalName());
+			String value = correctNamespace(symbol, store.getString(symbol.getLocalName()));
 			if (value != null && !value.isEmpty()) {
 				Property property = createProperty(symbol);
 				subject.addProperty(property, value);

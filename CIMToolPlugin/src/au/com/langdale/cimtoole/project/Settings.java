@@ -96,8 +96,9 @@ public class Settings extends Task {
 
 	public String getSetting(IResource resource, QualifiedName symbol) {
 		try {
-			return createSubject(resource.getProjectRelativePath(), getSettingsStore(resource.getProject()))
-					.getString(createSettingsProperty(symbol));
+			return correctNamespace(symbol,
+					createSubject(resource.getProjectRelativePath(), getSettingsStore(resource.getProject()))
+							.getString(createSettingsProperty(symbol)));
 		} catch (CoreException e) {
 			throw new RuntimeException(e);
 		}

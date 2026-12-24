@@ -410,7 +410,7 @@ public abstract class FurnishedPropertyPage extends PreferencePage
 		}
 
 		public void refresh() {
-			setValue(getPreferenceStore().getString(symbol.getLocalName()));
+			setValue(Info.correctNamespace(symbol, getPreferenceStore().getString(symbol.getLocalName())));
 		}
 
 		public void reset() {

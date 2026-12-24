@@ -24,6 +24,7 @@ import au.com.langdale.logging.SchemaImportLogger;
 import au.com.langdale.logging.SchemaImportLoggerFactory;
 import au.com.langdale.preferences.GlobalPreferences;
 import au.com.langdale.profiles.SchemaFiles;
+import au.com.langdale.util.NamespaceUtils;
 import au.com.langdale.xmi.CIMInterpreter;
 import au.com.langdale.xmi.CIMInterpreterFactory;
 import au.com.langdale.xmi.CIMInterpreterResult;
@@ -31,6 +32,7 @@ import au.com.langdale.xmi.EAProjectParser;
 import au.com.langdale.xmi.EAProjectParserException;
 import au.com.langdale.xmi.EAProjectParserFactory;
 import au.com.langdale.xmi.NamespacePrefixes;
+import au.com.langdale.xmi.SlashNamespaces;
 import au.com.langdale.xmi.StereotypeExtensions;
 import au.com.langdale.xmi.XMIParser;
 
@@ -210,6 +212,8 @@ public class CLISchemaParser {
 	
 	/**
 	 * Parse an OWL, N3 or schema mapping file, which is RDF in the given syntax.
+	 * In a file directly in the project's {@code Schema} folder, a namespace ending
+	 * in {@code /#} is corrected as CIMTool corrects it.
 	 */
 	private OntModel parseRDF(File file, String syntax) throws IOException, SchemaParseException {
 		OntModel model = ModelFactory.createMem();
@@ -218,6 +222,9 @@ public class CLISchemaParser {
 		} catch (RuntimeException e) {
 			throw new SchemaParseException("Can't parse schema file " + file.getName() + ": " + e.getMessage(), e);
 		}
+		File schemaFolder = new File(projectDir, "Schema").getCanonicalFile();
+		if (schemaFolder.equals(file.getCanonicalFile().getParentFile()))
+			SlashNamespaces.warn(file.getName(), SlashNamespaces.correctTerms(model));
 		return model;
 	}
 
@@ -301,6 +308,7 @@ public class CLISchemaParser {
 		
 		// Load annotation file if available
 		OntModel annote = loadAnnotationModel(file, base);
+		SlashNamespaces.warn(file.getName(), SlashNamespaces.correctBaseURIs(raw));
 		
 		// Create interpreter and interpret
 		CIMInterpreter interpreter = CIMInterpreterFactory.create(file);
@@ -322,6 +330,9 @@ public class CLISchemaParser {
 		// namespaces are assigned in the model itself, with baseuri tagged values or
 		// a .namespaces file, so no annotation file is read here.
 		OntModel annote = null;
+		Set<String> corrected = SlashNamespaces.correctBaseURIs(raw);
+		if (!stereotypedNamespaces.hasNamespaces()) // otherwise baseuri values are ignored
+			SlashNamespaces.warn(file.getName(), corrected);
 		
 		// Create interpreter and interpret
 		CIMInterpreter interpreter = CIMInterpreterFactory.create(stereotypedNamespaces, file);
@@ -341,6 +352,7 @@ public class CLISchemaParser {
 		try (BufferedInputStream is = new BufferedInputStream(new FileInputStream(annotationFile))) {
 			IO.read(annote, is, base, Format.TURTLE.toFormat());
 		}
+		SlashNamespaces.warn(annotationFile.getName(), SlashNamespaces.correctAnnotations(annote, base));
 		return annote;
 	}
 	
@@ -355,7 +367,7 @@ public class CLISchemaParser {
 		if (ns != null)
 			return ns;
 		String preference = new CLIGlobalPreferences(projectDir).getPreference(GlobalPreferences.PREF_SCHEMA_NAMESPACE);
-		return preference != null ? preference
+		return preference != null ? NamespaceUtils.withoutStrayHash(preference)
 				: CLIGlobalPreferenceDefaults.getDefault(GlobalPreferences.PREF_SCHEMA_NAMESPACE);
 	}
 	

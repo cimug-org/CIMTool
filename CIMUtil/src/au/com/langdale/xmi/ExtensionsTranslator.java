@@ -46,7 +46,7 @@ public class ExtensionsTranslator implements Runnable {
 		this.model = model;
 		OntResource ont = model.getValidOntology();
 		if (ont != null) {
-			defaultNamespace = ont.getURI() + "#";
+			defaultNamespace = NamespaceUtils.namespaceFor(ont.getURI());
 		} else {
 			defaultNamespace = namespace;
 		}

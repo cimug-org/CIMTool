@@ -45,7 +45,9 @@ public class NamespacePrefixes {
 					.filter(line -> !line.isEmpty() && !line.startsWith("#")).filter(line -> line.contains("="))
 					.map(line -> {
 						int idx = line.indexOf('=');
-						return new String[] { line.substring(0, idx), line.substring(idx + 1) };
+						String prefix = line.substring(0, idx);
+						return new String[] { prefix,
+								SlashNamespaces.correctEntry(file.getName(), prefix, line.substring(idx + 1)) };
 					}).collect(Collectors.toMap(parts -> parts[0], parts -> parts[1], (old, new_) -> {
 						throw new IllegalArgumentException(String.format(
 								"Duplicate namespace prefixes defined for namespaces: '%s' and '%s' in file [%s]",

@@ -91,6 +91,7 @@ CIMUtilTest/
 │       │       ├── JavaRdfBuildersTest.java
 │       │       ├── MergedSchemaCIMDatatypeTest.java
 │       │       ├── ProfileSerializerCodeListTest.java
+│       │       ├── SlashNamespaceSchemaTest.java
 │       │       ├── StereotypeLabelTest.java
 │       │       ├── StylesheetsCompileTest.java
 │       │       ├── TtlBuilderTest.java
@@ -104,10 +105,13 @@ CIMUtilTest/
 │       └── xmi/
 │           ├── NamespacePrefixesTest.java
 │           └── test/
+│               ├── BasePrefixNamespaceTest.java
 │               ├── EAPCharacterSetTest.java
 │               ├── EAProjectParserFactoryTest.java
 │               ├── PackageNamespaceTest.java
 │               ├── PackageNamespaceTranslationTest.java
+│               ├── SlashBaseURITest.java
+│               ├── SlashNamespacesTest.java
 │               └── SlashShadowClassTest.java
 └── test-resources/                          ← On the bundle class path
     ├── character-sets/                      ← A Jet 3.5 .eap file whose descriptions hold non-ASCII characters
@@ -196,6 +200,7 @@ The sample projects also read the CGMES CIM17 schema from
 | `JavaRdfBuildersTest` | The six simple OWL and legacy RDFS builders as `cimtool-cli` writes them: each declares an `xml:base`, so its statements do not depend on where the file is read from, and declares the `eu` and `nc` prefixes of the sample project's `.namespace-prefixes` file without binding the empty prefix; the output starts with an XML declaration and carries the copyright with its year filled in; `simple-owl` writes each package once as a top-level element; a prefix is added only when neither it nor its namespace is already bound; and the prefixes change no statement. No class carries the stereotype of an attribute or association ([Issue #423](https://github.com/cimug-org/CIMTool/issues/423), [Issue #424](https://github.com/cimug-org/CIMTool/issues/424), [Issue #458](https://github.com/cimug-org/CIMTool/issues/458)). |
 | `MergedSchemaCIMDatatypeTest` | With two `.owl` schema files merged by `SchemaMerger`, one an extension that imports the base, the `unit` and `multiplier` elements of a CIMDatatype name the base's `UnitSymbol` and `UnitMultiplier` and are resolved ([Issue #391](https://github.com/cimug-org/CIMTool/issues/391)). |
 | `ProfileSerializerCodeListTest` | The codelist stereotype of a local anonymous enumeration reaches the profile XML on the attribute's `SimpleEnumerated` element; a codelist stereotype on the attribute itself is still written, and one set on both is written once ([Issue #462](https://github.com/cimug-org/CIMTool/issues/462)). |
+| `SlashNamespaceSchemaTest` | `cimtool-cli` reads a namespace ending in `/#` as one ending in `/` in a schema's `.namespaces` and `.namespace-prefixes` files, in an OWL file directly in the `Schema` folder, and in the stored schema namespace and its preference ([Issue #377](https://github.com/cimug-org/CIMTool/issues/377)). |
 | `StereotypeLabelTest` | The documentation builders label a property row with user stereotypes such as «European», and with none of the structural stereotypes such as «attribute» or «byreference». |
 | `StylesheetsCompileTest` | Every stylesheet in `CIMUtil/builders` compiles, whether or not it is registered as a builder, apart from those still in development ([Issue #388](https://github.com/cimug-org/CIMTool/issues/388)). |
 | `TtlBuilderTest` | The `ttl` builder binds the empty prefix to the profile's namespace, so that profile classes and properties are written as `:Name`, writes a profile with no ontology header without it, and removes the binding after the write, so that later builders see the profile model unchanged ([Issue #422](https://github.com/cimug-org/CIMTool/issues/422)). |
@@ -218,12 +223,15 @@ The sample projects also read the CGMES CIM17 schema from
 | `SchemaMergerTest` | `SchemaMerger` chooses the base CIM schema (the Enterprise Architect project file, the file flagged as the base, or the only file, and never by a namespace), reports each case in which there is none, including two Enterprise Architect project files, warns of a flag that an Enterprise Architect project file overrides, chooses the base from names and settings alone with `selectBase()`, lists the candidates, the Enterprise Architect project files and the flagged files in its result with the mapping files excluded, has the base import every other schema file's ontology, accepts a base file with several ontology headers when exactly one of them is imported by none of the others, directly or through a chain, and reports headers that are unconnected or import each other in a cycle, hides the schema files' own `owl:imports`, writes nothing to the files' models, never chooses a schema mapping file as the base, ignoring a flag on one with a warning of its own type, and chooses no base by the namespace of the CIM or the default of the Schema Namespace preference ([Issue #391](https://github.com/cimug-org/CIMTool/issues/391)). |
 | `ReleaseVersionConsistencyTest` | The version declarations that must change together at each release agree ([Issue #310](https://github.com/cimug-org/CIMTool/issues/310)). |
 | `ProfileValidatorCycleTest` | `ProfileValidator` reports each superclass statement on a cycle in the profile hierarchy, with a repair that removes it, and reports neither a class leading into the cycle nor self and mutual associations ([Issue #387](https://github.com/cimug-org/CIMTool/issues/387)). |
-| `NamespacePrefixesTest` | `NamespacePrefixes.addToModel()` adds a prefix only when neither the prefix nor its namespace is already bound in the model, changes nothing when called again or with no prefixes, and adds the prefixes loaded from a namespace prefixes file ([Issue #421](https://github.com/cimug-org/CIMTool/issues/421)). |
+| `NamespacePrefixesTest` | `NamespacePrefixes.addToModel()` adds a prefix only when neither the prefix nor its namespace is already bound in the model, changes nothing when called again or with no prefixes, and adds the prefixes loaded from a namespace prefixes file, reading a namespace ending in `/#` as one ending in `/` ([Issue #421](https://github.com/cimug-org/CIMTool/issues/421)). |
 | `EAPCharacterSetTest` | The descriptions read from a Jet 3.5 `.eap` file keep their non-ASCII characters whatever the JVM default character set. `EAPJackcessOpener` reads such a file as Windows-1252, the Jackcess system property takes precedence when it is set, and a Jet 4.0 file keeps its own character set ([Issue #450](https://github.com/cimug-org/CIMTool/issues/450)). |
 | `EAProjectParserFactoryTest` | `EAProjectParserFactory.isEAProject` recognises the Enterprise Architect project file extensions in `EXTENSIONS`, ignoring case, and every listed extension has a parser in `createParser`. The plug-in, the command line and `SchemaMerger` all use this one definition ([Issue #391](https://github.com/cimug-org/CIMTool/issues/391)). |
 | `PackageNamespaceTest` | `Translator.packageNamespace` and `Translator.schemaOntologyUri`, which build package namespaces and the schema ontology IRI during schema import ([Issue #377](https://github.com/cimug-org/CIMTool/issues/377)). |
 | `PackageNamespaceTranslationTest` | The namespaces `Translator` gives packages and classes that have no baseuri or stereotype namespace of their own, the search of ancestor packages for a stereotype namespace, and that `ResourceNamespaceResolver` agrees with `Translator` ([Issue #381](https://github.com/cimug-org/CIMTool/issues/381), [Issue #385](https://github.com/cimug-org/CIMTool/issues/385)). |
 | `SlashShadowClassTest` | Shadow classes in slash namespaces, and beneath a slash schema namespace, are merged into the CIM classes that inherit from them as they are in hash namespaces: implied and `«ShadowExtension»` shadow classes, enumerations and associations, with package names in the namespaces or not, and with a property that an annotation file declares without its class name ([Issue #377](https://github.com/cimug-org/CIMTool/issues/377)). |
+| `BasePrefixNamespaceTest` | A slash namespace declared with `uriHasPrefix`, or given by an ontology header, is used as it is when a schema is translated, and an address with neither ending still gets a `#` ([Issue #377](https://github.com/cimug-org/CIMTool/issues/377)). |
+| `SlashBaseURITest` | A `baseuri` tagged value ending in `/#` is read as one ending in `/`: on the root, a package and a class of an XMI schema, and on a package, an attribute and an association of an Enterprise Architect project file ([Issue #377](https://github.com/cimug-org/CIMTool/issues/377)). |
+| `SlashNamespacesTest` | `SlashNamespaces.correctTerms()` corrects a namespace ending in `/#` throughout an OWL, N3 or mapping file that uses it for a term, including each kind of mapping the Mapping Editor writes and the prefixes the file declares, reports it once, and leaves ordinary web links alone ([Issue #377](https://github.com/cimug-org/CIMTool/issues/377)). |
 
 Tests that run every builder, or every builder of a type, take the builders
 from the registry, so a newly registered builder is covered without a change to

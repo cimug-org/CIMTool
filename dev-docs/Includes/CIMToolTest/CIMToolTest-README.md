@@ -148,6 +148,8 @@ CIMToolTest/
         │   │   ├── BuilderPreferenceOverrideTests.java ← Tests for storing only genuine overrides
         │   │   ├── BuilderPreferencesBatchTests.java ← Tests for one save per Apply
         │   │   ├── SettingsReadTests.java   ← Tests that reading a setting never writes it
+        │   │   ├── SlashNamespaceSettingsTests.java ← Tests for reading a stored namespace that
+        │   │   │                                   ends in "/#"
         │   │   ├── DiagramStyleTests.java   ← Tests for the Diagram Style levels and migration
         │   │   ├── UpgradeRegenerationTests.java ← Tests for regeneration after an upgrade
         │   │   ├── UpgradeRegenerationVersionTests.java ← Tests for the version comparison
@@ -223,6 +225,7 @@ These tests run without a display and exercise the core CIMTool logic:
 | `BuilderPreferenceOverrideTests` | Storing a project or file builder preference only when it differs from the inherited value, including Restore Defaults followed by Apply |
 | `BuilderPreferencesBatchTests` | Saving all the builder preference changes of one Apply to `.builder-preferences` once, and only when something changed |
 | `SettingsReadTests` | Reading a setting without writing it to `.cimtool-settings` |
+| `SlashNamespaceSettingsTests` | A namespace ending in `/#` is read as one ending in `/` in a project's settings, the workspace preferences, the preferences exported to `.cimtool-global-preferences`, and the OWL and mapping files of the `Schema` folder, without changing the stored preference ([Issue #377](https://github.com/cimug-org/CIMTool/issues/377)) |
 | `DiagramStyleTests` | The Profile Real-Time Preview Diagram Style at each level, and moving a project's style from `.cimtool-settings` to `.builder-preferences` |
 | `NamespaceValidatorTest` | `Validators.NAMESPACE` in RCPUtil, which checks every namespace entered in the CIMTool user interface, accepts `http:` and `https:` hash and slash namespaces and agrees with `NamespaceUtils` in Kena; needs no workspace ([Issue #377](https://github.com/cimug-org/CIMTool/issues/377)) |
 | `ProfilesAsciiDoctorConfigTests` | Creating and updating the `:profilesdir:` definition in the Profiles folder `.asciidoctorconfig.adoc` file ([Issue #291](https://github.com/cimug-org/CIMTool/issues/291)) |

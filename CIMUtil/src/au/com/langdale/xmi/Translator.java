@@ -54,7 +54,7 @@ public class Translator implements Runnable {
 		this.stereotypedNamespaces = stereotypedNamespaces;
 		OntResource ont = model.getValidOntology();
 		if (ont != null) {
-			defaultNamespace = ont.getURI() + "#";
+			defaultNamespace = NamespaceUtils.namespaceFor(ont.getURI());
 			uniqueNamespaces = true;
 		} else {
 			defaultNamespace = namespace;
@@ -173,7 +173,7 @@ public class Translator implements Runnable {
 					if (it.hasNext()) {
 						b = it.nextResource().getURI();
 						if (!b.contains("#"))
-							b += "#";
+							b = NamespaceUtils.namespaceFor(b);
 						return b;
 					}
 				}

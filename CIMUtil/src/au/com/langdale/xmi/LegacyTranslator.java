@@ -8,6 +8,7 @@ import au.com.langdale.kena.ModelFactory;
 import au.com.langdale.kena.OntModel;
 import au.com.langdale.kena.OntResource;
 import au.com.langdale.kena.ResIterator;
+import au.com.langdale.util.NamespaceUtils;
 
 import java.util.HashMap;
 import java.util.Iterator;
@@ -49,7 +50,7 @@ public class LegacyTranslator implements Runnable {
 		this.model = model;
 		OntResource ont = model.getValidOntology();
 		if (ont != null) {
-			defaultNamespace = ont.getURI() + "#";
+			defaultNamespace = NamespaceUtils.namespaceFor(ont.getURI());
 			uniqueNamespaces = true;
 		} else {
 			defaultNamespace = namespace;
@@ -456,7 +457,7 @@ public class LegacyTranslator implements Runnable {
 			if (it.hasNext()) {
 				b = it.nextResource().getURI();
 				if (!b.contains("#"))
-					b += "#";
+					b = NamespaceUtils.namespaceFor(b);
 				return b;
 			}
 		}

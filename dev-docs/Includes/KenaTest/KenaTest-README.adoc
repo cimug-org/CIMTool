@@ -104,7 +104,7 @@ with the Eclipse 2023-06 target platform.
 | `Extractor` runs rules parsed by `RuleParser` against a split model, with and without the standard functors such as `axiom`, `same`, `any` and `notAny`.
 
 | `NamespaceUtilsTest`
-| `NamespaceUtils` validates and classifies hash and slash namespaces, splits a URI into namespace and local name, tests whether a URI is in a namespace, maps between a namespace and its ontology URI, checks declared namespaces against ontology URIs, and derives child namespaces from a base (https://github.com/cimug-org/CIMTool/issues/377[Issue #377]).
+| `NamespaceUtils` validates and classifies hash and slash namespaces, splits a URI into namespace and local name, tests whether a URI is in a namespace, removes a stray `#` after a final `/`, maps between a namespace and its ontology URI, checks declared namespaces against ontology URIs, and derives child namespaces from a base (https://github.com/cimug-org/CIMTool/issues/377[Issue #377]).
 |===
 
 `KenaTests`, `SplitReaderTest` and `ExtractorTest` were JUnit 3 tests in

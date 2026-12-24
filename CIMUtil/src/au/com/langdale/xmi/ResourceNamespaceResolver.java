@@ -7,6 +7,7 @@ package au.com.langdale.xmi;
 import au.com.langdale.kena.OntModel;
 import au.com.langdale.kena.OntResource;
 import au.com.langdale.kena.ResIterator;
+import au.com.langdale.util.NamespaceUtils;
 
 import com.hp.hpl.jena.vocabulary.RDF;
 import com.hp.hpl.jena.vocabulary.RDFS;
@@ -31,7 +32,7 @@ public class ResourceNamespaceResolver implements NamespaceResolver {
 		this.stereotypedNamespaces = stereotypedNamespaces;
 		OntResource ont = model.getValidOntology();
 		if (ont != null) {
-			defaultNamespace = ont.getURI() + "#";
+			defaultNamespace = NamespaceUtils.namespaceFor(ont.getURI());
 			uniqueNamespaces = true;
 		} else {
 			defaultNamespace = cimNormativeBaseURI;
@@ -83,7 +84,7 @@ public class ResourceNamespaceResolver implements NamespaceResolver {
 				if (it.hasNext()) {
 					b = it.nextResource().getURI();
 					if (!b.contains("#"))
-						b += "#";
+						b = NamespaceUtils.namespaceFor(b);
 					return b;
 				}
 			}

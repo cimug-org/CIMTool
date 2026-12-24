@@ -94,6 +94,7 @@ import au.com.langdale.xmi.EAProjectParser;
 import au.com.langdale.xmi.EAProjectParserException;
 import au.com.langdale.xmi.EAProjectParserFactory;
 import au.com.langdale.xmi.NamespacePrefixes;
+import au.com.langdale.xmi.SlashNamespaces;
 import au.com.langdale.xmi.StereotypeExtensions;
 import au.com.langdale.xmi.StereotypedNamespaces;
 import au.com.langdale.xmi.UML;
@@ -629,8 +630,14 @@ public class Task extends Info {
 		if (auxfile.exists()) {
 			annote = ModelFactory.createMem();
 			IO.read(annote, auxfile.getContents(), base, Format.TURTLE.toFormat());
+			SlashNamespaces.warn(auxfile.getName(), SlashNamespaces.correctAnnotations(annote, base));
 		} else
 			annote = null;
+		Set<String> corrected = SlashNamespaces.correctBaseURIs(raw);
+		if ("xmi".equalsIgnoreCase(file.getFileExtension()))
+			SlashNamespaces.warn(file.getName(), corrected);
+		// No warning for an Ecore file: its parser makes these namespaces itself, by
+		// adding a "#" to a package's nsURI.
 		CIMInterpreter interpreter = CIMInterpreterFactory.create(file.getLocation().toFile());
 
 		CIMInterpreterResult result = interpreter.interpret(raw, base, annote, getPreferenceOption(USE_PACKAGE_NAMES),
@@ -653,6 +660,9 @@ public class Task extends Info {
 		// namespaces are assigned in the model itself, with baseuri tagged values or
 		// a .namespaces file, so no annotation file is read here.
 		OntModel annote = null;
+		Set<String> corrected = SlashNamespaces.correctBaseURIs(raw);
+		if (!stereotypedNamespaces.hasNamespaces()) // otherwise baseuri values are ignored
+			SlashNamespaces.warn(file.getName(), corrected);
 
 		CIMInterpreter interprepter = CIMInterpreterFactory.create(stereotypedNamespaces, file.getLocation().toFile());
 
@@ -683,6 +693,9 @@ public class Task extends Info {
 			model = parse(new BufferedInputStream(file.getContents()), extn, base);
 			if (isProfile(file)) {
 				addNamespacePrefixesToModel(file.getProject(), model);
+			} else if (contributesToSchema(file) && file.getProjectRelativePath().segmentCount() == 2) {
+				// A file directly in the Schema folder: OWL, N3 or mappings
+				SlashNamespaces.warn(file.getName(), SlashNamespaces.correctTerms(model));
 			}
 		} catch (Exception ex) {
 			throw error("Can't parse model file " + file.getName(), ex);
@@ -828,7 +841,7 @@ public class Task extends Info {
 
 		// Export each preference
 		for (QualifiedName symbol : PREFERENCES_SYMBOLS) {
-			String value = store.getString(symbol.getLocalName());
+			String value = correctNamespace(symbol, store.getString(symbol.getLocalName()));
 			if (value != null && !value.isEmpty()) {
 				Property property = createProperty(symbol);
 				subject.addProperty(property, value);

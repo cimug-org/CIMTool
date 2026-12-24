@@ -192,6 +192,29 @@ public class NamespaceUtilsTest {
 	}
 
 	// ---------------------------------------------------------------------
+	// Namespaces with a stray '#'
+	// ---------------------------------------------------------------------
+
+	@Test
+	public void strayHashIsRemoved() {
+		assertEquals(DCTERMS, NamespaceUtils.withoutStrayHash("http://purl.org/dc/terms/#"));
+		assertEquals("https://example.org/ns/", NamespaceUtils.withoutStrayHash("https://example.org/ns/#"));
+		assertEquals("HTTP://example.org/ns/", NamespaceUtils.withoutStrayHash("HTTP://example.org/ns/#"));
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = { CIM, DCTERMS, "http://purl.org/dc/terms", "file:/C:/workspace/project/#",
+			"http://example.org/#/page", "" })
+	public void otherNamespacesAreUnchanged(String namespace) {
+		assertEquals(namespace, NamespaceUtils.withoutStrayHash(namespace));
+	}
+
+	@Test
+	public void nullHasNoStrayHash() {
+		assertNull(NamespaceUtils.withoutStrayHash(null));
+	}
+
+	// ---------------------------------------------------------------------
 	// Membership of a namespace
 	// ---------------------------------------------------------------------
 

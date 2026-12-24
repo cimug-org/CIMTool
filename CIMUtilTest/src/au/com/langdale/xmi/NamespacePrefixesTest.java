@@ -81,6 +81,19 @@ class NamespacePrefixesTest {
 		assertEquals(before, model.getNsPrefixMap().getNsPrefixMap());
 	}
 
+	/** A namespace ending in "/#" is read as one ending in "/" (issue #377). */
+	@Test
+	void readsAStrayHashAsASlashNamespace(@TempDir Path folder) throws IOException {
+		Path file = folder.resolve("Schema.namespace-prefixes");
+		Files.writeString(file, "dct=http://purl.org/dc/terms/#\next=" + EXT + "\n", StandardCharsets.UTF_8);
+		String project = "NamespacePrefixesTest-" + folder.getFileName();
+		NamespacePrefixes.init(project, file.toFile());
+
+		assertEquals(Map.of("dct", "http://purl.org/dc/terms/", "ext", EXT),
+				NamespacePrefixes.getPrefixToNamespaceMap(project));
+		assertEquals("dct", NamespacePrefixes.getPrefix(project, "http://purl.org/dc/terms/"));
+	}
+
 	@Test
 	void addsThePrefixesLoadedFromANamespacePrefixesFile(@TempDir Path folder) throws IOException {
 		Path file = folder.resolve("Schema.namespace-prefixes");

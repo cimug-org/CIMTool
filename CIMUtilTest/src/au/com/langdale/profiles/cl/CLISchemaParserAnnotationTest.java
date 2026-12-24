@@ -4,16 +4,19 @@
  */
 package au.com.langdale.profiles.cl;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.Set;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
@@ -24,7 +27,12 @@ import com.hp.hpl.jena.graph.Node;
 
 import au.com.langdale.cimutil.test.NoNetwork;
 import au.com.langdale.cimutil.test.TestProjects;
+import au.com.langdale.kena.Format;
+import au.com.langdale.kena.IO;
+import au.com.langdale.kena.ModelFactory;
 import au.com.langdale.kena.OntModel;
+import au.com.langdale.xmi.SlashNamespaces;
+import au.com.langdale.xmi.UML;
 
 /**
  * The CLI reads an annotation file for an XMI schema only.
@@ -39,6 +47,8 @@ import au.com.langdale.kena.OntModel;
  * and the schema is parsed without its {@code .namespaces} file, which would
  * otherwise take precedence, so the annotation would take effect if the file
  * were read.</li>
+ * <li>A namespace ending in "/#" in an annotation file is read as one ending in
+ * "/", as it is in the schema itself (issue #377).</li>
  * </ul>
  */
 @NoNetwork
@@ -103,6 +113,81 @@ class CLISchemaParserAnnotationTest {
 		assertTrue(defines(model, ANNOTATED_NS + "ACLineSegment"), "class of the annotated package");
 		assertFalse(defines(model, XMI_NS + "ACLineSegment"), "class of the annotated package in the schema namespace");
 		assertTrue(defines(model, XMI_NS + "IdentifiedObject"), "class of another package");
+	}
+
+	/** Parses the flat XMI export with the given annotation statements and schema namespace. */
+	private static OntModel parseFlat(Path project, String flat, String namespace, String statements)
+			throws Exception {
+		Path schema = Files.createDirectories(project.resolve("Schema")).resolve("Flat.xmi");
+		try (InputStream in = CLISchemaParserAnnotationTest.class
+				.getResourceAsStream("/namespace-rules/FlatExtensionExport.xmi")) {
+			Files.writeString(schema, new String(in.readAllBytes(), StandardCharsets.UTF_8)
+					.replace("http://example.org/flat#", flat), StandardCharsets.UTF_8);
+		}
+		Files.writeString(schema.resolveSibling("Flat.annotation"),
+				"@prefix uml: <http://langdale.com.au/2005/UML#> .\n"
+						+ "@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .\n" + statements,
+				StandardCharsets.UTF_8);
+		Files.writeString(project.resolve(CLISettings.SETTINGS_FILENAME), settings("Flat.xmi", namespace),
+				StandardCharsets.UTF_8);
+		return parse(project, schema);
+	}
+
+	private static boolean mentionsStrayHash(OntModel model) {
+		return model.getGraph().toString().contains("example.org/flat/#");
+	}
+
+	/**
+	 * A namespace ending in "/#" is read as one ending in "/" in the schema and in
+	 * its annotation file alike, so a statement about a term still finds it (issue
+	 * #377).
+	 */
+	@Test
+	void statementAboutATermWithAStrayHash(@TempDir Path project) throws Exception {
+		OntModel model = parseFlat(project, "http://example.org/flat/#", XMI_NS,
+				"<http://example.org/flat/#Widget> rdfs:comment \"annotated\" .\n");
+		assertEquals("annotated", model.createResource("http://example.org/flat/Widget").getComment());
+		assertTrue(model.createResource("http://example.org/flat/Widget").isClass());
+		assertFalse(mentionsStrayHash(model));
+	}
+
+	@Test
+	void termWithAStrayHashUsedOnlyAsAnObject(@TempDir Path project) throws Exception {
+		OntModel model = parseFlat(project, "http://example.org/flat/#", XMI_NS,
+				"<" + XMI_NS + "New> rdfs:subClassOf <http://example.org/flat/#Widget> .\n");
+		assertTrue(model.createResource(XMI_NS + "New")
+				.hasSuperClass(model.createResource("http://example.org/flat/Widget")));
+		assertFalse(mentionsStrayHash(model));
+	}
+
+	/**
+	 * The relative package prefix of the example annotation file gives an address
+	 * with "/#" when the schema namespace ends in "/". It is corrected, so that the
+	 * statement finds its package, and not reported, because the file is right.
+	 */
+	@Test
+	void relativePackagePrefixInASlashNamespace() {
+		String schema = "http://example.org/s/";
+		OntModel annotations = ModelFactory.createMem();
+		IO.read(annotations,
+				new ByteArrayInputStream(annotation("Core").getBytes(StandardCharsets.UTF_8)), schema,
+				Format.TURTLE.toFormat());
+		assertEquals(Set.of(), SlashNamespaces.correctAnnotations(annotations, schema));
+		assertEquals(ANNOTATED_NS, annotations.createResource(schema + "Package_Core").getString(UML.baseuri));
+	}
+
+	@Test
+	void strayHashIsReportedForABaseuriAndADeclaredPrefix() {
+		String schema = "http://example.org/s/";
+		OntModel annotations = ModelFactory.createMem();
+		IO.read(annotations, new ByteArrayInputStream(("@prefix uml: <http://langdale.com.au/2005/UML#> .\n"
+				+ "<#Package_Core> uml:baseuri \"http://example.org/s/#\" .\n"
+				+ "<http://purl.org/dc/terms/#> uml:uriHasPrefix \"dct\" .\n").getBytes(StandardCharsets.UTF_8)), schema,
+				Format.TURTLE.toFormat());
+		assertEquals(Set.of("http://example.org/s/#", "http://purl.org/dc/terms/#"),
+				SlashNamespaces.correctAnnotations(annotations, schema));
+		assertEquals(schema, annotations.createResource(schema + "Package_Core").getString(UML.baseuri));
+		assertEquals("dct", annotations.createResource("http://purl.org/dc/terms/").getString(UML.uriHasPrefix));
 	}
 
 	@Test

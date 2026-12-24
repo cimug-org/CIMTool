@@ -85,7 +85,7 @@ with the Eclipse 2023-06 target platform.
 | `SplitReaderTest` | `SplitReader` finds the triples matching a pattern in a split model, and stops when the result handler asks it to. |
 | `SplitWriterNamespaceTest` | `SplitWriter` writes instance data with hash and slash namespaces and the `https:` scheme ([Issue #377](https://github.com/cimug-org/CIMTool/issues/377)). |
 | `ExtractorTest` | `Extractor` runs rules parsed by `RuleParser` against a split model, with and without the standard functors such as `axiom`, `same`, `any` and `notAny`. |
-| `NamespaceUtilsTest` | `NamespaceUtils` validates and classifies hash and slash namespaces, splits a URI into namespace and local name, tests whether a URI is in a namespace, maps between a namespace and its ontology URI, checks declared namespaces against ontology URIs, and derives child namespaces from a base ([Issue #377](https://github.com/cimug-org/CIMTool/issues/377)). |
+| `NamespaceUtilsTest` | `NamespaceUtils` validates and classifies hash and slash namespaces, splits a URI into namespace and local name, tests whether a URI is in a namespace, removes a stray `#` after a final `/`, maps between a namespace and its ontology URI, checks declared namespaces against ontology URIs, and derives child namespaces from a base ([Issue #377](https://github.com/cimug-org/CIMTool/issues/377)). |
 
 `KenaTests`, `SplitReaderTest` and `ExtractorTest` were JUnit 3 tests in
 CIMToolTest, where they ran as part of a JUnit Plug-in Test. They were

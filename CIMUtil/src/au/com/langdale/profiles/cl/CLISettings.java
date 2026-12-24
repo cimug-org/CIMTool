@@ -13,6 +13,7 @@ import au.com.langdale.kena.Property;
 import au.com.langdale.kena.ResourceFactory;
 import au.com.langdale.preferences.GlobalPreferences;
 import au.com.langdale.profiles.SchemaFiles;
+import au.com.langdale.util.NamespaceUtils;
 
 import java.io.BufferedInputStream;
 import java.io.File;
@@ -133,13 +134,14 @@ public class CLISettings implements GlobalPreferences {
 	}
 
 	/**
-	 * Get the schema namespace setting.
+	 * Get the schema namespace setting. A namespace stored with a stray "#", as
+	 * {@code http://x/y/#}, is read as {@code http://x/y/}.
 	 * 
 	 * @param profileFile the file
 	 * @return the schema namespace, or null if not set
 	 */
 	public String getSchemaNamespace(File profileFile) {
-		return getSetting(profileFile, PREF_SCHEMA_NAMESPACE);
+		return NamespaceUtils.withoutStrayHash(getSetting(profileFile, PREF_SCHEMA_NAMESPACE));
 	}
 
 	/**

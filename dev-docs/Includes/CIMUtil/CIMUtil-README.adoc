@@ -148,6 +148,7 @@ CIMUtil/
             ├── Translator.java / LegacyTranslator.java ← XMI-to-RDF translation
             ├── StereotypeExtensions.java ← EA stereotype handling
             ├── NamespaceResolver.java / NamespacePrefixes.java ← Namespace management
+            ├── SlashNamespaces.java  ← Reads a namespace ending in "/#" as one ending in "/"
             └── XSDTypeUtils.java / XSDFacets.java ← XSD type mapping utilities
 ----
 

@@ -92,9 +92,10 @@ public class StereotypedNamespaces {
 			for (String stereotypeKey : props.stringPropertyNames()) {
 				// The key in props will not be lowercase so we get
 				// the properties using the key directly...
-				String namespace = props.getProperty(stereotypeKey);
 				String lowercaseStereotypeKey = stereotypeKey.toLowerCase();
 				if (stereo2ResourceMap.containsKey(lowercaseStereotypeKey)) {
+					String namespace = SlashNamespaces.correctEntry(file.getName(), stereotypeKey,
+							props.getProperty(stereotypeKey));
 					s2nMap.put(lowercaseStereotypeKey, namespace);
 					s2rMap.put(lowercaseStereotypeKey, stereo2ResourceMap.get(lowercaseStereotypeKey));
 					n2rMap.put(namespace, stereo2ResourceMap.get(lowercaseStereotypeKey));

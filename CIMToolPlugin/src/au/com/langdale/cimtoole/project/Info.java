@@ -46,6 +46,7 @@ import au.com.langdale.profiles.CopyrightTemplates;
 import au.com.langdale.profiles.SchemaFiles;
 import au.com.langdale.profiles.SchemaMerger;
 import au.com.langdale.util.Jobs;
+import au.com.langdale.util.NamespaceUtils;
 import au.com.langdale.xmi.EAProjectParserFactory;
 
 /**
@@ -849,7 +850,25 @@ public class Info implements QualifiedNames {
 	}
 
 	public static String getPreference(QualifiedName symbol) {
-		return CIMToolPlugin.getDefault().getPluginPreferences().getString(symbol.getLocalName());
+		return correctNamespace(symbol,
+				CIMToolPlugin.getDefault().getPluginPreferences().getString(symbol.getLocalName()));
+	}
+
+	/**
+	 * Returns the stored value of a setting or preference as CIMTool reads it: a
+	 * namespace stored with a stray "#", as {@code http://x/y/#}, is read as
+	 * {@code http://x/y/}. The value of a setting or preference that is not a
+	 * namespace is returned unchanged.
+	 * 
+	 * @param symbol the setting or preference
+	 * @param value  its stored value, or null
+	 * @return the value to use
+	 */
+	static String correctNamespace(QualifiedName symbol, String value) {
+		if (symbol.equals(SCHEMA_NAMESPACE) || symbol.equals(PROFILE_NAMESPACE) || symbol.equals(INSTANCE_NAMESPACE)
+				|| symbol.equals(MAPPING_NAMESPACE))
+			return NamespaceUtils.withoutStrayHash(value);
+		return value;
 	}
 
 	public static String getBuilderPreference(QualifiedName symbol) {

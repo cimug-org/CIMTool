@@ -134,6 +134,23 @@ public final class NamespaceUtils {
 	}
 
 	/**
+	 * Returns a namespace without a stray {@code #} after its final {@code /}. A
+	 * namespace ends in {@code #} or {@code /}, never in both. CIMTool once
+	 * accepted only {@code #}, so slash namespaces were entered as
+	 * {@code http://x/y/#}, which stands for {@code http://x/y/}.
+	 *
+	 * @param namespace a namespace
+	 * @return an {@code http:} or {@code https:} namespace ending in {@code /#}
+	 *         without its {@code #}; any other argument unchanged, including
+	 *         {@code null}
+	 */
+	public static String withoutStrayHash(String namespace) {
+		if (isValidNamespace(namespace) && namespace.endsWith("/#"))
+			return namespace.substring(0, namespace.length() - 1);
+		return namespace;
+	}
+
+	/**
 	 * Returns the ontology IRI for a namespace. For a hash namespace this is the
 	 * namespace without its trailing {@code #}. For a slash namespace it is the
 	 * namespace itself.
