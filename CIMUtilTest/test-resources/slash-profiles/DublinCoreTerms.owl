@@ -1,0 +1,1504 @@
+<rdf:RDF
+    xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+    xmlns:dc="http://purl.org/dc/elements/1.1/"
+    xmlns:owl="http://www.w3.org/2002/07/owl#"
+    xmlns:msg="http://langdale.com.au/2005/Message#"
+    xmlns:uml="http://langdale.com.au/2005/UML#"
+    xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+    xmlns="http://example.com/P#"
+    xmlns:xsd="http://www.w3.org/2001/XMLSchema#"
+  xml:base="http://example.com/P" > 
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f12">
+    <rdf:first rdf:resource="#Model"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f13">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:allValuesFrom rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f14"/>
+    <owl:onProperty rdf:resource="http://entsoe.eu/ns/Metadata-European#Model.Model2"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f14">
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#eumd"/>
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#md"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label>Model2</rdfs:label>
+    <rdfs:subClassOf rdf:resource="http://iec.ch/TC57/61970-552/ModelDescription/1#Model"/>
+    <owl:unionOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f12"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f15">
+    <rdf:first rdf:resource="#Model"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f16">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:allValuesFrom rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f17"/>
+    <owl:onProperty rdf:resource="http://iec.ch/TC57/61970-552/ModelDescription/1#Model.alternativeVersionOf"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f17">
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#dcat-cim"/>
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#md"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label>alternativeVersionOf</rdfs:label>
+    <rdfs:subClassOf rdf:resource="http://iec.ch/TC57/61970-552/ModelDescription/1#Model"/>
+    <owl:unionOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f15"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f18">
+    <rdf:first rdf:resource="#Model"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f19">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:allValuesFrom rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f1a"/>
+    <owl:onProperty rdf:resource="http://purl.org/dc/terms/#Model.Resource3"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f1a">
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#dcterms"/>
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#md"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label>Resource3</rdfs:label>
+    <rdfs:subClassOf rdf:resource="http://iec.ch/TC57/61970-552/ModelDescription/1#Model"/>
+    <owl:unionOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f18"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f1b">
+    <rdf:first rdf:resource="#Model"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f1c">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:allValuesFrom rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f1d"/>
+    <owl:onProperty rdf:resource="http://www.w3.org/ns/dcat#Model.hasVersion"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f1d">
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#dcat"/>
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#md"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label>hasVersion</rdfs:label>
+    <rdfs:subClassOf rdf:resource="http://iec.ch/TC57/61970-552/ModelDescription/1#Model"/>
+    <owl:unionOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f1b"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f1e">
+    <rdf:first rdf:resource="#Model"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f1f">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:allValuesFrom rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f20"/>
+    <owl:onProperty rdf:resource="http://purl.org/dc/terms/#Model.spatial"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f20">
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#dcterms"/>
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#md"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label>spatial</rdfs:label>
+    <rdfs:subClassOf rdf:resource="http://iec.ch/TC57/61970-552/ModelDescription/1#Model"/>
+    <owl:unionOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f1e"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f21">
+    <rdf:first rdf:resource="#Model"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f22">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:allValuesFrom rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f23"/>
+    <owl:onProperty rdf:resource="http://purl.org/dc/terms/#Model.accrualPeriodicity"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f23">
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#dcterms"/>
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#md"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label>accrualPeriodicity</rdfs:label>
+    <rdfs:subClassOf rdf:resource="http://iec.ch/TC57/61970-552/ModelDescription/1#Model"/>
+    <owl:unionOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f21"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f24">
+    <rdf:first rdf:resource="#Model"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f25">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:allValuesFrom rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f26"/>
+    <owl:onProperty rdf:resource="http://purl.org/dc/terms/#Model.type"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f26">
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#dcterms"/>
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#md"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label>type</rdfs:label>
+    <rdfs:subClassOf rdf:resource="http://iec.ch/TC57/61970-552/ModelDescription/1#Model"/>
+    <owl:unionOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f24"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f27">
+    <rdf:first rdf:resource="#Model"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f28">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:allValuesFrom rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f29"/>
+    <owl:onProperty rdf:resource="http://purl.org/dc/terms/#Model.conformsTo"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f29">
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#dcterms"/>
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#md"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label>conformsTo</rdfs:label>
+    <rdfs:subClassOf rdf:resource="http://iec.ch/TC57/61970-552/ModelDescription/1#Model"/>
+    <owl:unionOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f27"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f2a">
+    <rdf:first rdf:resource="#Model"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f2b">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:allValuesFrom rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f2c"/>
+    <owl:onProperty rdf:resource="http://www.w3.org/ns/dcat#Model.seriesMember"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f2c">
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#dcat"/>
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#md"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label>seriesMember</rdfs:label>
+    <rdfs:subClassOf rdf:resource="http://iec.ch/TC57/61970-552/ModelDescription/1#Model"/>
+    <owl:unionOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f2a"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f2d">
+    <rdf:first rdf:resource="#Model"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f2e">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:allValuesFrom rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f2f"/>
+    <owl:onProperty rdf:resource="http://purl.org/dc/terms/#Model.Resource12"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f2f">
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#dcterms"/>
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#md"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label>Resource12</rdfs:label>
+    <rdfs:subClassOf rdf:resource="http://iec.ch/TC57/61970-552/ModelDescription/1#Model"/>
+    <owl:unionOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f2d"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f30">
+    <rdf:first rdf:resource="#Model"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f31">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:allValuesFrom rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f32"/>
+    <owl:onProperty rdf:resource="http://purl.org/dc/terms/#Model.Resource5"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f32">
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#dcterms"/>
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#md"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label>Resource5</rdfs:label>
+    <rdfs:subClassOf rdf:resource="http://iec.ch/TC57/61970-552/ModelDescription/1#Model"/>
+    <owl:unionOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f30"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f33">
+    <rdf:first rdf:resource="#Model"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f34">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:allValuesFrom rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f35"/>
+    <owl:onProperty rdf:resource="http://purl.org/dc/terms/#Model.accessRights"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f35">
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#dcterms"/>
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#md"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label>accessRights</rdfs:label>
+    <rdfs:subClassOf rdf:resource="http://iec.ch/TC57/61970-552/ModelDescription/1#Model"/>
+    <owl:unionOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f33"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f36">
+    <rdf:first rdf:resource="#Model"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f37">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:allValuesFrom rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f38"/>
+    <owl:onProperty rdf:resource="http://www.w3.org/ns/dcat#Model.inSeries"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f38">
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#dcat"/>
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#md"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label>inSeries</rdfs:label>
+    <rdfs:subClassOf rdf:resource="http://iec.ch/TC57/61970-552/ModelDescription/1#Model"/>
+    <owl:unionOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f36"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f39">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:allValuesFrom rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f3a"/>
+    <owl:onProperty rdf:resource="http://iec.ch/TC57/61970-552/ModelDescription/1#Model.created"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f3a">
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#attribute"/>
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#md"/>
+    <rdf:type rdf:resource="http://www.w3.org/2000/01/rdf-schema#Datatype"/>
+    <rdfs:label>created</rdfs:label>
+    <owl:equivalentClass rdf:resource="http://www.w3.org/2001/XMLSchema#dateTime"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f3b">
+    <rdf:first rdf:resource="#Model"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f3c">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:allValuesFrom rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f3d"/>
+    <owl:onProperty rdf:resource="http://www.w3.org/ns/dcat#Model.isVersionOf"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f3d">
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#dcat"/>
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#md"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label>isVersionOf</rdfs:label>
+    <rdfs:subClassOf rdf:resource="http://iec.ch/TC57/61970-552/ModelDescription/1#Model"/>
+    <owl:unionOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f3b"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f3e">
+    <rdf:first rdf:resource="#Model"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f3f">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:allValuesFrom rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f40"/>
+    <owl:onProperty rdf:resource="http://purl.org/dc/terms/#Model.replaces"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f40">
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#dcterms"/>
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#md"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label>replaces</rdfs:label>
+    <rdfs:subClassOf rdf:resource="http://iec.ch/TC57/61970-552/ModelDescription/1#Model"/>
+    <owl:unionOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f3e"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f41">
+    <rdf:first rdf:resource="#Model"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f42">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:allValuesFrom rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f43"/>
+    <owl:onProperty rdf:resource="http://iec.ch/TC57/61970-552/ModelDescription/1#Model.Depending"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f43">
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#md"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label>Depending</rdfs:label>
+    <rdfs:subClassOf rdf:resource="http://iec.ch/TC57/61970-552/ModelDescription/1#Model"/>
+    <owl:unionOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f41"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f44">
+    <rdf:first rdf:resource="#Model"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f45">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:allValuesFrom rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f46"/>
+    <owl:onProperty rdf:resource="http://www.w3.org/ns/prov#Model.Entity"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f46">
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#md"/>
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#prov"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label>Entity</rdfs:label>
+    <rdfs:subClassOf rdf:resource="http://iec.ch/TC57/61970-552/ModelDescription/1#Model"/>
+    <owl:unionOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f44"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f47">
+    <rdf:first rdf:resource="#Model"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f48">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:allValuesFrom rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f49"/>
+    <owl:onProperty rdf:resource="http://purl.org/dc/terms/#Model.Resource11"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f49">
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#dcterms"/>
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#md"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label>Resource11</rdfs:label>
+    <rdfs:subClassOf rdf:resource="http://iec.ch/TC57/61970-552/ModelDescription/1#Model"/>
+    <owl:unionOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f47"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f4a">
+    <rdf:first rdf:resource="#Model"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f4b">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:allValuesFrom rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f4c"/>
+    <owl:onProperty rdf:resource="http://purl.org/dc/terms/#Model.license"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f4c">
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#dcterms"/>
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#md"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label>license</rdfs:label>
+    <rdfs:subClassOf rdf:resource="http://iec.ch/TC57/61970-552/ModelDescription/1#Model"/>
+    <owl:unionOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f4a"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f4d">
+    <rdf:first rdf:resource="#Model"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f4e">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:allValuesFrom rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f4f"/>
+    <owl:onProperty rdf:resource="http://purl.org/dc/terms/#Model.Resource4"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f4f">
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#dcterms"/>
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#md"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label>Resource4</rdfs:label>
+    <rdfs:subClassOf rdf:resource="http://iec.ch/TC57/61970-552/ModelDescription/1#Model"/>
+    <owl:unionOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f4d"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f50">
+    <rdf:first rdf:resource="#Model"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f51">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:allValuesFrom rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f52"/>
+    <owl:onProperty rdf:resource="http://www.w3.org/ns/dcat#Model.Resource7"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f52">
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#dcat"/>
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#md"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label>Resource7</rdfs:label>
+    <rdfs:subClassOf rdf:resource="http://iec.ch/TC57/61970-552/ModelDescription/1#Model"/>
+    <owl:unionOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f50"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f53">
+    <rdf:first rdf:resource="#Model"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f54">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:allValuesFrom rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f55"/>
+    <owl:onProperty rdf:resource="http://iec.ch/TC57/61970-552/ModelDescription/1#Model.preferredVersion"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f55">
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#dcat-cim"/>
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#md"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label>preferredVersion</rdfs:label>
+    <rdfs:subClassOf rdf:resource="http://iec.ch/TC57/61970-552/ModelDescription/1#Model"/>
+    <owl:unionOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f53"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f56">
+    <rdf:first rdf:resource="#Model"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f57">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:allValuesFrom rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f58"/>
+    <owl:onProperty rdf:resource="http://purl.org/dc/terms/#Model.Resource1"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f58">
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#dcterms"/>
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#md"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label>Resource1</rdfs:label>
+    <rdfs:subClassOf rdf:resource="http://iec.ch/TC57/61970-552/ModelDescription/1#Model"/>
+    <owl:unionOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f56"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f59">
+    <rdf:first rdf:resource="#Model"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f5a">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:allValuesFrom rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f5b"/>
+    <owl:onProperty rdf:resource="http://iec.ch/TC57/61970-552/ModelDescription/1#Model.Supersedes"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f5b">
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#md"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label>Supersedes</rdfs:label>
+    <rdfs:subClassOf rdf:resource="http://iec.ch/TC57/61970-552/ModelDescription/1#Model"/>
+    <owl:unionOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f59"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f5c">
+    <rdf:first rdf:resource="#Model"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f5d">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:allValuesFrom rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f5e"/>
+    <owl:onProperty rdf:resource="http://purl.org/dc/terms/#Model.Resource13"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f5e">
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#dcterms"/>
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#md"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label>Resource13</rdfs:label>
+    <rdfs:subClassOf rdf:resource="http://iec.ch/TC57/61970-552/ModelDescription/1#Model"/>
+    <owl:unionOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f5c"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f5f">
+    <rdf:first rdf:resource="#Model"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f60">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:allValuesFrom rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f61"/>
+    <owl:onProperty rdf:resource="http://purl.org/dc/terms/#Model.Resource6"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f61">
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#dcterms"/>
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#md"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label>Resource6</rdfs:label>
+    <rdfs:subClassOf rdf:resource="http://iec.ch/TC57/61970-552/ModelDescription/1#Model"/>
+    <owl:unionOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f5f"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f62">
+    <rdf:first rdf:resource="#Model"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f63">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:allValuesFrom rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f64"/>
+    <owl:onProperty rdf:resource="http://www.w3.org/ns/dcat#Model.Resource9"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f64">
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#dcat"/>
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#md"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label>Resource9</rdfs:label>
+    <rdfs:subClassOf rdf:resource="http://iec.ch/TC57/61970-552/ModelDescription/1#Model"/>
+    <owl:unionOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f62"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f65">
+    <rdf:first rdf:resource="#Model"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f66">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:allValuesFrom rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f67"/>
+    <owl:onProperty rdf:resource="http://purl.org/dc/terms/#Model.references"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f67">
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#dcterms"/>
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#md"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label>references</rdfs:label>
+    <rdfs:subClassOf rdf:resource="http://iec.ch/TC57/61970-552/ModelDescription/1#Model"/>
+    <owl:unionOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f65"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f68">
+    <rdf:first rdf:resource="#Model"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f69">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:allValuesFrom rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f6a"/>
+    <owl:onProperty rdf:resource="http://www.w3.org/ns/dcat#Model.nextVersion"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f6a">
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#dcat"/>
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#md"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label>nextVersion</rdfs:label>
+    <rdfs:subClassOf rdf:resource="http://iec.ch/TC57/61970-552/ModelDescription/1#Model"/>
+    <owl:unionOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f68"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f6b">
+    <rdf:first rdf:resource="#Model"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f6c">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:allValuesFrom rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f6d"/>
+    <owl:onProperty rdf:resource="http://iec.ch/TC57/61970-552/ModelDescription/1#Model.DependentOn"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f6d">
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#md"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label>DependentOn</rdfs:label>
+    <rdfs:subClassOf rdf:resource="http://iec.ch/TC57/61970-552/ModelDescription/1#Model"/>
+    <owl:unionOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f6b"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f6e">
+    <rdf:first rdf:resource="#Model"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f6f">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:allValuesFrom rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f70"/>
+    <owl:onProperty rdf:resource="http://iec.ch/TC57/61970-552/ModelDescription/1#Model.hasPreferredVersion"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f70">
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#dcat-cim"/>
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#md"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label>hasPreferredVersion</rdfs:label>
+    <rdfs:subClassOf rdf:resource="http://iec.ch/TC57/61970-552/ModelDescription/1#Model"/>
+    <owl:unionOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f6e"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f71">
+    <rdf:first rdf:resource="#ModelDataset"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f72">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:allValuesFrom rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f73"/>
+    <owl:onProperty rdf:resource="http://iec.ch/TC57/61970-552/ModelDescription/1#Model.ModelDataset"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f73">
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#eumd"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label>ModelDataset</rdfs:label>
+    <rdfs:subClassOf rdf:resource="http://entsoe.eu/ns/Metadata-European#ModelDataset"/>
+    <owl:unionOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f71"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f74">
+    <rdf:first rdf:resource="#Model"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f75">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:allValuesFrom rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f76"/>
+    <owl:onProperty rdf:resource="http://www.w3.org/ns/dcat#Model.hasCurrentVersion"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f76">
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#dcat"/>
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#md"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label>hasCurrentVersion</rdfs:label>
+    <rdfs:subClassOf rdf:resource="http://iec.ch/TC57/61970-552/ModelDescription/1#Model"/>
+    <owl:unionOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f74"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f77">
+    <rdf:first rdf:resource="#Model"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f78">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:allValuesFrom rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f79"/>
+    <owl:onProperty rdf:resource="http://www.w3.org/ns/dcat#Model.Resource8"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f79">
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#dcat"/>
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#md"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label>Resource8</rdfs:label>
+    <rdfs:subClassOf rdf:resource="http://iec.ch/TC57/61970-552/ModelDescription/1#Model"/>
+    <owl:unionOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f77"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f7a">
+    <rdf:first rdf:resource="#Model"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f7b">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:allValuesFrom rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f7c"/>
+    <owl:onProperty rdf:resource="http://purl.org/dc/terms/#Model.publisher"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f7c">
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#dcterms"/>
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#md"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label>publisher</rdfs:label>
+    <rdfs:subClassOf rdf:resource="http://iec.ch/TC57/61970-552/ModelDescription/1#Model"/>
+    <owl:unionOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f7a"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f7d">
+    <rdf:first rdf:resource="#Model"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f7e">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:allValuesFrom rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f7f"/>
+    <owl:onProperty rdf:resource="http://entsoe.eu/ns/Metadata-European#Model.processType"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f7f">
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#eumd"/>
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#md"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label>processType</rdfs:label>
+    <rdfs:subClassOf rdf:resource="http://iec.ch/TC57/61970-552/ModelDescription/1#Model"/>
+    <owl:unionOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f7d"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f80">
+    <rdf:first rdf:resource="#Model"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f81">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:allValuesFrom rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f82"/>
+    <owl:onProperty rdf:resource="http://iec.ch/TC57/61970-552/ModelDescription/1#Model.SupersededBy"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f82">
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#md"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label>SupersededBy</rdfs:label>
+    <rdfs:subClassOf rdf:resource="http://iec.ch/TC57/61970-552/ModelDescription/1#Model"/>
+    <owl:unionOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f80"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f83">
+    <rdf:first rdf:resource="#Model"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f84">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:allValuesFrom rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f85"/>
+    <owl:onProperty rdf:resource="http://www.w3.org/ns/dcat#Model.previousVersion"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f85">
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#dcat"/>
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#md"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label>previousVersion</rdfs:label>
+    <rdfs:subClassOf rdf:resource="http://iec.ch/TC57/61970-552/ModelDescription/1#Model"/>
+    <owl:unionOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f83"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f86">
+    <rdf:first rdf:resource="#Model"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f87">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:allValuesFrom rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f88"/>
+    <owl:onProperty rdf:resource="http://iec.ch/TC57/61970-552/ModelDescription/1#Model.hasAlternativeVersion"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f88">
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#dcat-cim"/>
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#md"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label>hasAlternativeVersion</rdfs:label>
+    <rdfs:subClassOf rdf:resource="http://iec.ch/TC57/61970-552/ModelDescription/1#Model"/>
+    <owl:unionOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f86"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f89">
+    <rdf:first rdf:resource="#Model"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f8a">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:allValuesFrom rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f8b"/>
+    <owl:onProperty rdf:resource="http://purl.org/dc/terms/#Model.Resource2"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f8b">
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#dcterms"/>
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#md"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label>Resource2</rdfs:label>
+    <rdfs:subClassOf rdf:resource="http://iec.ch/TC57/61970-552/ModelDescription/1#Model"/>
+    <owl:unionOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f89"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f8c">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:allValuesFrom rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f8d"/>
+    <owl:onProperty rdf:resource="http://iec.ch/TC57/61970-552/ModelDescription/1#Model.scenarioTime"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f8d">
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#attribute"/>
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#md"/>
+    <rdf:type rdf:resource="http://www.w3.org/2000/01/rdf-schema#Datatype"/>
+    <rdfs:label>scenarioTime</rdfs:label>
+    <owl:equivalentClass rdf:resource="http://www.w3.org/2001/XMLSchema#dateTime"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f8e">
+    <rdf:first rdf:resource="#Model"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f8f">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:allValuesFrom rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f90"/>
+    <owl:onProperty rdf:resource="http://entsoe.eu/ns/Metadata-European#Model.Model1"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f90">
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#eumd"/>
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#md"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label>Model1</rdfs:label>
+    <rdfs:subClassOf rdf:resource="http://iec.ch/TC57/61970-552/ModelDescription/1#Model"/>
+    <owl:unionOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f8e"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f91">
+    <rdf:first rdf:resource="#Model"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f92">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:allValuesFrom rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f93"/>
+    <owl:onProperty rdf:resource="http://www.w3.org/ns/prov#Model.wasGeneratedBy"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f93">
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#md"/>
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#prov"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label>wasGeneratedBy</rdfs:label>
+    <rdfs:subClassOf rdf:resource="http://iec.ch/TC57/61970-552/ModelDescription/1#Model"/>
+    <owl:unionOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f91"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f94">
+    <rdf:first rdf:resource="#Model"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f95">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:allValuesFrom rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f96"/>
+    <owl:onProperty rdf:resource="http://purl.org/dc/terms/#Model.source"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f96">
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#dcterms"/>
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#md"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label>source</rdfs:label>
+    <rdfs:subClassOf rdf:resource="http://iec.ch/TC57/61970-552/ModelDescription/1#Model"/>
+    <owl:unionOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f94"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f97">
+    <rdf:first rdf:resource="#Model"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f98">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:allValuesFrom rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f99"/>
+    <owl:onProperty rdf:resource="http://entsoe.eu/ns/Metadata-European#Model.usedSettings"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f99">
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#eumd"/>
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#md"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label>usedSettings</rdfs:label>
+    <rdfs:subClassOf rdf:resource="http://iec.ch/TC57/61970-552/ModelDescription/1#Model"/>
+    <owl:unionOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f97"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f9a">
+    <rdf:first rdf:resource="#Model"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f9b">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:allValuesFrom rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f9c"/>
+    <owl:onProperty rdf:resource="http://purl.org/dc/terms/#Model.Resource10"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f9c">
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#dcterms"/>
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#md"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label>Resource10</rdfs:label>
+    <rdfs:subClassOf rdf:resource="http://iec.ch/TC57/61970-552/ModelDescription/1#Model"/>
+    <owl:unionOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f9a"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f9d">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:allValuesFrom rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f9e"/>
+    <owl:onProperty rdf:resource="http://purl.org/dc/terms/#PowerSystemProjectGroup.description"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f9e">
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#attribute"/>
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#dcterms"/>
+    <rdf:type rdf:resource="http://www.w3.org/2000/01/rdf-schema#Datatype"/>
+    <rdfs:label>description</rdfs:label>
+    <owl:equivalentClass rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f9f">
+    <rdf:first rdf:resource="#PowerSystemProject"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fa0">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:allValuesFrom rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fa1"/>
+    <owl:onProperty rdf:resource="http://entsoe.eu/ns/nc#PowerSystemProjectGroup.Project"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fa1">
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#nc"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label>Project</rdfs:label>
+    <rdfs:subClassOf rdf:resource="http://entsoe.eu/ns/nc#PowerSystemProject"/>
+    <owl:unionOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f9f"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fa2">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:allValuesFrom rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fa3"/>
+    <owl:onProperty rdf:resource="http://purl.org/dc/terms/#PowerSystemProjectGroup.title"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fa3">
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#attribute"/>
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#dcterms"/>
+    <rdf:type rdf:resource="http://www.w3.org/2000/01/rdf-schema#Datatype"/>
+    <rdfs:label>title</rdfs:label>
+    <owl:equivalentClass rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fa4">
+    <rdf:first rdf:resource="#ExtModel"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fa5">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:allValuesFrom rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fa6"/>
+    <owl:onProperty rdf:resource="http://purl.org/dc/terms/#ExtModel.license"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fa6">
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#dcterms"/>
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#eumd"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label>license</rdfs:label>
+    <rdfs:subClassOf rdf:resource="http://entsoe.eu/ns/Metadata-European#ExtModel"/>
+    <owl:unionOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fa4"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fa7">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:allValuesFrom rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fa8"/>
+    <owl:onProperty rdf:resource="http://www.w3.org/ns/adms#ExtModel.versionNotes"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fa8">
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#adms"/>
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#attribute"/>
+    <rdf:type rdf:resource="http://www.w3.org/2000/01/rdf-schema#Datatype"/>
+    <rdfs:label>versionNotes</rdfs:label>
+    <owl:equivalentClass rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#LangString"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fa9">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:allValuesFrom rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7faa"/>
+    <owl:onProperty rdf:resource="http://purl.org/dc/terms/#ExtModel.identifier"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7faa">
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#attribute"/>
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#dcterms"/>
+    <rdf:type rdf:resource="http://www.w3.org/2000/01/rdf-schema#Datatype"/>
+    <rdfs:label>identifier</rdfs:label>
+    <owl:equivalentClass rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fab">
+    <rdf:first rdf:resource="#ExtModel"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fac">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:allValuesFrom rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fad"/>
+    <owl:onProperty rdf:resource="http://purl.org/dc/terms/#ExtModel.type"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fad">
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#dcterms"/>
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#eumd"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label>type</rdfs:label>
+    <rdfs:subClassOf rdf:resource="http://entsoe.eu/ns/Metadata-European#ExtModel"/>
+    <owl:unionOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fab"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fae">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:allValuesFrom rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7faf"/>
+    <owl:onProperty rdf:resource="http://www.w3.org/ns/dcat#ExtModel.endDate"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7faf">
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#attribute"/>
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#dcat"/>
+    <rdf:type rdf:resource="http://www.w3.org/2000/01/rdf-schema#Datatype"/>
+    <rdfs:label>endDate</rdfs:label>
+    <owl:equivalentClass rdf:resource="http://entsoe.eu/ns/Metadata-European#DateTimeStamp"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fb0">
+    <rdf:first rdf:resource="#ExtModel"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fb1">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:allValuesFrom rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fb2"/>
+    <owl:onProperty rdf:resource="http://www.w3.org/ns/dcat#ExtModel.seriesMember"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fb2">
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#dcat"/>
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#eumd"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label>seriesMember</rdfs:label>
+    <rdfs:subClassOf rdf:resource="http://entsoe.eu/ns/Metadata-European#ExtModel"/>
+    <owl:unionOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fb0"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fb3">
+    <rdf:first rdf:resource="#ExtModel"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fb4">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:allValuesFrom rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fb5"/>
+    <owl:onProperty rdf:resource="http://entsoe.eu/ns/Metadata-European#ExtModel.Model"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fb5">
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#eumd"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label>Model</rdfs:label>
+    <rdfs:subClassOf rdf:resource="http://entsoe.eu/ns/Metadata-European#ExtModel"/>
+    <owl:unionOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fb3"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fb6">
+    <rdf:first rdf:resource="#ExtModel"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fb7">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:allValuesFrom rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fb8"/>
+    <owl:onProperty rdf:resource="http://purl.org/dc/terms/#ExtModel.accrualPeriodicity"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fb8">
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#dcterms"/>
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#eumd"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label>accrualPeriodicity</rdfs:label>
+    <rdfs:subClassOf rdf:resource="http://entsoe.eu/ns/Metadata-European#ExtModel"/>
+    <owl:unionOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fb6"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fb9">
+    <rdf:first rdf:resource="#ExtModel"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fba">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:allValuesFrom rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fbb"/>
+    <owl:onProperty rdf:resource="http://www.w3.org/ns/dcat#ExtModel.hasVersion"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fbb">
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#dcat"/>
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#eumd"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label>hasVersion</rdfs:label>
+    <rdfs:subClassOf rdf:resource="http://entsoe.eu/ns/Metadata-European#ExtModel"/>
+    <owl:unionOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fb9"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fbc">
+    <rdf:first rdf:resource="#ExtModel"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fbd">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:allValuesFrom rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fbe"/>
+    <owl:onProperty rdf:resource="http://purl.org/dc/terms/#ExtModel.references"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fbe">
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#dcterms"/>
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#eumd"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label>references</rdfs:label>
+    <rdfs:subClassOf rdf:resource="http://entsoe.eu/ns/Metadata-European#ExtModel"/>
+    <owl:unionOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fbc"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fbf">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:allValuesFrom rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fc0"/>
+    <owl:onProperty rdf:resource="http://purl.org/dc/terms/#ExtModel.rightsHolder"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fc0">
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#attribute"/>
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#dcterms"/>
+    <rdf:type rdf:resource="http://www.w3.org/2000/01/rdf-schema#Datatype"/>
+    <rdfs:label>rightsHolder</rdfs:label>
+    <owl:equivalentClass rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fc1">
+    <rdf:first rdf:resource="#ExtModel"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fc2">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:allValuesFrom rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fc3"/>
+    <owl:onProperty rdf:resource="http://www.w3.org/ns/dcat#ExtModel.inSeries"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fc3">
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#dcat"/>
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#eumd"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label>inSeries</rdfs:label>
+    <rdfs:subClassOf rdf:resource="http://entsoe.eu/ns/Metadata-European#ExtModel"/>
+    <owl:unionOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fc1"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fc4">
+    <rdf:first rdf:resource="#ExtModel"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fc5">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:allValuesFrom rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fc6"/>
+    <owl:onProperty rdf:resource="http://www.w3.org/ns/dcat#ExtModel.hasCurrentVersion"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fc6">
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#dcat"/>
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#eumd"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label>hasCurrentVersion</rdfs:label>
+    <rdfs:subClassOf rdf:resource="http://entsoe.eu/ns/Metadata-European#ExtModel"/>
+    <owl:unionOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fc4"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fc7">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:allValuesFrom rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fc8"/>
+    <owl:onProperty rdf:resource="http://www.w3.org/ns/dcat#ExtModel.version"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fc8">
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#attribute"/>
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#dcat"/>
+    <rdf:type rdf:resource="http://www.w3.org/2000/01/rdf-schema#Datatype"/>
+    <rdfs:label>version</rdfs:label>
+    <owl:equivalentClass rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fc9">
+    <rdf:first rdf:resource="#ExtModel"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fca">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:allValuesFrom rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fcb"/>
+    <owl:onProperty rdf:resource="http://www.w3.org/ns/dcat#ExtModel.nextVersion"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fcb">
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#dcat"/>
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#eumd"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label>nextVersion</rdfs:label>
+    <rdfs:subClassOf rdf:resource="http://entsoe.eu/ns/Metadata-European#ExtModel"/>
+    <owl:unionOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fc9"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fcc">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:allValuesFrom rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fcd"/>
+    <owl:onProperty rdf:resource="http://entsoe.eu/ns/Metadata-European#ExtModel.applicationSoftware"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fcd">
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#attribute"/>
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#eumd"/>
+    <rdf:type rdf:resource="http://www.w3.org/2000/01/rdf-schema#Datatype"/>
+    <rdfs:label>applicationSoftware</rdfs:label>
+    <owl:equivalentClass rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fce">
+    <rdf:first rdf:resource="#ExtModel"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fcf">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:allValuesFrom rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fd0"/>
+    <owl:onProperty rdf:resource="http://purl.org/dc/terms/#ExtModel.publisher"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fd0">
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#attribute"/>
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#dcterms"/>
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#eumd"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label>publisher</rdfs:label>
+    <rdfs:subClassOf rdf:resource="http://entsoe.eu/ns/Metadata-European#ExtModel"/>
+    <owl:unionOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fce"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fd1">
+    <rdf:first rdf:resource="#ExtModel"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fd2">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:allValuesFrom rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fd3"/>
+    <owl:onProperty rdf:resource="http://purl.org/dc/terms/#ExtModel.spatial"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fd3">
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#dcterms"/>
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#eumd"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label>spatial</rdfs:label>
+    <rdfs:subClassOf rdf:resource="http://entsoe.eu/ns/Metadata-European#ExtModel"/>
+    <owl:unionOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fd1"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fd4">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:allValuesFrom rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fd5"/>
+    <owl:onProperty rdf:resource="http://www.w3.org/2002/07/owl#ExtModel.versionInfo"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fd5">
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#attribute"/>
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#owl"/>
+    <rdf:type rdf:resource="http://www.w3.org/2000/01/rdf-schema#Datatype"/>
+    <rdfs:label>versionInfo</rdfs:label>
+    <owl:equivalentClass rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fd6">
+    <rdf:first rdf:resource="#ExtModel"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fd7">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:allValuesFrom rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fd8"/>
+    <owl:onProperty rdf:resource="http://entsoe.eu/ns/Metadata-European#ExtModel.usedSettings"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fd8">
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#eumd"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label>usedSettings</rdfs:label>
+    <rdfs:subClassOf rdf:resource="http://entsoe.eu/ns/Metadata-European#ExtModel"/>
+    <owl:unionOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fd6"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fd9">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:allValuesFrom rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fda"/>
+    <owl:onProperty rdf:resource="http://purl.org/dc/terms/#ExtModel.description"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fda">
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#attribute"/>
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#dcterms"/>
+    <rdf:type rdf:resource="http://www.w3.org/2000/01/rdf-schema#Datatype"/>
+    <rdfs:label>description</rdfs:label>
+    <owl:equivalentClass rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#LangString"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fdb">
+    <rdf:first rdf:resource="#ExtModel"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fdc">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:allValuesFrom rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fdd"/>
+    <owl:onProperty rdf:resource="http://purl.org/dc/terms/#ExtModel.replaces"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fdd">
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#dcterms"/>
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#eumd"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label>replaces</rdfs:label>
+    <rdfs:subClassOf rdf:resource="http://entsoe.eu/ns/Metadata-European#ExtModel"/>
+    <owl:unionOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fdb"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fde">
+    <rdf:first rdf:resource="#ExtModel"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fdf">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:allValuesFrom rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fe0"/>
+    <owl:onProperty rdf:resource="http://www.w3.org/ns/dcat#ExtModel.Resource"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fe0">
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#dcat"/>
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#eumd"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label>Resource</rdfs:label>
+    <rdfs:subClassOf rdf:resource="http://entsoe.eu/ns/Metadata-European#ExtModel"/>
+    <owl:unionOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fde"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fe1">
+    <rdf:first rdf:resource="#ExtModel"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fe2">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:allValuesFrom rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fe3"/>
+    <owl:onProperty rdf:resource="http://www.w3.org/ns/dcat#ExtModel.previousVersion"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fe3">
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#dcat"/>
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#eumd"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label>previousVersion</rdfs:label>
+    <rdfs:subClassOf rdf:resource="http://entsoe.eu/ns/Metadata-European#ExtModel"/>
+    <owl:unionOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fe1"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fe4">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:allValuesFrom rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fe5"/>
+    <owl:onProperty rdf:resource="http://www.w3.org/ns/dcat#ExtModel.temporalResolution"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fe5">
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#attribute"/>
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#dcat"/>
+    <rdf:type rdf:resource="http://www.w3.org/2000/01/rdf-schema#Datatype"/>
+    <rdfs:label>temporalResolution</rdfs:label>
+    <owl:equivalentClass rdf:resource="http://www.w3.org/2001/XMLSchema#duration"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fe6">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:allValuesFrom rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fe7"/>
+    <owl:onProperty rdf:resource="http://purl.org/dc/terms/#ExtModel.title"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fe7">
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#attribute"/>
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#dcterms"/>
+    <rdf:type rdf:resource="http://www.w3.org/2000/01/rdf-schema#Datatype"/>
+    <rdfs:label>title</rdfs:label>
+    <owl:equivalentClass rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fe8">
+    <rdf:first rdf:resource="#ExtModel"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fe9">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:allValuesFrom rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fea"/>
+    <owl:onProperty rdf:resource="http://www.w3.org/ns/dcat#ExtModel.isVersionOf"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fea">
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#dcat"/>
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#eumd"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label>isVersionOf</rdfs:label>
+    <rdfs:subClassOf rdf:resource="http://entsoe.eu/ns/Metadata-European#ExtModel"/>
+    <owl:unionOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fe8"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7feb">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:allValuesFrom rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fec"/>
+    <owl:onProperty rdf:resource="http://purl.org/dc/terms/#ExtModel.issued"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fec">
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#attribute"/>
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#dcterms"/>
+    <rdf:type rdf:resource="http://www.w3.org/2000/01/rdf-schema#Datatype"/>
+    <rdfs:label>issued</rdfs:label>
+    <owl:equivalentClass rdf:resource="http://www.w3.org/2001/XMLSchema#dateTime"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fed">
+    <rdf:first rdf:resource="#ExtModel"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fee">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:allValuesFrom rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fef"/>
+    <owl:onProperty rdf:resource="http://purl.org/dc/terms/#ExtModel.source"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fef">
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#dcterms"/>
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#eumd"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label>source</rdfs:label>
+    <rdfs:subClassOf rdf:resource="http://entsoe.eu/ns/Metadata-European#ExtModel"/>
+    <owl:unionOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fed"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7ff0">
+    <rdf:first rdf:resource="#ExtModel"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7ff1">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:allValuesFrom rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7ff2"/>
+    <owl:onProperty rdf:resource="http://entsoe.eu/ns/Metadata-European#ExtModel.processType"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7ff2">
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#eumd"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label>processType</rdfs:label>
+    <rdfs:subClassOf rdf:resource="http://entsoe.eu/ns/Metadata-European#ExtModel"/>
+    <owl:unionOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7ff0"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7ff3">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:allValuesFrom rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7ff4"/>
+    <owl:onProperty rdf:resource="http://purl.org/dc/terms/#ExtModel.rights"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7ff4">
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#attribute"/>
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#dcterms"/>
+    <rdf:type rdf:resource="http://www.w3.org/2000/01/rdf-schema#Datatype"/>
+    <rdfs:label>rights</rdfs:label>
+    <owl:equivalentClass rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7ff5">
+    <rdf:first rdf:resource="#ExtModel"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7ff6">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:allValuesFrom rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7ff7"/>
+    <owl:onProperty rdf:resource="http://purl.org/dc/terms/#ExtModel.Resource"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7ff7">
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#dcterms"/>
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#eumd"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label>Resource</rdfs:label>
+    <rdfs:subClassOf rdf:resource="http://entsoe.eu/ns/Metadata-European#ExtModel"/>
+    <owl:unionOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7ff5"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7ff8">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:allValuesFrom rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7ff9"/>
+    <owl:onProperty rdf:resource="http://www.w3.org/ns/dcat#ExtModel.startDate"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7ff9">
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#attribute"/>
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#dcat"/>
+    <rdf:type rdf:resource="http://www.w3.org/2000/01/rdf-schema#Datatype"/>
+    <rdfs:label>startDate</rdfs:label>
+    <owl:equivalentClass rdf:resource="http://entsoe.eu/ns/Metadata-European#DateTimeStamp"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7ffa">
+    <rdf:first rdf:resource="#ExtModel"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7ffb">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:allValuesFrom rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7ffc"/>
+    <owl:onProperty rdf:resource="http://purl.org/dc/terms/#ExtModel.conformsTo"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7ffc">
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#dcterms"/>
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#eumd"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label>conformsTo</rdfs:label>
+    <rdfs:subClassOf rdf:resource="http://entsoe.eu/ns/Metadata-European#ExtModel"/>
+    <owl:unionOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7ffa"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7ffd">
+    <rdf:first rdf:resource="#ExtModel"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7ffe">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:allValuesFrom rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fff"/>
+    <owl:onProperty rdf:resource="http://purl.org/dc/terms/#ExtModel.accessRights"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fff">
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#dcterms"/>
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#eumd"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label>accessRights</rdfs:label>
+    <rdfs:subClassOf rdf:resource="http://entsoe.eu/ns/Metadata-European#ExtModel"/>
+    <owl:unionOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7ffd"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Ontology"/>
+    <rdfs:label>P</rdfs:label>
+    <owl:imports rdf:resource="http://iec.ch/TC57/CIM100"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="#ExtModel">
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#concrete"/>
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#eumd"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:subClassOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fa5"/>
+    <rdfs:subClassOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fa7"/>
+    <rdfs:subClassOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fa9"/>
+    <rdfs:subClassOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fac"/>
+    <rdfs:subClassOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fae"/>
+    <rdfs:subClassOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fb1"/>
+    <rdfs:subClassOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fb4"/>
+    <rdfs:subClassOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fb7"/>
+    <rdfs:subClassOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fba"/>
+    <rdfs:subClassOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fbd"/>
+    <rdfs:subClassOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fbf"/>
+    <rdfs:subClassOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fc2"/>
+    <rdfs:subClassOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fc5"/>
+    <rdfs:subClassOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fc7"/>
+    <rdfs:subClassOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fca"/>
+    <rdfs:subClassOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fcc"/>
+    <rdfs:subClassOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fcf"/>
+    <rdfs:subClassOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fd2"/>
+    <rdfs:subClassOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fd4"/>
+    <rdfs:subClassOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fd7"/>
+    <rdfs:subClassOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fd9"/>
+    <rdfs:subClassOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fdc"/>
+    <rdfs:subClassOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fdf"/>
+    <rdfs:subClassOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fe2"/>
+    <rdfs:subClassOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fe4"/>
+    <rdfs:subClassOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fe6"/>
+    <rdfs:subClassOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fe9"/>
+    <rdfs:subClassOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7feb"/>
+    <rdfs:subClassOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fee"/>
+    <rdfs:subClassOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7ff1"/>
+    <rdfs:subClassOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7ff3"/>
+    <rdfs:subClassOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7ff6"/>
+    <rdfs:subClassOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7ff8"/>
+    <rdfs:subClassOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7ffb"/>
+    <rdfs:subClassOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7ffe"/>
+    <rdfs:subClassOf rdf:resource="http://entsoe.eu/ns/Metadata-European#ExtModel"/>
+    <rdfs:subClassOf rdf:resource="#ExtModel"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="#Model">
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#concrete"/>
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#md"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:subClassOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f13"/>
+    <rdfs:subClassOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f16"/>
+    <rdfs:subClassOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f19"/>
+    <rdfs:subClassOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f1c"/>
+    <rdfs:subClassOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f1f"/>
+    <rdfs:subClassOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f22"/>
+    <rdfs:subClassOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f25"/>
+    <rdfs:subClassOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f28"/>
+    <rdfs:subClassOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f2b"/>
+    <rdfs:subClassOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f2e"/>
+    <rdfs:subClassOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f31"/>
+    <rdfs:subClassOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f34"/>
+    <rdfs:subClassOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f37"/>
+    <rdfs:subClassOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f39"/>
+    <rdfs:subClassOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f3c"/>
+    <rdfs:subClassOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f3f"/>
+    <rdfs:subClassOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f42"/>
+    <rdfs:subClassOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f45"/>
+    <rdfs:subClassOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f48"/>
+    <rdfs:subClassOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f4b"/>
+    <rdfs:subClassOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f4e"/>
+    <rdfs:subClassOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f51"/>
+    <rdfs:subClassOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f54"/>
+    <rdfs:subClassOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f57"/>
+    <rdfs:subClassOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f5a"/>
+    <rdfs:subClassOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f5d"/>
+    <rdfs:subClassOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f60"/>
+    <rdfs:subClassOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f63"/>
+    <rdfs:subClassOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f66"/>
+    <rdfs:subClassOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f69"/>
+    <rdfs:subClassOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f6c"/>
+    <rdfs:subClassOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f6f"/>
+    <rdfs:subClassOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f72"/>
+    <rdfs:subClassOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f75"/>
+    <rdfs:subClassOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f78"/>
+    <rdfs:subClassOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f7b"/>
+    <rdfs:subClassOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f7e"/>
+    <rdfs:subClassOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f81"/>
+    <rdfs:subClassOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f84"/>
+    <rdfs:subClassOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f87"/>
+    <rdfs:subClassOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f8a"/>
+    <rdfs:subClassOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f8c"/>
+    <rdfs:subClassOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f8f"/>
+    <rdfs:subClassOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f92"/>
+    <rdfs:subClassOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f95"/>
+    <rdfs:subClassOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f98"/>
+    <rdfs:subClassOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f9b"/>
+    <rdfs:subClassOf rdf:resource="#Model"/>
+    <rdfs:subClassOf rdf:resource="http://iec.ch/TC57/61970-552/ModelDescription/1#Model"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="#ModelDataset">
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#eumd"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:subClassOf rdf:resource="http://entsoe.eu/ns/Metadata-European#ModelDataset"/>
+    <rdfs:subClassOf rdf:resource="#ModelDataset"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="#PowerSystemProject">
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#nc"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:subClassOf rdf:resource="http://entsoe.eu/ns/nc#PowerSystemProject"/>
+    <rdfs:subClassOf rdf:resource="#PowerSystemProject"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="#PowerSystemProjectGroup">
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#concrete"/>
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#nc"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:subClassOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7f9d"/>
+    <rdfs:subClassOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fa0"/>
+    <rdfs:subClassOf rdf:nodeID="X43X033d136Xa3X1a2a87b5904Xa3X-7fa2"/>
+    <rdfs:subClassOf rdf:resource="http://entsoe.eu/ns/nc#PowerSystemProjectGroup"/>
+    <rdfs:subClassOf rdf:resource="#PowerSystemProjectGroup"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://langdale.com.au/2007/Buildlet#draft-07.schema.json">
+    <rdf:type rdf:resource="http://langdale.com.au/2005/Message#Flag"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://langdale.com.au/2007/Buildlet#simple-owl">
+    <rdf:type rdf:resource="http://langdale.com.au/2005/Message#Flag"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://langdale.com.au/2007/Buildlet#ttl">
+    <rdf:type rdf:resource="http://langdale.com.au/2005/Message#Flag"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://langdale.com.au/2007/Buildlet#xml">
+    <rdf:type rdf:resource="http://langdale.com.au/2005/Message#Flag"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://langdale.com.au/2007/Buildlet#xsd">
+    <rdf:type rdf:resource="http://langdale.com.au/2005/Message#Flag"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.w3.org/2002/07/owl#Thing">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+  </rdf:Description>
+</rdf:RDF>

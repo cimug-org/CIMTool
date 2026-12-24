@@ -5,6 +5,7 @@
 package au.com.langdale.xmi;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -25,12 +26,14 @@ import com.hp.hpl.jena.vocabulary.OWL2;
 import com.hp.hpl.jena.vocabulary.RDF;
 import com.hp.hpl.jena.vocabulary.RDFS;
 
+import au.com.langdale.kena.ModelFactory;
 import au.com.langdale.kena.OntModel;
+import au.com.langdale.kena.OntResource;
 import au.com.langdale.util.NamespaceUtils;
 
 /**
- * Corrects namespaces that end in {@code /#} when a schema is read. A namespace
- * ends in {@code /} or {@code #}, never in both, so {@code http://x/y/#} is read
+ * Corrects namespaces that end in {@code /#} when a schema or a profile is read. A
+ * namespace ends in {@code /} or {@code #}, never in both, so {@code http://x/y/#} is read
  * as {@code http://x/y/}. The form dates from when CIMTool accepted only
  * {@code #}. CIMTool and cimtool-cli both apply these rules, so that a project
  * is built against the same schema in either tool.
@@ -38,11 +41,13 @@ import au.com.langdale.util.NamespaceUtils;
  * Published vocabularies also hold ordinary web links that contain {@code /#},
  * such as {@code http://dublincore.org/usage/terms/history/#title-003}. A
  * namespace is therefore corrected only when it is used for the terms of a
- * schema, and then throughout the file.
+ * schema, and then throughout the file. In a profile, the schema decides which
+ * addresses are terms.
  * <p>
- * Each method that corrects a model edits it in place and returns the namespaces
- * the user should be told about, for {@link #warn(String, Set)}. The files
- * themselves are never changed.
+ * Each method that corrects a schema model edits it in place and returns the
+ * namespaces the user should be told about, for {@link #warn(String, Set)}. The
+ * files themselves are never changed. {@link #correctProfile(OntModel, OntModel)}
+ * returns a corrected copy instead, which is stored when the profile is next saved.
  */
 public final class SlashNamespaces {
 
@@ -120,6 +125,118 @@ public final class SlashNamespaces {
 		Set<String> namespaces = findTermNamespaces(model);
 		correct(model, namespaces);
 		return namespaces;
+	}
+
+	/**
+	 * Corrects a profile's references to the terms of its schema, which has them in
+	 * the slash namespace. An address is corrected only when the schema has the
+	 * corrected one, so ordinary web links are kept.
+	 * <p>
+	 * Two namespaces are left alone: one that the schema itself uses for its
+	 * subjects in the old form, and the profile's own, which is its header plus "#".
+	 * <p>
+	 * An import of the schema's header is corrected with the terms. A schema
+	 * namespace stored as {@code http://x/y/#} used to give the header
+	 * {@code http://x/y}, and now gives {@code http://x/y/}.
+	 * <p>
+	 * There is no warning, since the user has nothing to correct by hand.
+	 * 
+	 * @param profile the profile, which is not changed
+	 * @param schema  the project's merged schema, or null if there is none
+	 * @return the profile itself if there is nothing to correct, otherwise a
+	 *         corrected copy with the same prefixes
+	 */
+	public static OntModel correctProfile(OntModel profile, OntModel schema) {
+		if (profile == null || schema == null)
+			return profile;
+
+		OntResource header = profile.getValidOntology();
+		OntResource schemaHeader = schema.getValidOntology();
+		// cimtool-cli reads a profile with the prefixes its file declares, which are
+		// held apart from the model's own and written in RDF output.
+		Map<String, String> filePrefixes = new HashMap<String, String>(
+				profile.getGraph().getPrefixMapping().getNsPrefixMap());
+		List<Triple> triples = triples(profile);
+		Set<Node> nodes = new HashSet<>();
+		for (Triple t : triples)
+			Collections.addAll(nodes, t.getSubject(), t.getPredicate(), t.getObject());
+
+		Map<Node, Node> terms = new HashMap<>();
+		Set<String> namespaces = new HashSet<>();
+		for (Node node : nodes) {
+			String namespace = node.isURI() ? strayNamespace(node.getURI()) : null;
+			if (namespace == null)
+				continue;
+			Node corrected = correct(node, Collections.singleton(namespace));
+			if (isUsed(schema, corrected)) {
+				terms.put(node, corrected);
+				namespaces.add(namespace);
+			}
+		}
+		for (String namespace : filePrefixes.values())
+			addNamespace(namespaces, namespace);
+		if (header != null)
+			namespaces.remove(header.getURI() + "#");
+		removeSubjectNamespaces(schema, namespaces);
+
+		terms.keySet().removeIf(node -> !namespaces.contains(strayNamespace(node.getURI())));
+		boolean changed = false;
+		List<Triple> corrected = new ArrayList<>();
+		for (Triple t : triples) {
+			Node object = t.getObject();
+			if (header != null && schemaHeader != null && t.getSubject().equals(header.asNode())
+					&& t.getPredicate().equals(OWL.imports.asNode()) && isOldHeader(schema, schemaHeader, object))
+				object = schemaHeader.asNode();
+			Triple c = Triple.create(terms.getOrDefault(t.getSubject(), t.getSubject()),
+					terms.getOrDefault(t.getPredicate(), t.getPredicate()), terms.getOrDefault(object, object));
+			changed |= !c.equals(t);
+			corrected.add(c);
+		}
+		for (Map.Entry<String, String> prefix : filePrefixes.entrySet()) {
+			String namespace = correct(prefix.getValue(), namespaces);
+			changed |= !namespace.equals(prefix.getValue());
+			prefix.setValue(namespace);
+		}
+		if (!changed)
+			return profile;
+
+		// Jena lists the statements about a node in the reverse of the order they were
+		// added in. Adding them in reverse keeps the order the builders depend on, for
+		// example for the stereotypes of a property.
+		Collections.reverse(corrected);
+		OntModel copy = ModelFactory.createMem();
+		for (Triple t : corrected)
+			copy.getGraph().add(t);
+		copy.getGraph().getPrefixMapping().setNsPrefixes(filePrefixes);
+		Map<String, String> prefixes = profile.getNsPrefixMap().getNsPrefixMap();
+		for (Map.Entry<String, String> prefix : prefixes.entrySet())
+			copy.setNsPrefix(prefix.getKey(), prefix.getValue());
+		return copy;
+	}
+
+	/** Tests whether a profile imports the header that the schema had before its namespace was corrected. */
+	private static boolean isOldHeader(OntModel schema, OntResource schemaHeader, Node imported) {
+		return imported.isURI() && NamespaceUtils.isSlashNamespace(schemaHeader.getURI())
+				&& Translator.stripHash(schemaHeader.getURI()).equals(imported.getURI())
+				&& !schema.getGraph().contains(imported, RDF.type.asNode(), OWL.Ontology.asNode());
+	}
+
+	/** Tests whether a node is the subject or object of a statement. */
+	private static boolean isUsed(OntModel model, Node node) {
+		return model.getGraph().contains(node, Node.ANY, Node.ANY)
+				|| model.getGraph().contains(Node.ANY, Node.ANY, node);
+	}
+
+	/** Removes the namespaces that a schema uses for its subjects. */
+	private static void removeSubjectNamespaces(OntModel schema, Set<String> namespaces) {
+		if (namespaces.isEmpty())
+			return;
+		Iterator<Triple> it = schema.getGraph().find(Node.ANY, Node.ANY, Node.ANY);
+		while (it.hasNext()) {
+			Node subject = it.next().getSubject();
+			if (subject.isURI() && subject.getURI().contains("/#"))
+				namespaces.remove(strayNamespace(subject.getURI()));
+		}
 	}
 
 	/**

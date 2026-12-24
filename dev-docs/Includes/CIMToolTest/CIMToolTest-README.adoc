@@ -163,6 +163,8 @@ CIMToolTest/
         │   │   ├── SettingsReadTests.java   ← Tests that reading a setting never writes it
         │   │   ├── SlashNamespaceSettingsTests.java ← Tests for reading a stored namespace that
         │   │   │                                   ends in "/#"
+        │   │   ├── SlashProfileTests.java   ← Tests for reading old references to a namespace
+        │   │   │                               that ended in "/#" in a profile
         │   │   ├── DiagramStyleTests.java   ← Tests for the Diagram Style levels and migration
         │   │   ├── UpgradeRegenerationTests.java ← Tests for regeneration after an upgrade
         │   │   ├── UpgradeRegenerationVersionTests.java ← Tests for the version comparison
@@ -300,6 +302,9 @@ These tests run without a display and exercise the core CIMTool logic:
 
 | `SlashNamespaceSettingsTests`
 | A namespace ending in `/#` is read as one ending in `/` in a project's settings, the workspace preferences, the preferences exported to `.cimtool-global-preferences`, and the OWL and mapping files of the `Schema` folder, without changing the stored preference (https://github.com/cimug-org/CIMTool/issues/377[Issue #377])
+
+| `SlashProfileTests`
+| A profile's references to schema terms whose namespace used to end in `/#` are read as the terms the schema now has, with and without a valid header in the profile, and stored when the profile is saved or imported; reading changes neither the file nor the cached model, and the consistency check finds no errors (https://github.com/cimug-org/CIMTool/issues/377[Issue #377])
 
 | `DiagramStyleTests`
 | The Profile Real-Time Preview Diagram Style at each level, and moving a project's style from `.cimtool-settings` to `.builder-preferences`

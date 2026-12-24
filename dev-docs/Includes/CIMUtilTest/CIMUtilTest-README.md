@@ -92,6 +92,7 @@ CIMUtilTest/
 │       │       ├── MergedSchemaCIMDatatypeTest.java
 │       │       ├── ProfileSerializerCodeListTest.java
 │       │       ├── SlashNamespaceSchemaTest.java
+│       │       ├── SlashProfileCLITest.java
 │       │       ├── StereotypeLabelTest.java
 │       │       ├── StylesheetsCompileTest.java
 │       │       ├── TtlBuilderTest.java
@@ -112,6 +113,7 @@ CIMUtilTest/
 │               ├── PackageNamespaceTranslationTest.java
 │               ├── SlashBaseURITest.java
 │               ├── SlashNamespacesTest.java
+│               ├── SlashProfileTest.java
 │               └── SlashShadowClassTest.java
 └── test-resources/                          ← On the bundle class path
     ├── character-sets/                      ← A Jet 3.5 .eap file whose descriptions hold non-ASCII characters
@@ -141,6 +143,10 @@ CIMUtilTest/
     │   └── Profiles/SampleProfile.owl
     ├── sample-project-unmerged/             ← The same profile with extensions left unmerged
     │   └── Profiles/SampleProfile.owl
+    ├── slash-profiles/                      ← Profiles with old addresses, made with the code of 2.3.1
+    │   ├── DublinCoreTerms.owl
+    │   ├── Extensions.owl
+    │   └── SchemaNamespace.owl
     └── unresolved-project/                  ← Profiles with undeclared schema classes, cycles
         ├── Profiles/                           and associations, and the schemas they need
         │   ├── AssociationsProfile.owl
@@ -201,6 +207,7 @@ The sample projects also read the CGMES CIM17 schema from
 | `MergedSchemaCIMDatatypeTest` | With two `.owl` schema files merged by `SchemaMerger`, one an extension that imports the base, the `unit` and `multiplier` elements of a CIMDatatype name the base's `UnitSymbol` and `UnitMultiplier` and are resolved ([Issue #391](https://github.com/cimug-org/CIMTool/issues/391)). |
 | `ProfileSerializerCodeListTest` | The codelist stereotype of a local anonymous enumeration reaches the profile XML on the attribute's `SimpleEnumerated` element; a codelist stereotype on the attribute itself is still written, and one set on both is written once ([Issue #462](https://github.com/cimug-org/CIMTool/issues/462)). |
 | `SlashNamespaceSchemaTest` | `cimtool-cli` reads a namespace ending in `/#` as one ending in `/` in a schema's `.namespaces` and `.namespace-prefixes` files, in an OWL file directly in the `Schema` folder, and in the stored schema namespace and its preference ([Issue #377](https://github.com/cimug-org/CIMTool/issues/377)). |
+| `SlashProfileCLITest` | `cimtool-cli` builds a profile made with the code of CIMTool 2.3.1, which refers to the terms of a slash namespace by addresses such as `http://x/y/#Term`, as it builds the same profile with the new addresses: with every registered builder and with the builders selected in the profile, for the namespace of Dublin Core terms, for extension namespaces, and for the schema's own namespace. The prefixes declared in a profile are corrected in the `ttl` output ([Issue #377](https://github.com/cimug-org/CIMTool/issues/377)). |
 | `StereotypeLabelTest` | The documentation builders label a property row with user stereotypes such as «European», and with none of the structural stereotypes such as «attribute» or «byreference». |
 | `StylesheetsCompileTest` | Every stylesheet in `CIMUtil/builders` compiles, whether or not it is registered as a builder, apart from those still in development ([Issue #388](https://github.com/cimug-org/CIMTool/issues/388)). |
 | `TtlBuilderTest` | The `ttl` builder binds the empty prefix to the profile's namespace, so that profile classes and properties are written as `:Name`, writes a profile with no ontology header without it, and removes the binding after the write, so that later builders see the profile model unchanged ([Issue #422](https://github.com/cimug-org/CIMTool/issues/422)). |
@@ -232,6 +239,7 @@ The sample projects also read the CGMES CIM17 schema from
 | `BasePrefixNamespaceTest` | A slash namespace declared with `uriHasPrefix`, or given by an ontology header, is used as it is when a schema is translated, and an address with neither ending still gets a `#` ([Issue #377](https://github.com/cimug-org/CIMTool/issues/377)). |
 | `SlashBaseURITest` | A `baseuri` tagged value ending in `/#` is read as one ending in `/`: on the root, a package and a class of an XMI schema, and on a package, an attribute and an association of an Enterprise Architect project file ([Issue #377](https://github.com/cimug-org/CIMTool/issues/377)). |
 | `SlashNamespacesTest` | `SlashNamespaces.correctTerms()` corrects a namespace ending in `/#` throughout an OWL, N3 or mapping file that uses it for a term, including each kind of mapping the Mapping Editor writes and the prefixes the file declares, reports it once, and leaves ordinary web links alone ([Issue #377](https://github.com/cimug-org/CIMTool/issues/377)). |
+| `SlashProfileTest` | `SlashNamespaces.correctProfile()` corrects a profile's references to the terms its schema has in a slash namespace, its import of the schema's header and the prefixes it declares, returns a copy that keeps the order of the statements, and leaves alone web links, the profile's own namespace and a namespace that the schema uses in the old form ([Issue #377](https://github.com/cimug-org/CIMTool/issues/377)). |
 
 Tests that run every builder, or every builder of a type, take the builders
 from the registry, so a newly registered builder is covered without a change to
@@ -253,6 +261,7 @@ one cannot stop compiling unnoticed.
 | Sample project | `test-resources/sample-project/Profiles/SampleProfile.owl` against the CGMES CIM17 schema | Tests that need real CIM classes, stereotypes and documentation |
 | Unmerged sample project | `test-resources/sample-project-unmerged/Profiles/SampleProfile.owl` against the same schema | Builders on a project whose shadow and mix-in extensions were left unmerged |
 | ProfileP1 | `test-resources/profile-p1`: one small profile as CIMTool 1.9.7, 2.3.1 and 2.4.0 saved it, against the sample project's CGMES CIM17 schema | Tests that must hold for every release's form of a profile, such as the stereotypes the profile editor offers |
+| Slash profiles | `test-resources/slash-profiles`: three profiles made with the code of CIMTool 2.3.1 against the sample project's CGMES CIM17 schema, two of them with other namespaces in the project's files | Tests that references to a namespace ending in `/#` are read as references to the slash namespace |
 
 The sample projects are assembled in a temporary folder. The schema
 `CIM17-2_CGMES31v01_PROF-20v02_NC23v66_MS10v01_DES10v01.qea`, with its

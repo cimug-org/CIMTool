@@ -25,6 +25,7 @@ import au.com.langdale.profiles.cl.builders.BuilderRegistry;
 import au.com.langdale.profiles.cl.builders.BuilderType;
 import au.com.langdale.profiles.cl.builders.JavaGeneratorType;
 import au.com.langdale.xmi.NamespacePrefixes;
+import au.com.langdale.xmi.SlashNamespaces;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -400,6 +401,7 @@ public class CLIProfileTransformer {
 	 */
 	public void transform() throws IOException, TransformerException {
 		validateState();
+		correctProfile();
 
 		// Dispatch Java-based builders directly — no XSLT pipeline needed
 		if (builderName != null) {
@@ -497,6 +499,7 @@ public class CLIProfileTransformer {
 	 */
 	public List<File> transformFlagged() throws IOException {
 		validateStateForFlagged();
+		correctProfile();
 
 		List<String> flaggedBuilders = getFlaggedBuilders();
 		if (flaggedBuilders.isEmpty()) {
@@ -855,6 +858,14 @@ public class CLIProfileTransformer {
 			throw new IllegalStateException(
 					"Builder preferences not set. This should be set via setBuilderPreferences().");
 		}
+	}
+
+	/**
+	 * Corrects the profile's references to schema terms whose namespace used to end
+	 * in "/#". This needs the schema, which is loaded after the profile.
+	 */
+	private void correctProfile() {
+		profileModel = SlashNamespaces.correctProfile(profileModel, backgroundModel);
 	}
 
 	/**

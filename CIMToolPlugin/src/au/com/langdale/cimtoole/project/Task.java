@@ -1189,7 +1189,7 @@ public class Task extends Info {
 			String defaultNamespace) {
 		OntResource header = model.getValidOntology();
 		if (header != null)
-			return model;
+			return SlashNamespaces.correctProfile(model, backgroundModel);
 
 		model = Composition.copy(model);
 
@@ -1220,7 +1220,7 @@ public class Task extends Info {
 		MESSAGE.profile.inModel(model).remove();
 
 		initProfile(model, backgroundModel, namespace, label, comment);
-		return model;
+		return SlashNamespaces.correctProfile(model, backgroundModel);
 	}
 
 	public static void initProfile(OntModel profileModel, OntModel backgroundModel, String namespace, String envname,
