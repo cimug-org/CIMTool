@@ -84,6 +84,7 @@ import au.com.langdale.profiles.ProfileModel;
 import au.com.langdale.profiles.SchemaFiles;
 import au.com.langdale.profiles.SchemaMerger;
 import au.com.langdale.util.Jobs;
+import au.com.langdale.util.NamespaceUtils;
 import au.com.langdale.validation.RepairMan;
 import au.com.langdale.validation.ValidatorUtil;
 import au.com.langdale.workspace.ResourceOutputStream;
@@ -1232,7 +1233,7 @@ public class Task extends Info {
 			OntResource backOnt = backgroundModel.getValidOntology();
 			if (backOnt != null) {
 				header.addProperty(OWL.imports, backOnt);
-				profileModel.setNsPrefix("cim", backOnt.getURI() + "#");
+				profileModel.setNsPrefix("cim", NamespaceUtils.namespaceFor(backOnt.getURI()));
 			}
 		}
 	}
@@ -1269,4 +1270,4 @@ public class Task extends Info {
 		String format = ext != null && ext.equals("mapping-ttl") ? Format.TURTLE.toFormat() : Format.RDF_XML.toFormat();
 		writeOntology(file, model, format, monitor);
 	}
-}
+}

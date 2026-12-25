@@ -70,7 +70,7 @@ class SlashProfileCLITest {
 	/** Classes and enumeration literals too, in two extension namespaces. */
 	@Test
 	void extensionNamespaces(@TempDir Path folder) throws Exception {
-		Path project = copySampleProject(folder);
+		Path project = copyProject(TestProjects.sampleProject(), folder);
 		replace(project.resolve("Schema/" + TestProjects.CGMES_SCHEMA + ".namespaces"),
 				Map.of("http://entsoe.eu/ns/nc#", "http://entsoe.eu/ns/nc/#", TestProjects.CIM100_EUROPEAN,
 						"http://iec.ch/TC57/CIM100-European/#"));
@@ -78,16 +78,27 @@ class SlashProfileCLITest {
 		assertSameOutput(folder, "Extensions", parser.parse(schemaFile(project)), parser.getNamespacePrefixes());
 	}
 
-	/** The schema's own namespace, and with it the import of its header. */
+	/**
+	 * The schema's own namespace, and with it the import of its header. The profile
+	 * XML names the schema's terms by their own addresses.
+	 */
 	@Test
 	void schemaNamespace(@TempDir Path folder) throws Exception {
-		Path project = copySampleProject(folder);
+		Path project = copyProject(TestProjects.sampleProject(), folder);
 		replace(project.resolve(CLISettings.SETTINGS_FILENAME),
 				Map.of("\"" + TestProjects.CIM100 + "\"", "\"http://example.com/CIM/#\""));
 		CLISchemaParser parser = parser(project);
 		OntModel schema = parser.parse(schemaFile(project));
 		assertEquals("http://example.com/CIM/", schema.getValidOntology().getURI());
 		assertSameOutput(folder, "SchemaNamespace", schema, parser.getNamespacePrefixes());
+
+		String xml = Files.readString(folder.resolve("out/old/Profile.xml"));
+		assertTrue(xml.contains("schemaNamespace=\"http://example.com/CIM/\""), "schema namespace");
+		assertTrue(xml.contains("cimDatatype=\"http://example.com/CIM/Float\""), "type of a value");
+		assertTrue(xml.contains("baseClass=\"http://example.com/CIM/UnitSymbol\""), "type of a unit");
+		assertTrue(xml.contains("baseClass=\"http://example.com/CIM/UnitMultiplier\""), "type of a multiplier");
+		assertFalse(xml.contains("unresolved=\"true\""), "every class is resolved");
+		assertFalse(xml.contains(OLD_FORM), "no address in the old form");
 	}
 
 	/** The profile declares the prefixes dct and prof in the old form, as 2.3.1 saved it. */
@@ -189,7 +200,7 @@ class SlashProfileCLITest {
 		return outputs;
 	}
 
-	private static String build(String builder, Path profile, OntModel schema, Map<String, String> prefixes,
+	static String build(String builder, Path profile, OntModel schema, Map<String, String> prefixes,
 			Path output) throws Exception {
 		CLIProfileTransformer transformer = transformer(profile, schema, prefixes, output);
 		transformer.setBuilder(builder);
@@ -208,8 +219,9 @@ class SlashProfileCLITest {
 		return transformer;
 	}
 
-	private static Path copySampleProject(Path folder) throws IOException {
-		Path source = TestProjects.sampleProject(), project = folder.resolve("project");
+	/** Copies a project of {@link TestProjects}, so that its files can be changed. */
+	static Path copyProject(Path source, Path folder) throws IOException {
+		Path project = folder.resolve("project");
 		try (Stream<Path> paths = Files.walk(source)) {
 			for (Path path : (Iterable<Path>) paths::iterator)
 				if (Files.isRegularFile(path)) {
@@ -221,7 +233,7 @@ class SlashProfileCLITest {
 		return project;
 	}
 
-	private static void replace(Path file, Map<String, String> replacements) throws IOException {
+	static void replace(Path file, Map<String, String> replacements) throws IOException {
 		String content = Files.readString(file, StandardCharsets.UTF_8);
 		for (Map.Entry<String, String> replacement : replacements.entrySet()) {
 			assertTrue(content.contains(replacement.getKey()), replacement.getKey());
@@ -230,11 +242,11 @@ class SlashProfileCLITest {
 		Files.writeString(file, content, StandardCharsets.UTF_8);
 	}
 
-	private static CLISchemaParser parser(Path project) throws Exception {
+	static CLISchemaParser parser(Path project) throws Exception {
 		return new CLISchemaParser(new CLISettings(project.toFile()), project.toFile());
 	}
 
-	private static File schemaFile(Path project) {
+	static File schemaFile(Path project) {
 		return project.resolve("Schema/" + TestProjects.CGMES_SCHEMA + ".qea").toFile();
 	}
 }

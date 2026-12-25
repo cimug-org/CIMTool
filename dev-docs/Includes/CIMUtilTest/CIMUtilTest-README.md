@@ -91,6 +91,7 @@ CIMUtilTest/
 │       │       ├── JavaRdfBuildersTest.java
 │       │       ├── MergedSchemaCIMDatatypeTest.java
 │       │       ├── ProfileSerializerCodeListTest.java
+│       │       ├── SchemaNamespaceTest.java
 │       │       ├── SlashNamespaceSchemaTest.java
 │       │       ├── SlashProfileCLITest.java
 │       │       ├── StereotypeLabelTest.java
@@ -118,7 +119,7 @@ CIMUtilTest/
 └── test-resources/                          ← On the bundle class path
     ├── character-sets/                      ← A Jet 3.5 .eap file whose descriptions hold non-ASCII characters
     │   └── CharactersetTest.eap
-    ├── custom-xslt/                         ← Custom stylesheets with relative xsl:include and xsl:import
+    ├── custom-xslt/                         ← Custom stylesheets with relative xsl:include and xsl:import, and one that writes the schema namespace
     ├── enumeration-project/                 ← One enumeration against a hand-written schema
     │   ├── Profiles/EnumerationProfile.owl
     │   └── Schema/EnumerationSchema.owl
@@ -206,8 +207,9 @@ The sample projects also read the CGMES CIM17 schema from
 | `JavaRdfBuildersTest` | The six simple OWL and legacy RDFS builders as `cimtool-cli` writes them: each declares an `xml:base`, so its statements do not depend on where the file is read from, and declares the `eu` and `nc` prefixes of the sample project's `.namespace-prefixes` file without binding the empty prefix; the output starts with an XML declaration and carries the copyright with its year filled in; `simple-owl` writes each package once as a top-level element; a prefix is added only when neither it nor its namespace is already bound; and the prefixes change no statement. No class carries the stereotype of an attribute or association ([Issue #423](https://github.com/cimug-org/CIMTool/issues/423), [Issue #424](https://github.com/cimug-org/CIMTool/issues/424), [Issue #458](https://github.com/cimug-org/CIMTool/issues/458)). |
 | `MergedSchemaCIMDatatypeTest` | With two `.owl` schema files merged by `SchemaMerger`, one an extension that imports the base, the `unit` and `multiplier` elements of a CIMDatatype name the base's `UnitSymbol` and `UnitMultiplier` and are resolved ([Issue #391](https://github.com/cimug-org/CIMTool/issues/391)). |
 | `ProfileSerializerCodeListTest` | The codelist stereotype of a local anonymous enumeration reaches the profile XML on the attribute's `SimpleEnumerated` element; a codelist stereotype on the attribute itself is still written, and one set on both is written once ([Issue #462](https://github.com/cimug-org/CIMTool/issues/462)). |
+| `SchemaNamespaceTest` | A stylesheet is given the namespace of the schema, as the parameter `schemaNamespace` and as an attribute of the profile XML, for a schema whose namespace ends in `#`, for one whose namespace ends in `/`, and for one with no header. The profile XML of a project whose shadow classes were left unmerged is the same with a slash namespace as with a hash namespace, and a shadow class known only by its name is recognised in both ([Issue #377](https://github.com/cimug-org/CIMTool/issues/377)). |
 | `SlashNamespaceSchemaTest` | `cimtool-cli` reads a namespace ending in `/#` as one ending in `/` in a schema's `.namespaces` and `.namespace-prefixes` files, in an OWL file directly in the `Schema` folder, and in the stored schema namespace and its preference ([Issue #377](https://github.com/cimug-org/CIMTool/issues/377)). |
-| `SlashProfileCLITest` | `cimtool-cli` builds a profile made with the code of CIMTool 2.3.1, which refers to the terms of a slash namespace by addresses such as `http://x/y/#Term`, as it builds the same profile with the new addresses: with every registered builder and with the builders selected in the profile, for the namespace of Dublin Core terms, for extension namespaces, and for the schema's own namespace. The prefixes declared in a profile are corrected in the `ttl` output ([Issue #377](https://github.com/cimug-org/CIMTool/issues/377)). |
+| `SlashProfileCLITest` | `cimtool-cli` builds a profile made with the code of CIMTool 2.3.1, which refers to the terms of a slash namespace by addresses such as `http://x/y/#Term`, as it builds the same profile with the new addresses: with every registered builder and with the builders selected in the profile, for the namespace of Dublin Core terms, for extension namespaces, and for the schema's own namespace, whose terms the profile XML names by their own addresses. The prefixes declared in a profile are corrected in the `ttl` output ([Issue #377](https://github.com/cimug-org/CIMTool/issues/377)). |
 | `StereotypeLabelTest` | The documentation builders label a property row with user stereotypes such as «European», and with none of the structural stereotypes such as «attribute» or «byreference». |
 | `StylesheetsCompileTest` | Every stylesheet in `CIMUtil/builders` compiles, whether or not it is registered as a builder, apart from those still in development ([Issue #388](https://github.com/cimug-org/CIMTool/issues/388)). |
 | `TtlBuilderTest` | The `ttl` builder binds the empty prefix to the profile's namespace, so that profile classes and properties are written as `:Name`, writes a profile with no ontology header without it, and removes the binding after the write, so that later builders see the profile model unchanged ([Issue #422](https://github.com/cimug-org/CIMTool/issues/422)). |

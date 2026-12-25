@@ -24,7 +24,8 @@ import au.com.langdale.validation.ProfileValidator;
 /**
  * A profile that refers to a schema term by the address it had when its
  * namespace ended in "/#" is read as referring to the term the schema now has,
- * and the new address is stored when the profile is saved (issue #377).
+ * and the new address is stored when the profile is saved. A new profile declares
+ * the schema's namespace as it is, whether it ends in "/" or "#" (issue #377).
  */
 public class SlashProfileTests extends WorkspaceTest {
 
@@ -107,7 +108,27 @@ public class SlashProfileTests extends WorkspaceTest {
 		assertFalse("the profile as it is read has none", hasErrors(Task.getProfileModel(profile)));
 	}
 
+	public final void testNewProfileForASlashSchema() throws Exception {
+		assertDeclaredInANewProfile("http://example.com/slash/");
+	}
+
+	public final void testNewProfileForAHashSchema() throws Exception {
+		String content = SCHEMA.replace("<owl:Ontology rdf:about=\"http://example.com/slash/\"/>",
+				"<owl:Ontology rdf:about=\"http://example.com/hash\"/>")
+				.replace("http://example.com/slash/", "http://example.com/hash#");
+		Info.getSchemaFolder(project).getFile("Schema.owl")
+				.setContents(new ByteArrayInputStream(content.getBytes(StandardCharsets.UTF_8)), true, false, monitor);
+		assertDeclaredInANewProfile("http://example.com/hash#");
+	}
+
 	// ---------------------------------------------------------------------
+
+	/** The prefix is read from the file, because a model parsed from it does not hold it. */
+	private void assertDeclaredInANewProfile(String namespace) throws Exception {
+		workspace.run(Task.createProfile(profile, "http://example.com/Profile#", "Profile"), monitor);
+		String owl = read(profile);
+		assertTrue(owl, owl.contains("xmlns:cim=\"" + namespace + "\""));
+	}
 
 	private boolean hasErrors(OntModel model) throws Exception {
 		ProfileValidator validator = new ProfileValidator(model, Task.getBackgroundModel(profile));

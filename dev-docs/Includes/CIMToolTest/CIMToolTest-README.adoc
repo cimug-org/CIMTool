@@ -304,7 +304,7 @@ These tests run without a display and exercise the core CIMTool logic:
 | A namespace ending in `/#` is read as one ending in `/` in a project's settings, the workspace preferences, the preferences exported to `.cimtool-global-preferences`, and the OWL and mapping files of the `Schema` folder, without changing the stored preference (https://github.com/cimug-org/CIMTool/issues/377[Issue #377])
 
 | `SlashProfileTests`
-| A profile's references to schema terms whose namespace used to end in `/#` are read as the terms the schema now has, with and without a valid header in the profile, and stored when the profile is saved or imported; reading changes neither the file nor the cached model, and the consistency check finds no errors (https://github.com/cimug-org/CIMTool/issues/377[Issue #377])
+| A profile's references to schema terms whose namespace used to end in `/#` are read as the terms the schema now has, with and without a valid header in the profile, and stored when the profile is saved or imported; reading changes neither the file nor the cached model, and the consistency check finds no errors. A new profile declares the prefix `cim` with the namespace of a slash schema and of a hash schema (https://github.com/cimug-org/CIMTool/issues/377[Issue #377])
 
 | `DiagramStyleTests`
 | The Profile Real-Time Preview Diagram Style at each level, and moving a project's style from `.cimtool-settings` to `.builder-preferences`

@@ -22,6 +22,7 @@ import au.com.langdale.profiles.ProfileModel.TypeNode;
 import au.com.langdale.sax.AbstractReader;
 import au.com.langdale.saxon.functions.NewUUIDFunction;
 import au.com.langdale.saxon.functions.UUIDFromKeyFunction;
+import au.com.langdale.util.NamespaceUtils;
 import au.com.langdale.xmi.ShadowClassUtils;
 import au.com.langdale.xmi.UML;
 
@@ -101,6 +102,7 @@ public class ProfileSerializer extends AbstractReader {
 	private String fileName = "";
 	private String baseURI = "";
 	private String ontologyURI = "";
+	private String schemaNamespace = NamespaceUtils.namespaceFor(ontologyURI);
 	private String version = "";
 	private String copyrightMultiLine = "";
 	private String copyrightSingleLine = "";
@@ -166,11 +168,25 @@ public class ProfileSerializer extends AbstractReader {
 	}
 
 	/**
-	 * Set the ontologies base URI (see above).
+	 * Set the ontologies base URI (see above), and with it the schema namespace.
 	 */
 	public void setOntologyURI(String ontologyURI) {
-		if (ontologyURI != null)
+		if (ontologyURI != null) {
 			this.ontologyURI = ontologyURI;
+			this.schemaNamespace = NamespaceUtils.namespaceFor(ontologyURI);
+		}
+	}
+
+	/**
+	 * The namespace of the schema's own terms, derived from the ontology URI:
+	 * {@code http://x/y#} for {@code http://x/y}, and {@code http://x/y/} for
+	 * {@code http://x/y/}. It is passed to the builders both as the
+	 * schemaNamespace parameter and as the schemaNamespace attribute of the root
+	 * element. A builder uses it in place of adding a "#" to the ontology URI,
+	 * which is wrong for a slash namespace. Without an ontology URI it is "#".
+	 */
+	public String getSchemaNamespace() {
+		return schemaNamespace;
 	}
 
 	/**
@@ -502,6 +518,7 @@ public class ProfileSerializer extends AbstractReader {
 				ti.setOutputProperty(OutputKeys.ENCODING, "UTF-8"); // Added in CIMTool 2.3.0
 				ti.setParameter("baseURI", baseURI);
 				ti.setParameter("ontologyURI", ontologyURI);
+				ti.setParameter("schemaNamespace", schemaNamespace);
 				ti.setParameter("version", version);
 				ti.setParameter("envelope", model.getRoot().getName());
 				ti.setParameter("copyright", copyrightMultiLine);
@@ -625,6 +642,7 @@ public class ProfileSerializer extends AbstractReader {
 		Element elem = new Element("Catalog", MESSAGE.NS);
 		elem.set("hideInDiagrams", (isHidden(node.getSubject()) ? Boolean.TRUE.toString() : Boolean.FALSE.toString()));
 		elem.set("ontologyURI", ontologyURI);
+		elem.set("schemaNamespace", schemaNamespace);
 		elem.set("baseURI", baseURI);
 		elem.set("xmlns:m", baseURI);
 		elem.set("name", node.getName());
@@ -707,7 +725,7 @@ public class ProfileSerializer extends AbstractReader {
 		Element elem = new Element("SuperType");
 		elem.set("name", node.getName());
 		setBaseClass(elem, node);
-		boolean isShadowExtension = ShadowClassUtils.isShadowClass(ontologyURI + "#", node.getBaseClass());
+		boolean isShadowExtension = ShadowClassUtils.isShadowClass(schemaNamespace, node.getBaseClass());
 		elem.set("baseClassIsShadowExtension", Boolean.toString(isShadowExtension));
 		elem.close();
 	}
@@ -1143,18 +1161,18 @@ public class ProfileSerializer extends AbstractReader {
 		/** Only Root, ComplexType and EnumeratedType(s) can be shadow classes **/
 		if (node.hasStereotype(UML.concrete)) {
 			elem = new Element("Root");
-			boolean isShadowClass = ShadowClassUtils.isShadowClass(ontologyURI + "#", node.getBaseClass());
+			boolean isShadowClass = ShadowClassUtils.isShadowClass(schemaNamespace, node.getBaseClass());
 			if (isShadowClass) {
-				OntResource classShadowedByThisType = ShadowClassUtils.getClassBeingShadowed(ontologyURI + "#",
+				OntResource classShadowedByThisType = ShadowClassUtils.getClassBeingShadowed(schemaNamespace,
 						node.getBaseClass());
 				if (classShadowedByThisType != null)
 					elem.set("classShadowedByThisType", classShadowedByThisType.getURI());
 			}
 		} else if (node.isEnumerated()) {
 			elem = new Element("EnumeratedType");
-			boolean isShadowClass = ShadowClassUtils.isShadowClass(ontologyURI + "#", node.getBaseClass());
+			boolean isShadowClass = ShadowClassUtils.isShadowClass(schemaNamespace, node.getBaseClass());
 			if (isShadowClass) {
-				OntResource classShadowedByThisType = ShadowClassUtils.getClassBeingShadowed(ontologyURI + "#",
+				OntResource classShadowedByThisType = ShadowClassUtils.getClassBeingShadowed(schemaNamespace,
 						node.getBaseClass());
 				if (classShadowedByThisType != null)
 					elem.set("classShadowedByThisType", classShadowedByThisType.getURI());
@@ -1163,9 +1181,9 @@ public class ProfileSerializer extends AbstractReader {
 			elem = new Element("CompoundType");
 		} else {
 			elem = new Element("ComplexType");
-			boolean isShadowClass = ShadowClassUtils.isShadowClass(ontologyURI + "#", node.getBaseClass());
+			boolean isShadowClass = ShadowClassUtils.isShadowClass(schemaNamespace, node.getBaseClass());
 			if (isShadowClass) {
-				OntResource classShadowedByThisType = ShadowClassUtils.getClassBeingShadowed(ontologyURI + "#",
+				OntResource classShadowedByThisType = ShadowClassUtils.getClassBeingShadowed(schemaNamespace,
 						node.getBaseClass());
 				if (classShadowedByThisType != null)
 					elem.set("classShadowedByThisType", classShadowedByThisType.getURI());
@@ -1238,8 +1256,8 @@ public class ProfileSerializer extends AbstractReader {
 			primitivesDeferred.add(type.getEquivalentClass());
 		}
 		valueElem.set("dataType", (type.getEquivalentClass() != null ? type.getEquivalentClass().getURI()
-				: ontologyURI + "#" + type.getLabel()));
-		valueElem.set("cimDatatype", getOntologyURI() + "#Float");
+				: schemaNamespace + type.getLabel()));
+		valueElem.set("cimDatatype", schemaNamespace + "Float");
 		String valueEAGUID = type.hasProperty(UML.valueEAGUID) ? type.getString(UML.valueEAGUID) : "";
 		valueElem.set("ea_guid", valueEAGUID);
 		valueElem.set("baseProperty", type.getURI() + ".value");
@@ -1262,7 +1280,7 @@ public class ProfileSerializer extends AbstractReader {
 		unitElem.set("constant", unitConstant);
 		String unitEAGUID = type.hasProperty(UML.unitEAGUID) ? type.getString(UML.unitEAGUID) : "";
 		unitElem.set("ea_guid", unitEAGUID);
-		setDeclaredBaseClass(unitElem, getOntologyURI() + "#UnitSymbol");
+		setDeclaredBaseClass(unitElem, schemaNamespace + "UnitSymbol");
 		unitElem.set("baseProperty", type.getURI() + ".unit");
 		unitElem.set("basePropertyClass", type.getURI());
 		unitElem.set("minOccurs", "0");
@@ -1287,7 +1305,7 @@ public class ProfileSerializer extends AbstractReader {
 		multiplierElem.set("constant", multiplierConstant);
 		String multiplierEAGUID = type.hasProperty(UML.multiplierEAGUID) ? type.getString(UML.multiplierEAGUID) : "";
 		multiplierElem.set("ea_guid", multiplierEAGUID);
-		setDeclaredBaseClass(multiplierElem, getOntologyURI() + "#UnitMultiplier");
+		setDeclaredBaseClass(multiplierElem, schemaNamespace + "UnitMultiplier");
 		multiplierElem.set("baseProperty", type.getURI() + ".multiplier");
 		multiplierElem.set("basePropertyClass", type.getURI());
 		multiplierElem.set("minOccurs", "0");
