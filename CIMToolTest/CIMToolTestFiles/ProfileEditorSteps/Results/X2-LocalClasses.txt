@@ -20,7 +20,7 @@ start
     + EndDevice / cim:EndDevice.EndDeviceFunctions / local cim:ComFunction  schema class cim:ComFunction
     statements 33
 
-3. [EndDevice > EndDeviceFunctions] add the local class ConnectDisconnectFunction
+3. [EndDevice > EndDeviceFunctions] add the local class ConnectDisconnectFunction [concrete]
     offered [Class: EndDeviceFunction, SubClass: ConnectDisconnectFunction, SubClass: SimpleEndDeviceFunction]
     outline EndDevice (isVirtual 0..1, EndDeviceFunctions 0..n (ComFunction, ConnectDisconnectFunction)); EndDeviceFunction; SimpleEndDeviceFunction (EndDeviceFunction)
     - EndDevice / cim:EndDevice.EndDeviceFunctions  owl:unionOf [local cim:ComFunction]

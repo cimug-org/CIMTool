@@ -158,7 +158,7 @@ class ProfileEditorStepsTest {
 			if (button.equals("to-left"))
 				editor.add(uris, passed);
 			else if (button.equals("anon-left"))
-				editor.addLocalClass(uris.get(0));
+				editor.addLocalClass(uris.get(0), passed);
 			else
 				editor.addWithMembers(uris.get(0), passed);
 			assertSame(tree, editor.outline(), "the Outline keeps its tree");

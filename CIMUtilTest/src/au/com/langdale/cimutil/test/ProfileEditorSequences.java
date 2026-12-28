@@ -179,7 +179,8 @@ public abstract class ProfileEditorSequences {
 		add("SimpleEndDeviceFunction");
 		at(FUNCTIONS);
 		addLocal("ComFunction");
-		addLocal("ConnectDisconnectFunction");
+		// The editor leaves the option out for a local class.
+		addLocalWith("concrete", "ConnectDisconnectFunction");
 		at("EndDevice", "EndDeviceFunctions", "ComFunction");
 		add("ComFunction.amrAddress");
 		at(FUNCTIONS);
@@ -414,7 +415,11 @@ public abstract class ProfileEditorSequences {
 	}
 
 	private void addLocal(String name) throws Exception {
-		addItems("anon-left", "add the local class", "", name);
+		addLocalWith("", name);
+	}
+
+	private void addLocalWith(String option, String name) throws Exception {
+		addItems("anon-left", "add the local class", option, name);
 	}
 
 	private void addWithMembers(String name) throws Exception {

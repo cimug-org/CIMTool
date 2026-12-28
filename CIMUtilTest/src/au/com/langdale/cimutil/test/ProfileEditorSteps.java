@@ -105,7 +105,10 @@ import au.com.langdale.xmi.UML;
  * at once, text that a field does not accept, message envelopes, a class that
  * the schema does not have, a profile with reported problems, opening a profile
  * with another schema, and loading the profile again because a schema, the
- * settings or a repair changed it.
+ * settings or a repair changed it. Until #463 is fixed, this also goes for a
+ * class that the Restriction tab lists more than once, such as the superclass
+ * of two classes in 'Select Super Class', because the editor can leave it
+ * ticked when it is cleared.
  * </p>
  *
  * <p>
@@ -342,14 +345,15 @@ public final class ProfileEditorSteps {
 		return this;
 	}
 
-	/** Create a local, anonymous profile class. */
-	public ProfileEditorSteps addLocalClass(String uri) {
+	/** Create a local, anonymous profile class. It is never concrete, even when that option is ticked. */
+	public ProfileEditorSteps addLocalClass(String uri, Option... options) {
 		String step = "create a local class of " + uri;
 		if (!(selected() instanceof ElementNode) || ((ElementNode) selected()).isDatatype())
 			throw refused(step, "the button is shown for an association, or an attribute whose type is a class, only");
+		SelectionOptions selection = selection(step, options).cloneAndRemove(SelectionOption.Concrete);
 		SortedNode target = target(step);
 		for (Node item : pick(step, Collections.singletonList(uri)))
-			target.profileAddAnon(item, selection(step).cloneAndRemove(SelectionOption.Concrete));
+			target.profileAddAnon(item, selection);
 		return this;
 	}
 
