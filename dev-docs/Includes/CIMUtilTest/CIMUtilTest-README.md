@@ -54,6 +54,11 @@ CIMUtilTest/
 │       ├── cimutil/test/                    ← Shared test support
 │       │   ├── NoNetwork.java               ← Class annotation that runs a test class offline
 │       │   ├── NoNetworkExtension.java      ← JUnit 5 extension behind @NoNetwork
+│       │   ├── ProfileEditorSequences.java  ← Sequences of editing steps, the same in CIMToolTest
+│       │   ├── ProfileEditorSteps.java      ← Edits a profile as a user does in the Profile Editor
+│       │   ├── ProfileEditorStepsTest.java  ← Tests of ProfileEditorSteps
+│       │   ├── ProfileStepResults.java      ← Compares a profile with stored results, the same in CIMToolTest
+│       │   ├── ProfileStepResultsTest.java  ← Tests of ProfileStepResults
 │       │   └── TestProjects.java            ← The projects and profiles the tests run against
 │       ├── profiles/
 │       │   ├── ByReferenceOnAttributesTest.java
@@ -167,7 +172,8 @@ with the Eclipse 2023-06 target platform.
 
 The sample projects also read the CGMES CIM17 schema from
 `CIMToolTest/CIMToolTestFiles/CIMToolTestFiles-CGMES.zip`, as described in
-[Test Projects](#test-projects).
+[Test Projects](#test-projects). `ProfileEditorStepsTest` reads its schema,
+profiles and results from `CIMToolTest/CIMToolTestFiles/ProfileEditorSteps`.
 
 
 
@@ -203,6 +209,8 @@ The sample projects also read the CGMES CIM17 schema from
 | `XsdAttributeBuildersTest` | The `xsd` and `xsd-part100-ed2` builders write an attribute whose type is a named or local anonymous enumeration as an `xs:attribute` when it carries the xsdattribute stereotype, also within an attribute group, and keep an attribute without it as an element; `xsd-part100-ed2` writes its `xs:import` before every definition ([Issue #462](https://github.com/cimug-org/CIMTool/issues/462)). |
 | `ByReferenceOnAttributesTest` | A byreference stereotype left on an attribute whose type is an enumeration or compound does not make the attribute a reference: on the ProfileP1 profiles of CIMTool 1.9.7, 2.3.1 and 2.4.0, only the association 'EndDeviceInfo' shows the reference icon in the profile editor's outline and carries the byreference stereotype in the legacy RDFS output ([Issue #462](https://github.com/cimug-org/CIMTool/issues/462)). |
 | `CopyrightTemplatesTest` | `CopyrightTemplates.fillYear()` replaces every `${year}` and `${YEAR}` with the current year, leaves text with no variable unchanged, gives the same text when applied twice, and returns null for null ([Issue #423](https://github.com/cimug-org/CIMTool/issues/423)). |
+| `ProfileEditorStepsTest` | With `ProfileEditorSteps`, the 17 sequences of editing steps in `ProfileEditorSequences` give the stored results after every step: the profile, what the lists offer, the Restriction tab and the Outline. A step the Profile Editor does not offer is refused with a message that names it, and leaves the profile as it was. The classes held in both test projects are the same ([Issue #494](https://github.com/cimug-org/CIMTool/issues/494)). |
+| `ProfileStepResultsTest` | `ProfileStepResults` notices a missing, extra or changed statement, a different language or datatype, a step without a change and a stored step that was not done ([Issue #494](https://github.com/cimug-org/CIMTool/issues/494)). |
 | `ProfileClassByReferenceTest` | The options to set properties by reference give the byreference stereotype to associations only, never to an attribute: the 'Add/Remove' tab's option on the CGMES CIM17 schema's 'EndDevice', whether a property is added on its own or with the class it refers to, and the Repair and Reorganize option 'Stereotype all associations as By Reference' on the ProfileP1 profiles of CIMTool 1.9.7, 2.3.1 and 2.4.0 ([Issue #462](https://github.com/cimug-org/CIMTool/issues/462)). |
 | `ProfileClassPropertyInfoTest` | `ProfileClass.getPropertyInfo` reports no range, rather than failing, for a property the profile class does not restrict, such as the inverse of an association whose inverse end is not profiled ([Issue #342](https://github.com/cimug-org/CIMTool/issues/342)). |
 | `ProfileClassUnresolvedBaseTest` | `ProfileClass.getUnresolvedBase` reports the schema class a profile class names when the schema does not declare it, while `ProfileClass.getBaseClass` still returns `owl:Thing` ([Issue #387](https://github.com/cimug-org/CIMTool/issues/387)). |
@@ -300,6 +308,34 @@ tests add the two XMI schema files of `multi-schema-project`.
 Tests that need the repository, such as the sample projects and
 `ReleaseVersionConsistencyTest`, find it by walking up from the working folder,
 and are skipped when run outside a repository checkout.
+
+
+
+## Editing Profiles in Tests
+
+`ProfileEditorSteps` edits a profile as a user does in the Profile Editor. A
+test selects an item in the Outline and does the steps that the Add/Remove,
+Restriction, Description and Stereotypes tabs offer for it:
+
+```java
+ProfileEditorSteps editor = new ProfileEditorSteps(profile, schema);
+editor.selectRoot().add(CIM + "EndDevice", Option.CONCRETE);
+editor.select("EndDevice").add(CIM + "EndDevice.kind", Option.REQUIRED);
+editor.save();
+```
+
+A step the editor does not offer fails the test. The rules of the editor's
+lists and controls are in the plug-in, which these tests cannot use, so the
+helper repeats them. `ProfileEditorScreenTest` in CIMToolTest does the same
+sequences of steps in the real editor, and both tests compare with the results
+in `CIMToolTest/CIMToolTestFiles/ProfileEditorSteps/Results`. A change to the
+Profile Editor therefore includes a review of the helper. When the editor is
+meant to give another result, the stored result is changed, and both tests have
+to pass with it. The class comment of `ProfileEditorSteps` lists what it does not
+cover.
+
+`ProfileEditorSequences` and `ProfileStepResults` are in both test projects,
+because neither can use the other's classes. They are changed together.
 
 
 

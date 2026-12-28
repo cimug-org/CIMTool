@@ -1,0 +1,75 @@
+R6-MemoryAfterTheRestrictionTab
+
+start
+    statements 24
+
+1. [the profile] add ElectronicAddress
+    offered [Class: ComFunction, Class: ConnectDisconnectFunction, Class: EndDeviceFunction, Class: Meter, Class: SimpleEndDeviceFunction, Compound: ElectronicAddress, Enumeration: EndDeviceKind]
+    outline ElectronicAddress; EndDevice (IdentifiedObject, UsagePoint 0..1 (UsagePoint)); IdentifiedObject; UsagePoint (IdentifiedObject)
+    + ElectronicAddress  rdf:type owl:Class
+    + ElectronicAddress  schema class cim:ElectronicAddress
+    + ElectronicAddress  stereotype uml:compound
+    statements 27
+
+2. [the profile] remove ElectronicAddress
+    outline EndDevice (IdentifiedObject, UsagePoint 0..1 (UsagePoint)); IdentifiedObject; UsagePoint (IdentifiedObject)
+    - ElectronicAddress  rdf:type owl:Class
+    - ElectronicAddress  schema class cim:ElectronicAddress
+    - ElectronicAddress  stereotype uml:compound
+    statements 24
+
+[EndDevice] show the Restriction tab
+    ticked [concrete, unbounded], numbers [0, n, , ]
+    can be changed [concrete, description, require, single, unbounded, minimum, maximum]
+    classes [[x] IdentifiedObject]
+    outline EndDevice (IdentifiedObject, UsagePoint 0..1 (UsagePoint)); IdentifiedObject; UsagePoint (IdentifiedObject)
+
+3. [EndDevice] add including members EndDevice.electronicAddress
+    offered [electronicAddress: ElectronicAddress, isVirtual: Boolean, kind: EndDeviceKind, EndDeviceFunctions]
+    outline ElectronicAddress; EndDevice (IdentifiedObject, electronicAddress 0..1 (ElectronicAddress), UsagePoint 0..1 (UsagePoint)); IdentifiedObject; UsagePoint (IdentifiedObject)
+    + ElectronicAddress  rdf:type owl:Class
+    + ElectronicAddress  schema class cim:ElectronicAddress
+    + ElectronicAddress  stereotype uml:compound
+    + EndDevice / cim:EndDevice.electronicAddress  owl:allValuesFrom (anonymous)
+    + EndDevice / cim:EndDevice.electronicAddress  owl:unionOf [ElectronicAddress]
+    + EndDevice / cim:EndDevice.electronicAddress  rdf:type owl:Class
+    + EndDevice / cim:EndDevice.electronicAddress  rdfs:label "electronicAddress"
+    + EndDevice / cim:EndDevice.electronicAddress  schema class cim:ElectronicAddress
+    + EndDevice / cim:EndDevice.electronicAddress  stereotype uml:attribute
+    + EndDevice / cim:EndDevice.electronicAddress  stereotype uml:compound
+    statements 39
+
+save
+    outline ElectronicAddress; EndDevice (IdentifiedObject, electronicAddress 0..1 (ElectronicAddress), UsagePoint 0..1 (UsagePoint)); IdentifiedObject; UsagePoint (IdentifiedObject)
+
+the whole profile
+    <http://example.com/StepsRDFS>  owl:imports <http://iec.ch/TC57/CIM100>
+    <http://example.com/StepsRDFS>  rdf:type owl:Ontology
+    <http://example.com/StepsRDFS>  rdfs:label "StepsRDFS"
+    ElectronicAddress  rdf:type owl:Class
+    ElectronicAddress  schema class cim:ElectronicAddress
+    ElectronicAddress  stereotype uml:compound
+    EndDevice  rdf:type owl:Class
+    EndDevice  schema class cim:EndDevice
+    EndDevice  stereotype uml:concrete
+    EndDevice  superclass IdentifiedObject
+    EndDevice / cim:EndDevice.UsagePoint  owl:allValuesFrom (anonymous)
+    EndDevice / cim:EndDevice.UsagePoint  owl:unionOf [UsagePoint]
+    EndDevice / cim:EndDevice.UsagePoint  rdf:type owl:Class
+    EndDevice / cim:EndDevice.UsagePoint  rdfs:label "UsagePoint"
+    EndDevice / cim:EndDevice.UsagePoint  schema class cim:UsagePoint
+    EndDevice / cim:EndDevice.electronicAddress  owl:allValuesFrom (anonymous)
+    EndDevice / cim:EndDevice.electronicAddress  owl:unionOf [ElectronicAddress]
+    EndDevice / cim:EndDevice.electronicAddress  rdf:type owl:Class
+    EndDevice / cim:EndDevice.electronicAddress  rdfs:label "electronicAddress"
+    EndDevice / cim:EndDevice.electronicAddress  schema class cim:ElectronicAddress
+    EndDevice / cim:EndDevice.electronicAddress  stereotype uml:attribute
+    EndDevice / cim:EndDevice.electronicAddress  stereotype uml:compound
+    IdentifiedObject  rdf:type owl:Class
+    IdentifiedObject  schema class cim:IdentifiedObject
+    UsagePoint  rdf:type owl:Class
+    UsagePoint  schema class cim:UsagePoint
+    UsagePoint  stereotype uml:concrete
+    UsagePoint  superclass IdentifiedObject
+    owl:Thing  rdf:type owl:Class
+    statements 39

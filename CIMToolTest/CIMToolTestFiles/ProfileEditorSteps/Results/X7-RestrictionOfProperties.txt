@@ -1,0 +1,163 @@
+X7-RestrictionOfProperties
+
+start
+    statements 24
+
+1. [the profile] add ComFunction, SimpleEndDeviceFunction
+    offered [Class: ComFunction, Class: ConnectDisconnectFunction, Class: IdentifiedObject, Class: Meter, Class: SimpleEndDeviceFunction, Class: UsagePoint, Compound: ElectronicAddress, Enumeration: EndDeviceKind]
+    outline ComFunction (EndDeviceFunction); EndDevice (isVirtual 0..1, EndDeviceFunctions 0..n); EndDeviceFunction; SimpleEndDeviceFunction (EndDeviceFunction)
+    + ComFunction  rdf:type owl:Class
+    + ComFunction  schema class cim:ComFunction
+    + ComFunction  superclass EndDeviceFunction
+    + SimpleEndDeviceFunction  rdf:type owl:Class
+    + SimpleEndDeviceFunction  schema class cim:SimpleEndDeviceFunction
+    + SimpleEndDeviceFunction  superclass EndDeviceFunction
+    statements 30
+
+2. [EndDevice > EndDeviceFunctions] tick the associated class ComFunction
+    ticked [unbounded, inverse-single], numbers [0, n, 0, 1]
+    can be changed [reference, require, single, unbounded, inverse-require, minimum, maximum, inverse-minimum]
+    classes [[ ] EndDeviceFunction, [x] ComFunction, [ ] SimpleEndDeviceFunction]
+    outline ComFunction (EndDeviceFunction); EndDevice (isVirtual 0..1, EndDeviceFunctions 0..n (ComFunction)); EndDeviceFunction; SimpleEndDeviceFunction (EndDeviceFunction)
+    + EndDevice / cim:EndDevice.EndDeviceFunctions  owl:unionOf [ComFunction]
+    statements 33
+
+3. [EndDevice > EndDeviceFunctions] tick require
+    ticked [require, unbounded, inverse-single], numbers [1, n, 0, 1]
+    can be changed [reference, require, single, unbounded, inverse-require, minimum, maximum, inverse-minimum]
+    classes [[ ] EndDeviceFunction, [x] ComFunction, [ ] SimpleEndDeviceFunction]
+    outline ComFunction (EndDeviceFunction); EndDevice (isVirtual 0..1, EndDeviceFunctions 1..n (ComFunction)); EndDeviceFunction; SimpleEndDeviceFunction (EndDeviceFunction)
+    + EndDevice / cim:EndDevice.EndDeviceFunctions  owl:minCardinality "1"^^xsd:int
+    statements 37
+
+4. [EndDevice > EndDeviceFunctions] enter 3 in maximum
+    ticked [require, inverse-single], numbers [1, 3, 0, 1]
+    can be changed [reference, require, single, unbounded, inverse-require, minimum, maximum, inverse-minimum]
+    classes [[ ] EndDeviceFunction, [x] ComFunction, [ ] SimpleEndDeviceFunction]
+    outline ComFunction (EndDeviceFunction); EndDevice (isVirtual 0..1, EndDeviceFunctions 1..3 (ComFunction)); EndDeviceFunction; SimpleEndDeviceFunction (EndDeviceFunction)
+    + EndDevice / cim:EndDevice.EndDeviceFunctions  owl:maxCardinality "3"^^xsd:int
+    statements 41
+
+5. [EndDevice > EndDeviceFunctions] enter 2 in minimum
+    ticked [require, inverse-single], numbers [2, 3, 0, 1]
+    can be changed [reference, require, single, unbounded, inverse-require, minimum, maximum, inverse-minimum]
+    classes [[ ] EndDeviceFunction, [x] ComFunction, [ ] SimpleEndDeviceFunction]
+    outline ComFunction (EndDeviceFunction); EndDevice (isVirtual 0..1, EndDeviceFunctions 2..3 (ComFunction)); EndDeviceFunction; SimpleEndDeviceFunction (EndDeviceFunction)
+    - EndDevice / cim:EndDevice.EndDeviceFunctions  owl:minCardinality "1"^^xsd:int
+    + EndDevice / cim:EndDevice.EndDeviceFunctions  owl:minCardinality "2"^^xsd:int
+    statements 41
+
+6. [EndDevice > EndDeviceFunctions] clear require
+    ticked [inverse-single], numbers [0, 3, 0, 1]
+    can be changed [reference, require, single, unbounded, inverse-require, minimum, maximum, inverse-minimum]
+    classes [[ ] EndDeviceFunction, [x] ComFunction, [ ] SimpleEndDeviceFunction]
+    outline ComFunction (EndDeviceFunction); EndDevice (isVirtual 0..1, EndDeviceFunctions 0..3 (ComFunction)); EndDeviceFunction; SimpleEndDeviceFunction (EndDeviceFunction)
+    - EndDevice / cim:EndDevice.EndDeviceFunctions  owl:minCardinality "2"^^xsd:int
+    statements 37
+
+7. [EndDevice > EndDeviceFunctions] tick unbounded
+    ticked [unbounded, inverse-single], numbers [0, n, 0, 1]
+    can be changed [reference, require, single, unbounded, inverse-require, minimum, maximum, inverse-minimum]
+    classes [[ ] EndDeviceFunction, [x] ComFunction, [ ] SimpleEndDeviceFunction]
+    outline ComFunction (EndDeviceFunction); EndDevice (isVirtual 0..1, EndDeviceFunctions 0..n (ComFunction)); EndDeviceFunction; SimpleEndDeviceFunction (EndDeviceFunction)
+    - EndDevice / cim:EndDevice.EndDeviceFunctions  owl:maxCardinality "3"^^xsd:int
+    statements 33
+
+8. [EndDevice > EndDeviceFunctions] tick single
+    ticked [single, inverse-single], numbers [0, 1, 0, 1]
+    can be changed [reference, require, single, unbounded, inverse-require, minimum, maximum, inverse-minimum]
+    classes [[ ] EndDeviceFunction, [x] ComFunction, [ ] SimpleEndDeviceFunction]
+    outline ComFunction (EndDeviceFunction); EndDevice (isVirtual 0..1, EndDeviceFunctions 0..1 (ComFunction)); EndDeviceFunction; SimpleEndDeviceFunction (EndDeviceFunction)
+    + EndDevice / cim:EndDevice.EndDeviceFunctions  owl:maxCardinality "1"^^xsd:int
+    statements 37
+
+9. [EndDevice > EndDeviceFunctions] clear single
+    ticked [unbounded, inverse-single], numbers [0, n, 0, 1]
+    can be changed [reference, require, single, unbounded, inverse-require, minimum, maximum, inverse-minimum]
+    classes [[ ] EndDeviceFunction, [x] ComFunction, [ ] SimpleEndDeviceFunction]
+    outline ComFunction (EndDeviceFunction); EndDevice (isVirtual 0..1, EndDeviceFunctions 0..n (ComFunction)); EndDeviceFunction; SimpleEndDeviceFunction (EndDeviceFunction)
+    - EndDevice / cim:EndDevice.EndDeviceFunctions  owl:maxCardinality "1"^^xsd:int
+    statements 33
+
+10. [EndDevice > EndDeviceFunctions] clear unbounded
+    ticked [single, inverse-single], numbers [0, 1, 0, 1]
+    can be changed [reference, require, single, unbounded, inverse-require, minimum, maximum, inverse-minimum]
+    classes [[ ] EndDeviceFunction, [x] ComFunction, [ ] SimpleEndDeviceFunction]
+    outline ComFunction (EndDeviceFunction); EndDevice (isVirtual 0..1, EndDeviceFunctions 0..1 (ComFunction)); EndDeviceFunction; SimpleEndDeviceFunction (EndDeviceFunction)
+    + EndDevice / cim:EndDevice.EndDeviceFunctions  owl:maxCardinality "1"^^xsd:int
+    statements 37
+
+11. [EndDevice > EndDeviceFunctions] tick reference
+    ticked [reference, single, inverse-single], numbers [0, 1, 0, 1]
+    can be changed [reference, require, single, unbounded, inverse-require, minimum, maximum, inverse-minimum]
+    classes [[ ] EndDeviceFunction, [x] ComFunction, [ ] SimpleEndDeviceFunction]
+    outline ComFunction (EndDeviceFunction); EndDevice (isVirtual 0..1, EndDeviceFunctions 0..1 (ComFunction)); EndDeviceFunction; SimpleEndDeviceFunction (EndDeviceFunction)
+    + EndDevice / cim:EndDevice.EndDeviceFunctions  stereotype uml:byreference
+    statements 38
+
+12. [EndDevice > EndDeviceFunctions] clear reference
+    ticked [single, inverse-single], numbers [0, 1, 0, 1]
+    can be changed [reference, require, single, unbounded, inverse-require, minimum, maximum, inverse-minimum]
+    classes [[ ] EndDeviceFunction, [x] ComFunction, [ ] SimpleEndDeviceFunction]
+    outline ComFunction (EndDeviceFunction); EndDevice (isVirtual 0..1, EndDeviceFunctions 0..1 (ComFunction)); EndDeviceFunction; SimpleEndDeviceFunction (EndDeviceFunction)
+    - EndDevice / cim:EndDevice.EndDeviceFunctions  stereotype uml:byreference
+    statements 37
+
+13. [EndDevice > EndDeviceFunctions] tick the associated class SimpleEndDeviceFunction
+    ticked [single, inverse-single], numbers [0, 1, 0, 1]
+    can be changed [reference, require, single, unbounded, inverse-require, minimum, maximum, inverse-minimum]
+    classes [[ ] EndDeviceFunction, [x] ComFunction, [x] SimpleEndDeviceFunction]
+    outline ComFunction (EndDeviceFunction); EndDevice (isVirtual 0..1, EndDeviceFunctions 0..1 (ComFunction, SimpleEndDeviceFunction)); EndDeviceFunction; SimpleEndDeviceFunction (EndDeviceFunction)
+    - EndDevice / cim:EndDevice.EndDeviceFunctions  owl:unionOf [ComFunction]
+    + EndDevice / cim:EndDevice.EndDeviceFunctions  owl:unionOf [SimpleEndDeviceFunction, ComFunction]
+    statements 39
+
+14. [EndDevice > EndDeviceFunctions] clear the associated class ComFunction
+    ticked [single, inverse-single], numbers [0, 1, 0, 1]
+    can be changed [reference, require, single, unbounded, inverse-require, minimum, maximum, inverse-minimum]
+    classes [[ ] EndDeviceFunction, [ ] ComFunction, [x] SimpleEndDeviceFunction]
+    outline ComFunction (EndDeviceFunction); EndDevice (isVirtual 0..1, EndDeviceFunctions 0..1 (SimpleEndDeviceFunction)); EndDeviceFunction; SimpleEndDeviceFunction (EndDeviceFunction)
+    - EndDevice / cim:EndDevice.EndDeviceFunctions  owl:unionOf [SimpleEndDeviceFunction, ComFunction]
+    + EndDevice / cim:EndDevice.EndDeviceFunctions  owl:unionOf [SimpleEndDeviceFunction]
+    statements 37
+
+15. [EndDevice > isVirtual] tick require
+    ticked [require, single], numbers [1, 1, , ]
+    can be changed [require, minimum]
+    classes []
+    outline ComFunction (EndDeviceFunction); EndDevice (isVirtual 1..1, EndDeviceFunctions 0..1 (SimpleEndDeviceFunction)); EndDeviceFunction; SimpleEndDeviceFunction (EndDeviceFunction)
+    + EndDevice / cim:EndDevice.isVirtual  owl:minCardinality "1"^^xsd:int
+    statements 41
+
+save
+    outline ComFunction (EndDeviceFunction); EndDevice (isVirtual 1..1, EndDeviceFunctions 0..1 (SimpleEndDeviceFunction)); EndDeviceFunction; SimpleEndDeviceFunction (EndDeviceFunction)
+
+the whole profile
+    <http://example.com/StepsXSD>  owl:imports <http://iec.ch/TC57/CIM100>
+    <http://example.com/StepsXSD>  rdf:type owl:Ontology
+    <http://example.com/StepsXSD>  rdfs:label "StepsXSD"
+    ComFunction  rdf:type owl:Class
+    ComFunction  schema class cim:ComFunction
+    ComFunction  superclass EndDeviceFunction
+    EndDevice  rdf:type owl:Class
+    EndDevice  schema class cim:EndDevice
+    EndDevice  stereotype uml:concrete
+    EndDevice / cim:EndDevice.EndDeviceFunctions  owl:allValuesFrom (anonymous)
+    EndDevice / cim:EndDevice.EndDeviceFunctions  owl:maxCardinality "1"^^xsd:int
+    EndDevice / cim:EndDevice.EndDeviceFunctions  owl:unionOf [SimpleEndDeviceFunction]
+    EndDevice / cim:EndDevice.EndDeviceFunctions  rdf:type owl:Class
+    EndDevice / cim:EndDevice.EndDeviceFunctions  rdfs:label "EndDeviceFunctions"
+    EndDevice / cim:EndDevice.EndDeviceFunctions  schema class cim:EndDeviceFunction
+    EndDevice / cim:EndDevice.isVirtual  owl:allValuesFrom (anonymous)
+    EndDevice / cim:EndDevice.isVirtual  owl:equivalentClass xsd:boolean
+    EndDevice / cim:EndDevice.isVirtual  owl:minCardinality "1"^^xsd:int
+    EndDevice / cim:EndDevice.isVirtual  rdf:type rdfs:Datatype
+    EndDevice / cim:EndDevice.isVirtual  rdfs:label "isVirtual"
+    EndDevice / cim:EndDevice.isVirtual  stereotype uml:attribute
+    EndDeviceFunction  rdf:type owl:Class
+    EndDeviceFunction  schema class cim:EndDeviceFunction
+    SimpleEndDeviceFunction  rdf:type owl:Class
+    SimpleEndDeviceFunction  schema class cim:SimpleEndDeviceFunction
+    SimpleEndDeviceFunction  superclass EndDeviceFunction
+    owl:Thing  rdf:type owl:Class
+    statements 41

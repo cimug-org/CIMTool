@@ -1,0 +1,113 @@
+X5-SeveralProfileClasses
+
+start
+    statements 24
+
+1. [the profile] add ComFunction
+    offered [Class: ComFunction, Class: ConnectDisconnectFunction, Class: IdentifiedObject, Class: Meter, Class: SimpleEndDeviceFunction, Class: UsagePoint, Compound: ElectronicAddress, Enumeration: EndDeviceKind]
+    outline ComFunction (EndDeviceFunction); EndDevice (isVirtual 0..1, EndDeviceFunctions 0..n); EndDeviceFunction
+    + ComFunction  rdf:type owl:Class
+    + ComFunction  schema class cim:ComFunction
+    + ComFunction  superclass EndDeviceFunction
+    statements 27
+
+2. [the profile] add ComFunction
+    offered [Class: ComFunction, Class: ConnectDisconnectFunction, Class: EndDevice, Class: EndDeviceFunction, Class: IdentifiedObject, Class: Meter, Class: SimpleEndDeviceFunction, Class: UsagePoint, Compound: ElectronicAddress, Enumeration: EndDeviceKind]
+    outline ComFunction (EndDeviceFunction); ComFunction1; EndDevice (isVirtual 0..1, EndDeviceFunctions 0..n); EndDeviceFunction
+    + ComFunction1  rdf:type owl:Class
+    + ComFunction1  schema class cim:ComFunction
+    statements 29
+
+3. [EndDevice > EndDeviceFunctions] tick the associated class ComFunction1
+    ticked [unbounded, inverse-single], numbers [0, n, 0, 1]
+    can be changed [reference, require, single, unbounded, inverse-require, minimum, maximum, inverse-minimum]
+    classes [[x] ComFunction1, [ ] EndDeviceFunction, [ ] ComFunction]
+    outline ComFunction (EndDeviceFunction); ComFunction1; EndDevice (isVirtual 0..1, EndDeviceFunctions 0..n (ComFunction1)); EndDeviceFunction
+    + EndDevice / cim:EndDevice.EndDeviceFunctions  owl:unionOf [ComFunction1]
+    statements 32
+
+4. [EndDevice > EndDeviceFunctions] tick the associated class ComFunction
+    ticked [unbounded, inverse-single], numbers [0, n, 0, 1]
+    can be changed [reference, require, single, unbounded, inverse-require, minimum, maximum, inverse-minimum]
+    classes [[x] ComFunction1, [ ] EndDeviceFunction, [x] ComFunction]
+    outline ComFunction (EndDeviceFunction); ComFunction1; EndDevice (isVirtual 0..1, EndDeviceFunctions 0..n (ComFunction, ComFunction1)); EndDeviceFunction
+    - EndDevice / cim:EndDevice.EndDeviceFunctions  owl:unionOf [ComFunction1]
+    + EndDevice / cim:EndDevice.EndDeviceFunctions  owl:unionOf [ComFunction, ComFunction1]
+    statements 34
+
+5. [EndDevice > EndDeviceFunctions] clear the associated class ComFunction1
+    ticked [unbounded, inverse-single], numbers [0, n, 0, 1]
+    can be changed [reference, require, single, unbounded, inverse-require, minimum, maximum, inverse-minimum]
+    classes [[ ] ComFunction1, [ ] EndDeviceFunction, [x] ComFunction]
+    outline ComFunction (EndDeviceFunction); ComFunction1; EndDevice (isVirtual 0..1, EndDeviceFunctions 0..n (ComFunction)); EndDeviceFunction
+    - EndDevice / cim:EndDevice.EndDeviceFunctions  owl:unionOf [ComFunction, ComFunction1]
+    + EndDevice / cim:EndDevice.EndDeviceFunctions  owl:unionOf [ComFunction]
+    statements 32
+
+6. [the profile] add IdentifiedObject
+    offered [Class: ComFunction, Class: ConnectDisconnectFunction, Class: EndDevice, Class: EndDeviceFunction, Class: IdentifiedObject, Class: Meter, Class: SimpleEndDeviceFunction, Class: UsagePoint, Compound: ElectronicAddress, Enumeration: EndDeviceKind]
+    outline ComFunction (EndDeviceFunction); ComFunction1; EndDevice (IdentifiedObject, isVirtual 0..1, EndDeviceFunctions 0..n (ComFunction)); EndDeviceFunction (IdentifiedObject); IdentifiedObject
+    + EndDevice  superclass IdentifiedObject
+    + EndDeviceFunction  superclass IdentifiedObject
+    + IdentifiedObject  rdf:type owl:Class
+    + IdentifiedObject  schema class cim:IdentifiedObject
+    statements 36
+
+7. [the profile] add IdentifiedObject
+    offered [Class: ComFunction, Class: ConnectDisconnectFunction, Class: EndDevice, Class: EndDeviceFunction, Class: IdentifiedObject, Class: Meter, Class: SimpleEndDeviceFunction, Class: UsagePoint, Compound: ElectronicAddress, Enumeration: EndDeviceKind]
+    outline ComFunction (EndDeviceFunction); ComFunction1; EndDevice (IdentifiedObject, isVirtual 0..1, EndDeviceFunctions 0..n (ComFunction)); EndDeviceFunction (IdentifiedObject); IdentifiedObject; IdentifiedObject1
+    + IdentifiedObject1  rdf:type owl:Class
+    + IdentifiedObject1  schema class cim:IdentifiedObject
+    statements 38
+
+8. [EndDevice] tick the superclass IdentifiedObject1
+    ticked [concrete, unbounded], numbers [0, n, , ]
+    can be changed [concrete, description, require, single, unbounded, minimum, maximum]
+    classes [[ ] IdentifiedObject, [x] IdentifiedObject1]
+    outline ComFunction (EndDeviceFunction); ComFunction1; EndDevice (IdentifiedObject1, isVirtual 0..1, EndDeviceFunctions 0..n (ComFunction)); EndDeviceFunction (IdentifiedObject); IdentifiedObject; IdentifiedObject1
+    - EndDevice  superclass IdentifiedObject
+    + EndDevice  superclass IdentifiedObject1
+    statements 38
+
+9. [EndDevice] clear the superclass IdentifiedObject1
+    ticked [concrete, unbounded], numbers [0, n, , ]
+    can be changed [concrete, description, require, single, unbounded, minimum, maximum]
+    classes [[ ] IdentifiedObject, [ ] IdentifiedObject1]
+    outline ComFunction (EndDeviceFunction); ComFunction1; EndDevice (isVirtual 0..1, EndDeviceFunctions 0..n (ComFunction)); EndDeviceFunction (IdentifiedObject); IdentifiedObject; IdentifiedObject1
+    - EndDevice  superclass IdentifiedObject1
+    statements 37
+
+save
+    outline ComFunction (EndDeviceFunction); ComFunction1; EndDevice (isVirtual 0..1, EndDeviceFunctions 0..n (ComFunction)); EndDeviceFunction (IdentifiedObject); IdentifiedObject; IdentifiedObject1
+
+the whole profile
+    <http://example.com/StepsXSD>  owl:imports <http://iec.ch/TC57/CIM100>
+    <http://example.com/StepsXSD>  rdf:type owl:Ontology
+    <http://example.com/StepsXSD>  rdfs:label "StepsXSD"
+    ComFunction  rdf:type owl:Class
+    ComFunction  schema class cim:ComFunction
+    ComFunction  superclass EndDeviceFunction
+    ComFunction1  rdf:type owl:Class
+    ComFunction1  schema class cim:ComFunction
+    EndDevice  rdf:type owl:Class
+    EndDevice  schema class cim:EndDevice
+    EndDevice  stereotype uml:concrete
+    EndDevice / cim:EndDevice.EndDeviceFunctions  owl:allValuesFrom (anonymous)
+    EndDevice / cim:EndDevice.EndDeviceFunctions  owl:unionOf [ComFunction]
+    EndDevice / cim:EndDevice.EndDeviceFunctions  rdf:type owl:Class
+    EndDevice / cim:EndDevice.EndDeviceFunctions  rdfs:label "EndDeviceFunctions"
+    EndDevice / cim:EndDevice.EndDeviceFunctions  schema class cim:EndDeviceFunction
+    EndDevice / cim:EndDevice.isVirtual  owl:allValuesFrom (anonymous)
+    EndDevice / cim:EndDevice.isVirtual  owl:equivalentClass xsd:boolean
+    EndDevice / cim:EndDevice.isVirtual  rdf:type rdfs:Datatype
+    EndDevice / cim:EndDevice.isVirtual  rdfs:label "isVirtual"
+    EndDevice / cim:EndDevice.isVirtual  stereotype uml:attribute
+    EndDeviceFunction  rdf:type owl:Class
+    EndDeviceFunction  schema class cim:EndDeviceFunction
+    EndDeviceFunction  superclass IdentifiedObject
+    IdentifiedObject  rdf:type owl:Class
+    IdentifiedObject  schema class cim:IdentifiedObject
+    IdentifiedObject1  rdf:type owl:Class
+    IdentifiedObject1  schema class cim:IdentifiedObject
+    owl:Thing  rdf:type owl:Class
+    statements 37

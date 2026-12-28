@@ -1,0 +1,89 @@
+X4-Enumerations
+
+start
+    statements 24
+
+1. [the profile] add EndDeviceKind
+    offered [Class: ComFunction, Class: ConnectDisconnectFunction, Class: IdentifiedObject, Class: Meter, Class: SimpleEndDeviceFunction, Class: UsagePoint, Compound: ElectronicAddress, Enumeration: EndDeviceKind]
+    outline EndDevice (isVirtual 0..1, EndDeviceFunctions 0..n); EndDeviceFunction; EndDeviceKind (meter, relay, sensor)
+    + EndDeviceKind  rdf:type owl:Class
+    + EndDeviceKind  schema class cim:EndDeviceKind
+    + EndDeviceKind  stereotype uml:enumeration
+    statements 27
+
+2. [EndDeviceKind] remove sensor
+    outline EndDevice (isVirtual 0..1, EndDeviceFunctions 0..n); EndDeviceFunction; EndDeviceKind (meter, relay)
+    + EndDeviceKind  owl:oneOf [cim:EndDeviceKind.meter, cim:EndDeviceKind.relay]
+    statements 32
+
+3. [EndDevice] add EndDevice.kind
+    offered [electronicAddress: ElectronicAddress, kind: EndDeviceKind, UsagePoint]
+    outline EndDevice (isVirtual 0..1, kind 0..1, EndDeviceFunctions 0..n); EndDeviceFunction; EndDeviceKind (meter, relay)
+    + EndDevice / cim:EndDevice.kind  owl:allValuesFrom (anonymous)
+    + EndDevice / cim:EndDevice.kind  rdf:type owl:Class
+    + EndDevice / cim:EndDevice.kind  rdfs:label "kind"
+    + EndDevice / cim:EndDevice.kind  schema class cim:EndDeviceKind
+    + EndDevice / cim:EndDevice.kind  stereotype uml:attribute
+    + EndDevice / cim:EndDevice.kind  stereotype uml:enumeration
+    statements 41
+
+4. [EndDevice > kind] add the local class EndDeviceKind
+    offered [Enumeration: EndDeviceKind]
+    outline EndDevice (isVirtual 0..1, kind 0..1 (EndDeviceKind (meter, relay, sensor)), EndDeviceFunctions 0..n); EndDeviceFunction; EndDeviceKind (meter, relay)
+    + EndDevice / cim:EndDevice.kind  owl:unionOf [local cim:EndDeviceKind]
+    + EndDevice / cim:EndDevice.kind / local cim:EndDeviceKind  rdf:type owl:Class
+    + EndDevice / cim:EndDevice.kind / local cim:EndDeviceKind  rdfs:label "EndDeviceKind"
+    + EndDevice / cim:EndDevice.kind / local cim:EndDeviceKind  schema class cim:EndDeviceKind
+    + EndDevice / cim:EndDevice.kind / local cim:EndDeviceKind  stereotype uml:enumeration
+    statements 48
+
+5. [EndDevice > kind > EndDeviceKind] remove relay
+    outline EndDevice (isVirtual 0..1, kind 0..1 (EndDeviceKind (meter, sensor)), EndDeviceFunctions 0..n); EndDeviceFunction; EndDeviceKind (meter, relay)
+    + EndDevice / cim:EndDevice.kind / local cim:EndDeviceKind  owl:oneOf [cim:EndDeviceKind.meter, cim:EndDeviceKind.sensor]
+    statements 53
+
+6. [EndDevice > kind > EndDeviceKind] remove sensor
+    outline EndDevice (isVirtual 0..1, kind 0..1 (EndDeviceKind (meter)), EndDeviceFunctions 0..n); EndDeviceFunction; EndDeviceKind (meter, relay)
+    - EndDevice / cim:EndDevice.kind / local cim:EndDeviceKind  owl:oneOf [cim:EndDeviceKind.meter, cim:EndDeviceKind.sensor]
+    + EndDevice / cim:EndDevice.kind / local cim:EndDeviceKind  owl:oneOf [cim:EndDeviceKind.meter]
+    statements 51
+
+save
+    outline EndDevice (isVirtual 0..1, kind 0..1 (EndDeviceKind (meter)), EndDeviceFunctions 0..n); EndDeviceFunction; EndDeviceKind (meter, relay)
+
+the whole profile
+    <http://example.com/StepsXSD>  owl:imports <http://iec.ch/TC57/CIM100>
+    <http://example.com/StepsXSD>  rdf:type owl:Ontology
+    <http://example.com/StepsXSD>  rdfs:label "StepsXSD"
+    EndDevice  rdf:type owl:Class
+    EndDevice  schema class cim:EndDevice
+    EndDevice  stereotype uml:concrete
+    EndDevice / cim:EndDevice.EndDeviceFunctions  owl:allValuesFrom (anonymous)
+    EndDevice / cim:EndDevice.EndDeviceFunctions  rdf:type owl:Class
+    EndDevice / cim:EndDevice.EndDeviceFunctions  rdfs:label "EndDeviceFunctions"
+    EndDevice / cim:EndDevice.EndDeviceFunctions  schema class cim:EndDeviceFunction
+    EndDevice / cim:EndDevice.isVirtual  owl:allValuesFrom (anonymous)
+    EndDevice / cim:EndDevice.isVirtual  owl:equivalentClass xsd:boolean
+    EndDevice / cim:EndDevice.isVirtual  rdf:type rdfs:Datatype
+    EndDevice / cim:EndDevice.isVirtual  rdfs:label "isVirtual"
+    EndDevice / cim:EndDevice.isVirtual  stereotype uml:attribute
+    EndDevice / cim:EndDevice.kind  owl:allValuesFrom (anonymous)
+    EndDevice / cim:EndDevice.kind  owl:unionOf [local cim:EndDeviceKind]
+    EndDevice / cim:EndDevice.kind  rdf:type owl:Class
+    EndDevice / cim:EndDevice.kind  rdfs:label "kind"
+    EndDevice / cim:EndDevice.kind  schema class cim:EndDeviceKind
+    EndDevice / cim:EndDevice.kind  stereotype uml:attribute
+    EndDevice / cim:EndDevice.kind  stereotype uml:enumeration
+    EndDevice / cim:EndDevice.kind / local cim:EndDeviceKind  owl:oneOf [cim:EndDeviceKind.meter]
+    EndDevice / cim:EndDevice.kind / local cim:EndDeviceKind  rdf:type owl:Class
+    EndDevice / cim:EndDevice.kind / local cim:EndDeviceKind  rdfs:label "EndDeviceKind"
+    EndDevice / cim:EndDevice.kind / local cim:EndDeviceKind  schema class cim:EndDeviceKind
+    EndDevice / cim:EndDevice.kind / local cim:EndDeviceKind  stereotype uml:enumeration
+    EndDeviceFunction  rdf:type owl:Class
+    EndDeviceFunction  schema class cim:EndDeviceFunction
+    EndDeviceKind  owl:oneOf [cim:EndDeviceKind.meter, cim:EndDeviceKind.relay]
+    EndDeviceKind  rdf:type owl:Class
+    EndDeviceKind  schema class cim:EndDeviceKind
+    EndDeviceKind  stereotype uml:enumeration
+    owl:Thing  rdf:type owl:Class
+    statements 51
