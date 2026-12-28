@@ -22,6 +22,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 import com.hp.hpl.jena.vocabulary.OWL;
 import com.hp.hpl.jena.vocabulary.RDFS;
 
+import au.com.langdale.cimutil.test.ProfileEditorSteps;
 import au.com.langdale.cimutil.test.TestProjects;
 import au.com.langdale.kena.Composition;
 import au.com.langdale.kena.ModelFactory;
@@ -43,6 +44,9 @@ import au.com.langdale.xmi.UML;
  * an owl:unionOf, anonymous classes, attributes whose type is a compound or
  * enumeration, and clearing a stereotype set where it does not belong are
  * covered too (issue #462).
+ *
+ * The rules are the same for every profile, whatever is generated from it (XSD,
+ * JSON Schema or RDFS), so no case depends on the target of its profile.
  */
 public class ProfileStereotypesTest {
 
@@ -112,16 +116,11 @@ public class ProfileStereotypesTest {
 	public void anAssociationAddedOnItsOwnIsAnAssociation() throws Exception {
 		// added to a profile class without the class it refers to, as the
 		// 'Add/Remove' tab's single-arrow button does, its range has no
-		// owl:unionOf (issue #462)
-		OntModel profile = ModelFactory.createMem();
-		profile.createIndividual("http://example.com/profile", profile.createResource(OWL.Ontology.getURI()));
-		OntModel full = Composition.merge(profile, TestProjects.sampleSchema());
-		Refactory refactory = new Refactory(profile, full);
-		ProfileClass endDevice = new ProfileClass(
-				refactory.createProfileClass(full.createResource(TestProjects.CIM100 + "EndDevice"), false),
-				refactory.getNamespace());
-		OntResource range = endDevice.createAllValuesFrom(full.createResource(TestProjects.CIM100 + "EndDevice.EndDeviceInfo"),
-				new SelectionOptions());
+		// owl:unionOf (issue #462). An XSD profile, for which 'preserve' is used
+		ProfileEditorSteps editor = new ProfileEditorSteps(TestProjects.emptyProfile(NS), TestProjects.sampleSchema());
+		editor.add(TestProjects.CIM100 + "EndDevice").select("EndDevice");
+		editor.add(TestProjects.CIM100 + "EndDevice.EndDeviceInfo").select("EndDevice", "EndDeviceInfo");
+		OntResource range = editor.selected().getSubject();
 		assertFalse(range.hasProperty(OWL.unionOf), "the range has no owl:unionOf");
 		assertEquals(names(COMMON, "byreference", "preserve"), editable(range));
 	}

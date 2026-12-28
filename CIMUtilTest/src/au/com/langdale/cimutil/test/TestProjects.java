@@ -63,6 +63,9 @@ import au.com.langdale.profiles.cl.CLISettings;
  * attribute uses 'mainAddress' on 'Location' and 'Location1', with the
  * byreference stereotype set on each property of 'EndDevice1' and
  * 'Location1'.</li>
+ * <li><b>Steps schema</b>: a small XMI schema with names from the CIM, in
+ * {@code CIMToolTest/CIMToolTestFiles/ProfileEditorSteps}, imported with the
+ * namespace that a test gives. For tests that edit a profile step by step.</li>
  * </ul>
  *
  * <p>
@@ -85,6 +88,9 @@ public final class TestProjects {
 	public static final String CIM100 = "http://iec.ch/TC57/CIM100#";
 	public static final String CIM100_EUROPEAN = "http://iec.ch/TC57/CIM100-European#";
 	public static final String SAMPLE_PROFILE_NAMESPACE = "http://example.com/CIMUtilTest/SampleProfile#";
+
+	/** The files of {@code ProfileEditorStepsTest}, below the repository root. */
+	static final String STEPS_FILES = "CIMToolTest/CIMToolTestFiles/ProfileEditorSteps";
 
 	private static final String TEST_FILES_ZIP = "CIMToolTest/CIMToolTestFiles/CIMToolTestFiles-CGMES.zip";
 
@@ -267,6 +273,37 @@ public final class TestProjects {
 			folder = folder.getParent();
 		assumeTrue(folder != null, "not run from within a CIMTool repository checkout containing " + TEST_FILES_ZIP);
 		return folder;
+	}
+
+	/**
+	 * The small schema of {@code ProfileEditorStepsTest}, imported as the CLI and
+	 * the New Project wizard import an XMI file.
+	 *
+	 * @param project   an empty folder for the project
+	 * @param namespace the namespace to import the schema with
+	 */
+	public static OntModel stepsSchema(Path project, String namespace) throws Exception {
+		Files.createDirectories(project.resolve("Schema"));
+		Files.copy(repositoryRoot().resolve(STEPS_FILES).resolve("Steps.xmi"), project.resolve("Schema/Steps.xmi"));
+		Files.writeString(project.resolve(".cimtool-settings"),
+				"@prefix project: <http://cimtoole.langdale.com.au/2009/project/> .\n"
+						+ "@prefix tool: <http://cimtoole.langdale.com.au/2009/setting#> .\n\n"
+						+ "project: tool:merge_shadow_extensions \"true\" ;\n"
+						+ "        tool:self_heal_on_import \"true\" .\n\n"
+						+ "<http://cimtoole.langdale.com.au/2009/project/Schema/Steps.xmi>\n"
+						+ "        tool:schema_namespace \"" + namespace + "\" .\n",
+				StandardCharsets.UTF_8);
+		File folder = project.toFile();
+		CLISettings settings = new CLISettings(folder);
+		return new CLISchemaParser(settings, folder).parse(settings.getSchemaFiles().get(0));
+	}
+
+	/** A new profile that has a header and no classes yet. */
+	public static OntModel emptyProfile(String namespace) {
+		OntModel profile = ModelFactory.createMem();
+		String uri = namespace.substring(0, namespace.length() - 1);
+		profile.createIndividual(uri, profile.createResource(OWL.Ontology.getURI()));
+		return profile;
 	}
 
 	/** The ProfileP1 profile as the given CIMTool release saved it. */

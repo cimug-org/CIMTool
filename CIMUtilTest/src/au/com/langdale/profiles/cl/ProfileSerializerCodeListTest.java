@@ -7,7 +7,6 @@ package au.com.langdale.profiles.cl;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.io.File;
-import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
@@ -19,19 +18,10 @@ import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.NodeList;
 
-import com.hp.hpl.jena.vocabulary.OWL;
-
 import au.com.langdale.cimutil.test.NoNetwork;
+import au.com.langdale.cimutil.test.ProfileEditorSteps;
+import au.com.langdale.cimutil.test.ProfileEditorSteps.Option;
 import au.com.langdale.cimutil.test.TestProjects;
-import au.com.langdale.jena.ModelWriter;
-import au.com.langdale.kena.Composition;
-import au.com.langdale.kena.Format;
-import au.com.langdale.kena.ModelFactory;
-import au.com.langdale.kena.OntModel;
-import au.com.langdale.kena.OntResource;
-import au.com.langdale.profiles.ProfileClass;
-import au.com.langdale.profiles.Refactory;
-import au.com.langdale.profiles.SelectionOptions;
 import au.com.langdale.xmi.UML;
 
 /**
@@ -43,8 +33,8 @@ import au.com.langdale.xmi.UML;
  * profile XML as one 'SimpleEnumerated' element carrying the attribute's
  * stereotypes. The codelist stereotype is set on the enumeration, so it is
  * carried onto that element too. Profiles made earlier may carry it on the
- * attribute instead, and are written as before. The profile is built from the
- * sample project's schema the way the 'Add/Remove' tab builds it, with
+ * attribute instead, and are written as before. The XSD profile is made from the
+ * sample project's schema with the steps of the profile editor, with
  * 'SynchronousMachine.coolantType' restricted to 'air' and 'water'.
  * </p>
  */
@@ -95,34 +85,22 @@ class ProfileSerializerCodeListTest {
 	 * on the attribute, on both or on neither, and writes its profile XML.
 	 */
 	private static Document serialize(Path temp, boolean onEnumeration, boolean onAttribute) throws Exception {
-		OntModel schema = TestProjects.sampleSchema();
-		OntModel profile = ModelFactory.createMem();
-		String namespace = TestProjects.SAMPLE_PROFILE_NAMESPACE;
-		profile.createIndividual(namespace.substring(0, namespace.length() - 1),
-				profile.createResource(OWL.Ontology.getURI()));
-		OntModel full = Composition.merge(profile, schema);
-		Refactory refactory = new Refactory(profile, full);
-
-		ProfileClass machine = new ProfileClass(
-				refactory.createProfileClass(full.createResource(CIM + "SynchronousMachine"), true),
-				refactory.getNamespace());
-		OntResource prop = full.createResource(CIM + "SynchronousMachine.coolantType");
-		machine.createAllValuesFrom(prop, new SelectionOptions());
-		ProfileClass range = machine.getPropertyInfo(prop).createProfileClass();
-		ProfileClass local = new ProfileClass(range.createUnionMember(full.createResource(CIM + "CoolantType")),
-				machine.getNamespace());
-		local.addIndividual(full.createResource(CIM + "CoolantType.air"));
-		local.addIndividual(full.createResource(CIM + "CoolantType.water"));
+		ProfileEditorSteps editor = new ProfileEditorSteps(
+				TestProjects.emptyProfile(TestProjects.SAMPLE_PROFILE_NAMESPACE), TestProjects.sampleSchema());
+		editor.add(CIM + "SynchronousMachine", Option.CONCRETE).select("SynchronousMachine");
+		editor.add(CIM + "SynchronousMachine.coolantType").select("SynchronousMachine", "coolantType");
+		editor.addLocalClass(CIM + "CoolantType").select("SynchronousMachine", "coolantType", "CoolantType");
+		editor.removeAllValuesExcept("air", "water");
 		if (onEnumeration)
-			local.setStereotype(UML.codelist, true);
+			editor.stereotype(UML.codelist.getURI(), true);
 		if (onAttribute)
-			range.setStereotype(UML.codelist, true);
+			// 2.3.1 let a user set it here, and the editor no longer does
+			editor.select("SynchronousMachine", "coolantType").selected().getSubject().addProperty(UML.hasStereotype,
+					UML.codelist);
 
 		File file = temp.resolve("Profiles").resolve("CodeList.owl").toFile();
 		file.getParentFile().mkdirs();
-		try (OutputStream out = Files.newOutputStream(file.toPath())) {
-			ModelWriter.write(profile, namespace, true, Format.RDF_XML_ABBREV.toFormat(), out, null);
-		}
+		Files.write(file.toPath(), editor.save());
 
 		CLIProfileTransformer transformer = TestProjects.sample();
 		transformer.setProfile(file);

@@ -10,14 +10,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
-import com.hp.hpl.jena.vocabulary.OWL;
-
+import au.com.langdale.cimutil.test.ProfileEditorSteps;
+import au.com.langdale.cimutil.test.ProfileEditorSteps.Option;
 import au.com.langdale.cimutil.test.TestProjects;
 import au.com.langdale.kena.Composition;
-import au.com.langdale.kena.ModelFactory;
 import au.com.langdale.kena.OntModel;
 import au.com.langdale.kena.OntResource;
-import au.com.langdale.kena.ResIterator;
 import au.com.langdale.xmi.UML;
 
 /**
@@ -25,12 +23,13 @@ import au.com.langdale.xmi.UML;
  * stereotype to associations only, and never to attributes, whatever their
  * type (issue #462).
  * 
- * The 'Add/Remove' tab's option is checked on the CGMES CIM17 schema's
- * 'EndDevice', with its compound attribute 'electronicAddress', its enumeration
- * attribute 'kind' and its association 'EndDeviceInfo', each added the way the
- * tab's two add buttons add it: on its own, or together with the class it
- * refers to. The Repair and Reorganize wizard's option is checked on the
- * ProfileP1 profiles that CIMTool 1.9.7, 2.3.1 and 2.4.0 saved.
+ * The 'Add/Remove' tab's option is checked in RDFS profiles made here, on the
+ * CGMES CIM17 schema's 'Asset', with its compound attribute
+ * 'electronicAddress' and its enumeration attribute 'kind', and on the
+ * association 'EndDeviceInfo' of 'EndDevice', each added with the tab's two add
+ * buttons: on its own, or together with the class it refers to. The Repair and
+ * Reorganize wizard's option is checked on the ProfileP1 profiles that CIMTool
+ * 1.9.7, 2.3.1 and 2.4.0 saved.
  */
 public class ProfileClassByReferenceTest {
 
@@ -70,29 +69,19 @@ public class ProfileClassByReferenceTest {
 	}
 
 	/**
-	 * Adds a property of 'EndDevice' to a profile with the by-reference option
-	 * checked, and returns its range in the profile.
+	 * Adds a property to a profile with the by-reference option ticked, and
+	 * returns its range in the profile.
 	 */
 	private static OntResource addByReference(String property, boolean withClass) throws Exception {
-		OntModel profile = ModelFactory.createMem();
-		profile.createIndividual("http://example.com/profile", profile.createResource(OWL.Ontology.getURI()));
-		OntModel full = Composition.merge(profile, TestProjects.sampleSchema());
-		Refactory refactory = new Refactory(profile, full);
-		ProfileClass profileClass = new ProfileClass(
-				refactory.createProfileClass(full.createResource(TestProjects.CIM100 + "EndDevice"), false),
-				refactory.getNamespace());
-		SelectionOptions options = new SelectionOptions(SelectionOption.ByReference);
-		OntResource prop = full.createResource(TestProjects.CIM100 + property);
-		profileClass.createAllValuesFrom(prop, options);
+		String owner = property.substring(0, property.indexOf('.'));
+		ProfileEditorSteps editor = new ProfileEditorSteps(TestProjects.emptyProfile("http://example.com/profile#"),
+				TestProjects.sampleSchema());
+		editor.add(TestProjects.CIM100 + owner).select(owner);
 		if (withClass)
-			refactory.createDefaultRange(profileClass, prop, options);
-		for (ResIterator it = profile.listSubjectsWithProperty(OWL.onProperty,
-				profile.createResource(TestProjects.CIM100 + property)); it.hasNext();) {
-			OntResource range = it.nextResource().getResource(OWL.allValuesFrom);
-			if (range != null)
-				return range;
-		}
-		throw new AssertionError("the profile restricts the range of " + property);
+			editor.addWithMembers(TestProjects.CIM100 + property, Option.BY_REFERENCE);
+		else
+			editor.add(TestProjects.CIM100 + property, Option.BY_REFERENCE);
+		return TestProjects.range(editor.profile(), owner, property);
 	}
 
 	private static boolean byReference(OntModel profile, String owner, String property) {

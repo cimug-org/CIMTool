@@ -13,7 +13,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.ByteArrayInputStream;
-import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -42,8 +41,6 @@ import au.com.langdale.kena.OntModel;
 import au.com.langdale.kena.OntResource;
 import au.com.langdale.profiles.ProfileModel;
 import au.com.langdale.profiles.Refactory;
-import au.com.langdale.profiles.cl.CLISchemaParser;
-import au.com.langdale.profiles.cl.CLISettings;
 import au.com.langdale.xmi.UML;
 
 /**
@@ -62,7 +59,6 @@ import au.com.langdale.xmi.UML;
 class ProfileEditorStepsTest {
 
 	private static final String CIM = ProfileEditorSequences.CIM;
-	private static final String FILES = "CIMToolTest/CIMToolTestFiles/ProfileEditorSteps";
 	private static final String SCREEN_TEST_PACKAGE = "CIMToolTest/src/au/com/langdale/cimtoole/test";
 	private static final String STEPS_TEST_PACKAGE = "CIMUtilTest/src/au/com/langdale/cimutil/test";
 	private static final String MADE_WITH_A_FAULT = "HollowClass.owl";
@@ -73,20 +69,8 @@ class ProfileEditorStepsTest {
 
 	@BeforeAll
 	static void readTheSchema(@TempDir Path project) throws Exception {
-		files = TestProjects.repositoryRoot().resolve(FILES);
-		Files.createDirectories(project.resolve("Schema"));
-		Files.copy(files.resolve("Steps.xmi"), project.resolve("Schema/Steps.xmi"));
-		Files.writeString(project.resolve(".cimtool-settings"),
-				"@prefix project: <http://cimtoole.langdale.com.au/2009/project/> .\n"
-						+ "@prefix tool: <http://cimtoole.langdale.com.au/2009/setting#> .\n\n"
-						+ "project: tool:merge_shadow_extensions \"true\" ;\n"
-						+ "        tool:self_heal_on_import \"true\" .\n\n"
-						+ "<http://cimtoole.langdale.com.au/2009/project/Schema/Steps.xmi>\n"
-						+ "        tool:schema_namespace \"" + CIM + "\" .\n",
-				StandardCharsets.UTF_8);
-		File folder = project.toFile();
-		CLISettings settings = new CLISettings(folder);
-		schema = new CLISchemaParser(settings, folder).parse(settings.getSchemaFiles().get(0));
+		files = TestProjects.repositoryRoot().resolve(TestProjects.STEPS_FILES);
+		schema = TestProjects.stepsSchema(project, CIM);
 	}
 
 	private static ProfileEditorSteps open(String profile) throws IOException {

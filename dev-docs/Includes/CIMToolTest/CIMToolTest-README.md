@@ -57,7 +57,8 @@ CIMToolTest/
 │   │   ├── European.xmi                     ← Extension schema (http://iec.ch/TC57/CIM100-European#)
 │   │   └── MultiSchemaProfile.owl           ← Profile with one class from each schema
 │   ├── ProfileEditorSteps/                  ← Read by ProfileEditorScreenTest, and by
-│   │   │                                       ProfileEditorStepsTest in CIMUtilTest
+│   │   │                                       ProfileEditorStepsTest and
+│   │   │                                       RemapperStereotypeTest in CIMUtilTest
 │   │   ├── Steps.xmi                        ← Small schema with names from the CIM
 │   │   ├── StepsXSD.owl                     ← Starting profile for the XSD builders
 │   │   ├── StepsRDFS.owl                    ← Starting profile for the RDFS builders
@@ -346,7 +347,8 @@ them with the helper that other tests edit profiles with. Both compare with the
 same files, so a difference between the helper and the editor in one of these
 steps makes a test fail. When the Profile Editor is meant to give another
 result, the text files are changed in the same commit. The three profiles were
-made in the Profile Editor.
+made in the Profile Editor. `RemapperStereotypeTest` in CIMUtilTest reads the
+schema too.
 
 ### IOP10Kit.zip
 

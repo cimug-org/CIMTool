@@ -10,12 +10,16 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 
 import org.junit.jupiter.api.Test;
 
 import com.hp.hpl.jena.vocabulary.OWL;
 import com.hp.hpl.jena.vocabulary.XSD;
 
+import au.com.langdale.cimutil.test.ProfileEditorSteps;
+import au.com.langdale.cimutil.test.ProfileEditorSteps.Field;
+import au.com.langdale.cimutil.test.TestProjects;
 import au.com.langdale.kena.Composition;
 import au.com.langdale.kena.ModelFactory;
 import au.com.langdale.kena.OntModel;
@@ -34,16 +38,16 @@ import au.com.langdale.xmi.UML;
  * it is single-valued.
  *
  * Each test builds a schema with one class, 'Owner', whose properties refer to
- * a second class, 'Target', and a profile of 'Owner' in which the cardinality
- * of each property differs from the schema. The schema cardinality is recorded
- * the way a schema import records it: as the annotations
+ * a second class, 'Target', and an RDFS profile of 'Owner' in which the
+ * cardinality of each property differs from the schema. The schema cardinality
+ * is recorded the way a schema import records it: as the annotations
  * {@code UML.schemaMin} and {@code UML.schemaMax}, with the property marked as
  * functional when its upper bound is 1.
  */
 public class ReorganizerCardinalityTest {
 
 	private static final String SCHEMA = "http://example.com/schema#";
-	private static final String PROFILE = "http://example.com/profile";
+	private static final String PROFILE = "http://example.com/profile#";
 	private static final int UNBOUNDED = Integer.MAX_VALUE;
 	private static final Integer NONE = null;
 
@@ -387,23 +391,18 @@ public class ReorganizerCardinalityTest {
 	}
 
 	/**
-	 * A schema of two classes and a profile of the first, to which each test
-	 * adds the properties it needs.
+	 * A schema of two classes, to which each test adds the properties it needs,
+	 * and a profile of the first class, made with the steps of the profile editor
+	 * once the schema is complete.
 	 */
 	private static final class Fixture {
 		private final OntModel schema = ModelFactory.createMem();
-		private final OntModel profile = ModelFactory.createMem();
-		private final OntModel full;
-		private final Refactory refactory;
-		private final OntResource ownerProfile;
+		private final List<Consumer<ProfileEditorSteps>> steps = new ArrayList<>();
+		private OntModel profile;
 
 		Fixture() {
 			schema.createClass(SCHEMA + "Owner").addLabel("Owner", null);
 			schema.createClass(SCHEMA + "Target").addLabel("Target", null);
-			profile.createIndividual(PROFILE, profile.createResource(OWL.Ontology.getURI()));
-			full = Composition.merge(profile, schema);
-			refactory = new Refactory(profile, full);
-			ownerProfile = refactory.createProfileClass(full.createResource(SCHEMA + "Owner"), false);
 		}
 
 		/** An association whose schema property is functional when its upper bound is 1. */
@@ -437,17 +436,36 @@ public class ReorganizerCardinalityTest {
 				prop.addProperty(UML.schemaMin, schemaMin.intValue());
 			if (schemaMax != null)
 				prop.addProperty(UML.schemaMax, schemaMax.intValue());
+			steps.add(editor -> addToProfile(editor, name, prop.isObjectProperty(), profileMin, profileMax));
+		}
 
-			// add the property to the profile class the way the profile editor does
-			OntResource fullProp = full.createResource(prop.getURI());
-			ProfileClass owner = new ProfileClass(ownerProfile, refactory.getNamespace());
-			owner.createAllValuesFrom(fullProp, new SelectionOptions());
-			refactory.createDefaultRange(owner, fullProp);
-			PropertyInfo info = owner.getPropertyInfo(fullProp);
-			info.setMinCardinality(profileMin);
-			info.setMaxCardinality(profileMax);
-			assertEquals(text(profileMin, profileMax), text(info.getMinCardinality(), info.getMaxCardinality()),
-					"the fixture profile has the intended cardinality for " + name);
+		/** The profile, which is made the first time it is needed. */
+		private OntModel profile() {
+			if (profile == null) {
+				ProfileEditorSteps editor = new ProfileEditorSteps(TestProjects.emptyProfile(PROFILE), schema);
+				editor.add(SCHEMA + "Owner");
+				for (Consumer<ProfileEditorSteps> step : steps)
+					step.accept(editor);
+				profile = editor.profile();
+			}
+			return profile;
+		}
+
+		/** Adds a property, with the class it refers to, and enters its limits in the 'Restriction' tab. */
+		private static void addToProfile(ProfileEditorSteps editor, String name, boolean association, int min, int max) {
+			editor.select("Owner").add(SCHEMA + "Owner." + name).select("Owner", name);
+			if (association)
+				editor.add(SCHEMA + "Target");
+			enter(editor, Field.MAXIMUM, max == UNBOUNDED ? "n" : String.valueOf(max), max);
+			enter(editor, Field.MINIMUM, String.valueOf(min), min);
+			assertEquals(List.of(String.valueOf(min), max == UNBOUNDED ? "n" : String.valueOf(max)),
+					List.of(editor.text(Field.MINIMUM), editor.text(Field.MAXIMUM)),
+					"the profile has the intended cardinality for " + name);
+		}
+
+		private static void enter(ProfileEditorSteps editor, Field field, String text, int number) {
+			if (!editor.text(field).equals(text))
+				editor.enter(field, number);
 		}
 
 		OntModel plainOption() {
@@ -463,7 +481,7 @@ public class ReorganizerCardinalityTest {
 		}
 
 		OntModel run(Option option, boolean useRefs) {
-			return run(option, useRefs, profile);
+			return run(option, useRefs, profile());
 		}
 
 		OntModel run(Option option, boolean useRefs, OntModel source) {
@@ -502,7 +520,7 @@ public class ReorganizerCardinalityTest {
 
 		boolean rangeIsTargetProfile(OntModel result, String name) {
 			OntModel merged = Composition.merge(result, schema);
-			return info(result, name).getRange().hasSuperClass(merged.createResource(refactory.getNamespace() + "Target"));
+			return info(result, name).getRange().hasSuperClass(merged.createResource(PROFILE + "Target"));
 		}
 
 		boolean isByReference(OntModel result, String name) {
@@ -511,9 +529,9 @@ public class ReorganizerCardinalityTest {
 
 		private PropertyInfo info(OntModel result, String name) {
 			OntModel merged = Composition.merge(result, schema);
-			OntResource owner = merged.createResource(refactory.getNamespace() + "Owner");
+			OntResource owner = merged.createResource(PROFILE + "Owner");
 			assertTrue(owner.isClass(), "the reorganized profile contains the class Owner");
-			return new ProfileClass(owner, refactory.getNamespace()).getPropertyInfo(merged.createResource(SCHEMA + "Owner." + name));
+			return new ProfileClass(owner, PROFILE).getPropertyInfo(merged.createResource(SCHEMA + "Owner." + name));
 		}
 
 		private static String text(int min, int max) {
