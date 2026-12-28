@@ -239,10 +239,10 @@ These tests require a running Eclipse workbench and exercise the wizard and pref
 | --- | --- |
 | `ModelWizards` | Importing the `base_case.xml` CIM/XML model with the Import Model wizard, waiting for its background job, and checking the diagnostics file and the imported instance ([Issue #328](https://github.com/cimug-org/CIMTool/issues/328)) |
 | `ProfileWizards` | Importing `cpsm2007.owl` with the Import Profile wizard, and creating an empty profile with the New Profile wizard, each pressing Finish with the schema not yet loaded, so that the wizard loads it while it runs |
-| `SchemaWizards` | Importing the `cim11v09combined.xmi` schema with the Import Schema wizard |
+| `SchemaWizards` | Importing the `iec61970cim17v38_iec61968cim13v13b_iec62325cim03v17a_CIM100.2.qea` schema with the Import Schema wizard, with the namespace chosen by its CIM 17 button, and checking that this namespace is saved for the schema ([Issue #328](https://github.com/cimug-org/CIMTool/issues/328)) |
 | `RuleWizards` | Importing, and creating empty and default, rules, incremental rules, XSD rules and HTML rules |
 | `ColorPreferenceLabelTests` | The hexadecimal value shown beside each color button on the PlantUML Builder Preferences page, including after Restore Defaults, and the spacing captions beside the spacing fields |
-| `CustomBuildersWizards` | Opens the Import Transform Builder wizard, but fills it in with the `cim11v09combined.xmi` schema and checks the imported schema, as `SchemaWizards` does |
+| `CustomBuildersWizards` | Opens the Import Transform Builder wizard, but fills it in with the `cim11v09combined.xmi` schema and checks the size of the imported schema |
 
 `WorkbenchTest` pauses between wizard steps for the number of milliseconds
 given in the `CIMTOOL_TEST_DELAY` environment variable, so that a test run can
@@ -317,7 +317,7 @@ root. `CIMToolTestFiles.zip` contains:
 - `SmallCases/`: the validation fixtures, the two CPSM profiles and a copy of the `cim11v09combined.xmi` schema
 - `Part9/`: 26 IEC 61968-9 message profiles, of which `TransformTasks` uses `MeterReadings.owl`
 - `cim11v09combined.xmi` and `cim11v09combined.mdl`: the CIM 11 schema (`SAMPLE_SCHEMA_XMI`, the default schema of the tests)
-- `iec61970cim17v38_iec61968cim13v13b_iec62325cim03v17a_CIM100.2.qea`: the CIM100 schema used by `TransformTasks`
+- `iec61970cim17v38_iec61968cim13v13b_iec62325cim03v17a_CIM100.2.qea`: the CIM100 schema used by `TransformTasks` and `SchemaWizards`
 - `cpsm2007.owl`: the default profile of the tests (`SAMPLE_PROFILE`)
 - `junit-test.xsl`
 
