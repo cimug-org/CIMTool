@@ -237,7 +237,7 @@ These tests require a running Eclipse workbench and exercise the wizard and pref
 
 | Test Class | What it tests |
 | --- | --- |
-| `ModelWizards` | Importing the `base_case.xml` CIM/XML model with the Import Model wizard, and checking the diagnostics file and the imported instance |
+| `ModelWizards` | Importing the `base_case.xml` CIM/XML model with the Import Model wizard, waiting for its background job, and checking the diagnostics file and the imported instance ([Issue #328](https://github.com/cimug-org/CIMTool/issues/328)) |
 | `ProfileWizards` | Importing `cpsm2007.owl` with the Import Profile wizard, and creating an empty profile with the New Profile wizard, each pressing Finish with the schema not yet loaded, so that the wizard loads it while it runs |
 | `SchemaWizards` | Importing the `cim11v09combined.xmi` schema with the Import Schema wizard |
 | `RuleWizards` | Importing, and creating empty and default, rules, incremental rules, XSD rules and HTML rules |
