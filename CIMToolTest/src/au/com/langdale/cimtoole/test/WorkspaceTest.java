@@ -6,6 +6,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Predicate;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
@@ -19,7 +22,7 @@ import org.eclipse.core.runtime.jobs.Job;
 public class WorkspaceTest extends TestUtility {
 
 	/** The names of the jobs in which CIMTool saves a project's settings. */
-	private static final String[] SETTINGS_SAVE_JOBS = { "Saving CIMTool settings", "Migrating CIMTool settings" };
+	protected static final String[] SETTINGS_SAVE_JOBS = { "Saving CIMTool settings", "Migrating CIMTool settings" };
 
 	/** How long a test waits for a settings save left by the previous test. */
 	private static final long SETTINGS_SAVE_TIMEOUT_MILLIS = 30000;
@@ -60,6 +63,38 @@ public class WorkspaceTest extends TestUtility {
 				if (name.equals(job.getName()))
 					return true;
 		return false;
+	}
+
+	/**
+	 * Waits until no job that the test names is waiting, sleeping or running, and
+	 * fails if one is still there at the limit. The list of jobs is read in one
+	 * step, so a job that schedules the next one before it ends leaves no gap. Not
+	 * for use while the job manager is suspended, since no waiting or sleeping job
+	 * starts then (issue #328).
+	 *
+	 * @param what        what the test waits for, for the failure message
+	 * @param pending     selects the jobs to wait for
+	 * @param limitMillis the longest time to wait
+	 */
+	protected static void waitForJobs(String what, Predicate<Job> pending, long limitMillis)
+			throws InterruptedException {
+		long deadline = System.currentTimeMillis() + limitMillis;
+		List<String> names = pendingJobs(pending);
+		while (!names.isEmpty()) {
+			if (System.currentTimeMillis() > deadline)
+				fail("timed out waiting for " + what + ", with these jobs pending: " + names);
+			Thread.sleep(100);
+			names = pendingJobs(pending);
+		}
+	}
+
+	/** The names of the jobs waiting, sleeping or running that the test names. */
+	protected static List<String> pendingJobs(Predicate<Job> pending) {
+		List<String> names = new ArrayList<String>();
+		for (Job job : Job.getJobManager().find(null))
+			if (pending.test(job))
+				names.add(job.getName());
+		return names;
 	}
 
 	@Override
