@@ -1,0 +1,123 @@
+X9-Stereotypes
+
+start
+    statements 24
+
+1. [the profile] add EndDeviceKind
+    offered [Class: ComFunction, Class: ConnectDisconnectFunction, Class: IdentifiedObject, Class: Meter, Class: SimpleEndDeviceFunction, Class: UsagePoint, Compound: ElectronicAddress, Enumeration: EndDeviceKind]
+    outline EndDevice (isVirtual 0..1, EndDeviceFunctions 0..n); EndDeviceFunction; EndDeviceKind (meter, relay, sensor)
+    + EndDeviceKind  rdf:type owl:Class
+    + EndDeviceKind  schema class cim:EndDeviceKind
+    + EndDeviceKind  stereotype uml:enumeration
+    statements 27
+
+2. [EndDevice] add EndDevice.kind
+    offered [electronicAddress: ElectronicAddress, kind: EndDeviceKind, UsagePoint]
+    outline EndDevice (isVirtual 0..1, kind 0..1, EndDeviceFunctions 0..n); EndDeviceFunction; EndDeviceKind (meter, relay, sensor)
+    + EndDevice / cim:EndDevice.kind  owl:allValuesFrom (anonymous)
+    + EndDevice / cim:EndDevice.kind  rdf:type owl:Class
+    + EndDevice / cim:EndDevice.kind  rdfs:label "kind"
+    + EndDevice / cim:EndDevice.kind  schema class cim:EndDeviceKind
+    + EndDevice / cim:EndDevice.kind  stereotype uml:attribute
+    + EndDevice / cim:EndDevice.kind  stereotype uml:enumeration
+    statements 36
+
+3. [EndDevice > kind] add the local class EndDeviceKind
+    offered [Enumeration: EndDeviceKind]
+    outline EndDevice (isVirtual 0..1, kind 0..1 (EndDeviceKind (meter, relay, sensor)), EndDeviceFunctions 0..n); EndDeviceFunction; EndDeviceKind (meter, relay, sensor)
+    + EndDevice / cim:EndDevice.kind  owl:unionOf [local cim:EndDeviceKind]
+    + EndDevice / cim:EndDevice.kind / local cim:EndDeviceKind  rdf:type owl:Class
+    + EndDevice / cim:EndDevice.kind / local cim:EndDeviceKind  rdfs:label "EndDeviceKind"
+    + EndDevice / cim:EndDevice.kind / local cim:EndDeviceKind  schema class cim:EndDeviceKind
+    + EndDevice / cim:EndDevice.kind / local cim:EndDeviceKind  stereotype uml:enumeration
+    statements 43
+
+4. [EndDevice > isVirtual] tick the stereotype xsdattribute
+    outline EndDevice (isVirtual 0..1, kind 0..1 (EndDeviceKind (meter, relay, sensor)), EndDeviceFunctions 0..n); EndDeviceFunction; EndDeviceKind (meter, relay, sensor)
+    + EndDevice / cim:EndDevice.isVirtual  stereotype uml:xsdattribute
+    statements 44
+
+5. [EndDevice > isVirtual] clear the stereotype xsdattribute
+    outline EndDevice (isVirtual 0..1, kind 0..1 (EndDeviceKind (meter, relay, sensor)), EndDeviceFunctions 0..n); EndDeviceFunction; EndDeviceKind (meter, relay, sensor)
+    - EndDevice / cim:EndDevice.isVirtual  stereotype uml:xsdattribute
+    statements 43
+
+6. [EndDevice > kind > EndDeviceKind] tick the stereotype codelist
+    outline EndDevice (isVirtual 0..1, kind 0..1 (EndDeviceKind (meter, relay, sensor)), EndDeviceFunctions 0..n); EndDeviceFunction; EndDeviceKind (meter, relay, sensor)
+    + EndDevice / cim:EndDevice.kind / local cim:EndDeviceKind  stereotype uml:codelist
+    statements 44
+
+7. [EndDevice > kind > EndDeviceKind] clear the stereotype codelist
+    outline EndDevice (isVirtual 0..1, kind 0..1 (EndDeviceKind (meter, relay, sensor)), EndDeviceFunctions 0..n); EndDeviceFunction; EndDeviceKind (meter, relay, sensor)
+    - EndDevice / cim:EndDevice.kind / local cim:EndDeviceKind  stereotype uml:codelist
+    statements 43
+
+8. [EndDeviceKind] tick the stereotype codelist
+    outline EndDevice (isVirtual 0..1, kind 0..1 (EndDeviceKind (meter, relay, sensor)), EndDeviceFunctions 0..n); EndDeviceFunction; EndDeviceKind (meter, relay, sensor)
+    + EndDeviceKind  stereotype uml:codelist
+    statements 44
+
+9. [EndDevice > EndDeviceFunctions] tick the stereotype preserve
+    outline EndDevice (isVirtual 0..1, kind 0..1 (EndDeviceKind (meter, relay, sensor)), EndDeviceFunctions 0..n); EndDeviceFunction; EndDeviceKind (meter, relay, sensor)
+    + EndDevice / cim:EndDevice.EndDeviceFunctions  stereotype uml:preserve
+    statements 45
+
+10. [EndDevice > EndDeviceFunctions] clear the stereotype preserve
+    outline EndDevice (isVirtual 0..1, kind 0..1 (EndDeviceKind (meter, relay, sensor)), EndDeviceFunctions 0..n); EndDeviceFunction; EndDeviceKind (meter, relay, sensor)
+    - EndDevice / cim:EndDevice.EndDeviceFunctions  stereotype uml:preserve
+    statements 44
+
+11. [EndDevice] tick the stereotype xsdattributegroup
+    outline EndDevice (isVirtual 0..1, kind 0..1 (EndDeviceKind (meter, relay, sensor)), EndDeviceFunctions 0..n); EndDeviceFunction; EndDeviceKind (meter, relay, sensor)
+    + EndDevice  stereotype uml:xsdattributegroup
+    statements 45
+
+12. [EndDevice] clear the stereotype xsdattributegroup
+    outline EndDevice (isVirtual 0..1, kind 0..1 (EndDeviceKind (meter, relay, sensor)), EndDeviceFunctions 0..n); EndDeviceFunction; EndDeviceKind (meter, relay, sensor)
+    - EndDevice  stereotype uml:xsdattributegroup
+    statements 44
+
+13. [EndDevice] tick the stereotype hideondiagrams
+    outline EndDevice (isVirtual 0..1, kind 0..1 (EndDeviceKind (meter, relay, sensor)), EndDeviceFunctions 0..n); EndDeviceFunction; EndDeviceKind (meter, relay, sensor)
+    + EndDevice  stereotype uml:hideondiagrams
+    statements 45
+
+save
+    outline EndDevice (isVirtual 0..1, kind 0..1 (EndDeviceKind (meter, relay, sensor)), EndDeviceFunctions 0..n); EndDeviceFunction; EndDeviceKind (meter, relay, sensor)
+
+the whole profile
+    <http://example.com/StepsXSD>  owl:imports <http://iec.ch/TC57/CIM100>
+    <http://example.com/StepsXSD>  rdf:type owl:Ontology
+    <http://example.com/StepsXSD>  rdfs:label "StepsXSD"
+    EndDevice  rdf:type owl:Class
+    EndDevice  schema class cim:EndDevice
+    EndDevice  stereotype uml:concrete
+    EndDevice  stereotype uml:hideondiagrams
+    EndDevice / cim:EndDevice.EndDeviceFunctions  owl:allValuesFrom (anonymous)
+    EndDevice / cim:EndDevice.EndDeviceFunctions  rdf:type owl:Class
+    EndDevice / cim:EndDevice.EndDeviceFunctions  rdfs:label "EndDeviceFunctions"
+    EndDevice / cim:EndDevice.EndDeviceFunctions  schema class cim:EndDeviceFunction
+    EndDevice / cim:EndDevice.isVirtual  owl:allValuesFrom (anonymous)
+    EndDevice / cim:EndDevice.isVirtual  owl:equivalentClass xsd:boolean
+    EndDevice / cim:EndDevice.isVirtual  rdf:type rdfs:Datatype
+    EndDevice / cim:EndDevice.isVirtual  rdfs:label "isVirtual"
+    EndDevice / cim:EndDevice.isVirtual  stereotype uml:attribute
+    EndDevice / cim:EndDevice.kind  owl:allValuesFrom (anonymous)
+    EndDevice / cim:EndDevice.kind  owl:unionOf [local cim:EndDeviceKind]
+    EndDevice / cim:EndDevice.kind  rdf:type owl:Class
+    EndDevice / cim:EndDevice.kind  rdfs:label "kind"
+    EndDevice / cim:EndDevice.kind  schema class cim:EndDeviceKind
+    EndDevice / cim:EndDevice.kind  stereotype uml:attribute
+    EndDevice / cim:EndDevice.kind  stereotype uml:enumeration
+    EndDevice / cim:EndDevice.kind / local cim:EndDeviceKind  rdf:type owl:Class
+    EndDevice / cim:EndDevice.kind / local cim:EndDeviceKind  rdfs:label "EndDeviceKind"
+    EndDevice / cim:EndDevice.kind / local cim:EndDeviceKind  schema class cim:EndDeviceKind
+    EndDevice / cim:EndDevice.kind / local cim:EndDeviceKind  stereotype uml:enumeration
+    EndDeviceFunction  rdf:type owl:Class
+    EndDeviceFunction  schema class cim:EndDeviceFunction
+    EndDeviceKind  rdf:type owl:Class
+    EndDeviceKind  schema class cim:EndDeviceKind
+    EndDeviceKind  stereotype uml:codelist
+    EndDeviceKind  stereotype uml:enumeration
+    owl:Thing  rdf:type owl:Class
+    statements 45

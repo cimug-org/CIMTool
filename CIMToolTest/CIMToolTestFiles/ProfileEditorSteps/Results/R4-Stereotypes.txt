@@ -1,0 +1,59 @@
+R4-Stereotypes
+
+start
+    statements 24
+
+1. [EndDevice] tick the stereotype description
+    outline EndDevice (IdentifiedObject, UsagePoint 0..1 (UsagePoint)); IdentifiedObject; UsagePoint (IdentifiedObject)
+    + EndDevice  stereotype uml:description
+    statements 25
+
+2. [EndDevice] clear the stereotype description
+    outline EndDevice (IdentifiedObject, UsagePoint 0..1 (UsagePoint)); IdentifiedObject; UsagePoint (IdentifiedObject)
+    - EndDevice  stereotype uml:description
+    statements 24
+
+3. [EndDevice] clear the stereotype concrete
+    outline EndDevice (IdentifiedObject, UsagePoint 0..1 (UsagePoint)); IdentifiedObject; UsagePoint (IdentifiedObject)
+    - EndDevice  stereotype uml:concrete
+    statements 23
+
+4. [EndDevice] tick the stereotype concrete
+    outline EndDevice (IdentifiedObject, UsagePoint 0..1 (UsagePoint)); IdentifiedObject; UsagePoint (IdentifiedObject)
+    + EndDevice  stereotype uml:concrete
+    statements 24
+
+5. [EndDevice > UsagePoint] tick the stereotype byreference
+    outline EndDevice (IdentifiedObject, UsagePoint 0..1 (UsagePoint)); IdentifiedObject; UsagePoint (IdentifiedObject)
+    + EndDevice / cim:EndDevice.UsagePoint  stereotype uml:byreference
+    statements 25
+
+6. [EndDevice > UsagePoint] clear the stereotype byreference
+    outline EndDevice (IdentifiedObject, UsagePoint 0..1 (UsagePoint)); IdentifiedObject; UsagePoint (IdentifiedObject)
+    - EndDevice / cim:EndDevice.UsagePoint  stereotype uml:byreference
+    statements 24
+
+save
+    outline EndDevice (IdentifiedObject, UsagePoint 0..1 (UsagePoint)); IdentifiedObject; UsagePoint (IdentifiedObject)
+
+the whole profile
+    <http://example.com/StepsRDFS>  owl:imports <http://iec.ch/TC57/CIM100>
+    <http://example.com/StepsRDFS>  rdf:type owl:Ontology
+    <http://example.com/StepsRDFS>  rdfs:label "StepsRDFS"
+    EndDevice  rdf:type owl:Class
+    EndDevice  schema class cim:EndDevice
+    EndDevice  stereotype uml:concrete
+    EndDevice  superclass IdentifiedObject
+    EndDevice / cim:EndDevice.UsagePoint  owl:allValuesFrom (anonymous)
+    EndDevice / cim:EndDevice.UsagePoint  owl:unionOf [UsagePoint]
+    EndDevice / cim:EndDevice.UsagePoint  rdf:type owl:Class
+    EndDevice / cim:EndDevice.UsagePoint  rdfs:label "UsagePoint"
+    EndDevice / cim:EndDevice.UsagePoint  schema class cim:UsagePoint
+    IdentifiedObject  rdf:type owl:Class
+    IdentifiedObject  schema class cim:IdentifiedObject
+    UsagePoint  rdf:type owl:Class
+    UsagePoint  schema class cim:UsagePoint
+    UsagePoint  stereotype uml:concrete
+    UsagePoint  superclass IdentifiedObject
+    owl:Thing  rdf:type owl:Class
+    statements 24

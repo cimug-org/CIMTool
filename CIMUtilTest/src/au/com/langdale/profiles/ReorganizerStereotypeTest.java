@@ -20,9 +20,9 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import com.hp.hpl.jena.graph.FrontsNode;
-import com.hp.hpl.jena.vocabulary.OWL;
 
 import au.com.langdale.cim.CIMS;
+import au.com.langdale.cimutil.test.ProfileEditorSteps;
 import au.com.langdale.cimutil.test.TestProjects;
 import au.com.langdale.kena.Composition;
 import au.com.langdale.kena.ModelFactory;
@@ -43,13 +43,15 @@ import au.com.langdale.xmi.UML;
  * The schema has a class 'Child', stereotyped UCA, whose parent 'Parent' is
  * stereotyped European; an enumeration 'Kind'; and a class 'Target' without
  * stereotypes. 'Child' has an attribute of type 'Kind', and 'Child' and its
- * sibling 'Plain' have stereotyped associations to 'Target'. The profile is
- * built the way the Add/Remove tab builds it.
+ * sibling 'Plain' have stereotyped associations to 'Target'. The profile is an
+ * RDFS profile, made with the steps of the profile editor. A stereotype that
+ * the editor does not let a user set is put there directly, and the test says
+ * which release left it.
  */
 public class ReorganizerStereotypeTest {
 
 	private static final String SCHEMA = "http://example.com/schema#";
-	private static final String PROFILE = "http://example.com/profile";
+	private static final String PROFILE = "http://example.com/profile#";
 	private static final String EXTENSION = "http://example.com/extensions#Reviewed";
 
 	/** Namespace stereotypes of the schema, which CIMTool itself does not define. */
@@ -96,13 +98,14 @@ public class ReorganizerStereotypeTest {
 	public void aClassKeepsTheStereotypesAUserCanSetOnIt() {
 		for (Option option : Option.values()) {
 			Fixture f = new Fixture();
-			f.add("Child", UML.concrete, UML.description, UML.hideOnDiagrams);
-			f.add("Plain", UML.concrete, UML.xsdattributegroup);
-			f.add("Kind", UML.codelist);
+			f.set("Child", UML.concrete, UML.description, UML.hideOnDiagrams);
+			f.set("Plain", UML.concrete, UML.hideOnDiagrams);
+			f.set("Kind", UML.hideOnDiagrams);
 			OntModel result = f.reorganize(option);
 			assertEquals(names("uca", "concrete", "description", "hideondiagrams"), f.stereotypes(result, "Child"), option + ": Child");
-			assertEquals(names("concrete", "xsdattributegroup"), f.stereotypes(result, "Plain"), option + ": Plain");
-			assertEquals(names("enumeration", "european", "codelist"), f.stereotypes(result, "Kind"), option + ": Kind");
+			assertEquals(names("concrete", "hideondiagrams"), f.stereotypes(result, "Plain"), option + ": Plain");
+			assertEquals(names("enumeration", "european", "hideondiagrams"), f.stereotypes(result, "Kind"),
+					option + ": Kind");
 		}
 	}
 
@@ -110,9 +113,10 @@ public class ReorganizerStereotypeTest {
 	public void reorganizingRemovesPropertyStereotypesAnEarlierReorganizeLeftOnClasses() {
 		for (Option option : Option.values()) {
 			Fixture f = new Fixture();
-			f.add("Kind", UML.attribute);
-			f.add("Target", UML.aggregateOf, UML.ofAggregate, EUROPEAN);
-			f.add("Child", UML.concrete);
+			// left by the Reorganise options of 2.3.1 (issue #458)
+			f.leave("Kind", UML.attribute);
+			f.leave("Target", UML.aggregateOf, UML.ofAggregate, EUROPEAN);
+			f.set("Child", UML.concrete);
 			OntModel result = f.reorganize(option);
 			assertEquals(names("enumeration", "european"), f.stereotypes(result, "Kind"), option + ": Kind");
 			assertEquals(names(), f.stereotypes(result, "Target"), option + ": Target");
@@ -124,9 +128,10 @@ public class ReorganizerStereotypeTest {
 	public void reorganizingRemovesAStereotypeWhosePropertyIsNoLongerInTheProfile() {
 		for (Option option : Option.values()) {
 			Fixture f = new Fixture();
-			// no property in the profile carries these
-			f.add("Target", UML.compositeOf);
-			f.add("Plain", UML.ofComposite, UCA);
+			// left by the Reorganise options of 2.3.1 (issue #458), from properties
+			// that the schema no longer has
+			f.leave("Target", UML.compositeOf);
+			f.leave("Plain", UML.ofComposite, UCA);
 			OntModel result = f.reorganize(option);
 			assertEquals(names(), f.stereotypes(result, "Target"), option + ": Target");
 			assertEquals(names(), f.stereotypes(result, "Plain"), option + ": Plain");
@@ -137,8 +142,11 @@ public class ReorganizerStereotypeTest {
 	public void aStereotypeUsableOnlyOnAnotherKindOfElementIsRemoved() {
 		for (Option option : Option.values()) {
 			Fixture f = new Fixture();
-			f.add("Child", UML.codelist, UML.byreference, UML.xsdattribute);
-			f.add("Kind", UML.concrete);
+			// left by the Reorganise options of 2.3.1 (issue #458), from an association
+			// that the schema no longer has
+			f.leave("Child", UML.byreference);
+			// could be set before 1.12.0, which gave the Stereotypes tab its rules
+			f.leave("Kind", UML.concrete);
 			OntModel result = f.reorganize(option);
 			assertEquals(names("uca"), f.stereotypes(result, "Child"), option + ": Child");
 			assertEquals(names("enumeration", "european"), f.stereotypes(result, "Kind"), option + ": Kind");
@@ -149,8 +157,8 @@ public class ReorganizerStereotypeTest {
 	public void aStereotypeOfTheProjectsExtensionsFileIsKeptWhenTheReorganizerIsToldOfIt() {
 		for (Option option : Option.values()) {
 			Fixture f = new Fixture();
-			f.add("Child", ResourceFactory.createResource(EXTENSION));
-			f.add("Kind", ResourceFactory.createResource(EXTENSION));
+			f.set("Child", ResourceFactory.createResource(EXTENSION));
+			f.set("Kind", ResourceFactory.createResource(EXTENSION));
 
 			OntModel told = f.reorganize(option, f.profile, Collections.singleton(EXTENSION));
 			assertEquals(names("uca", "Reviewed"), f.stereotypes(told, "Child"), option + ": Child, told");
@@ -166,8 +174,9 @@ public class ReorganizerStereotypeTest {
 	public void reorganizingTheResultAgainChangesNothing() {
 		for (Option option : Option.values()) {
 			Fixture f = new Fixture();
-			f.add("Child", UML.concrete, UML.description);
-			f.add("Kind", UML.attribute);
+			f.set("Child", UML.concrete, UML.description);
+			// left by the Reorganise options of 2.3.1 (issue #458)
+			f.leave("Kind", UML.attribute);
 			String[] classes = { "Child", "Plain", "Kind", "Target" };
 			OntModel once = f.reorganize(option);
 			List<Set<String>> first = new ArrayList<Set<String>>();
@@ -273,8 +282,8 @@ public class ReorganizerStereotypeTest {
 
 	private static final class Fixture {
 		final OntModel schema = ModelFactory.createMem();
-		final OntModel profile = ModelFactory.createMem();
-		private final String namespace;
+		final OntModel profile;
+		private final ProfileEditorSteps editor;
 
 		Fixture() {
 			OntResource parent = schemaClass("Parent", EUROPEAN);
@@ -289,12 +298,18 @@ public class ReorganizerStereotypeTest {
 			property("Child.Other", child, target, EUROPEAN);
 			property("Plain.Target", plain, target, UML.ofAggregate);
 
-			profile.createIndividual(PROFILE, profile.createResource(OWL.Ontology.getURI()));
-			OntModel full = Composition.merge(profile, schema);
-			Refactory refactory = new Refactory(profile, full);
-			namespace = refactory.getNamespace();
-			refactory.createCompleteProfile(full.createResource(SCHEMA + "Child"), new SelectionOptions());
-			refactory.createCompleteProfile(full.createResource(SCHEMA + "Plain"), new SelectionOptions());
+			// an import declares the stereotypes that CIMTool defines, and the import of an
+			// Enterprise Architect project file those of the extensions file
+			for (FrontsNode stereotype : UML.stereotypes.values())
+				schema.createIndividual(stereotype.asNode().getURI(), UML.Stereotype);
+			schema.createIndividual(EXTENSION, UML.Stereotype);
+
+			editor = new ProfileEditorSteps(TestProjects.emptyProfile(PROFILE), schema,
+					Collections.<String, String>emptyMap(), Collections.singleton(EXTENSION));
+			// 'Kind' and 'Target' first: added with 'Child', each would be stored as its own superclass (issue #497)
+			editor.add(Arrays.asList(SCHEMA + "Kind", SCHEMA + "Target"));
+			editor.addWithMembers(SCHEMA + "Child").selectRoot().addWithMembers(SCHEMA + "Plain");
+			profile = editor.profile();
 
 			assertEquals(names("enumeration", "european"), stereotypes(profile, "Kind"), "the fixture profile starts without stray stereotypes on Kind");
 			assertEquals(names(), stereotypes(profile, "Target"), "the fixture profile starts without stray stereotypes on Target");
@@ -320,9 +335,16 @@ public class ReorganizerStereotypeTest {
 			prop.addProperty(UML.hasStereotype, stereotype);
 		}
 
-		/** Put stereotypes on a named class of the profile, as the editor or an earlier reorganize would. */
-		void add(String name, FrontsNode... stereotypes) {
-			OntResource clss = profile.createResource(namespace + name);
+		/** Ticks stereotypes for a class of the profile on the 'Stereotypes' tab. */
+		void set(String name, FrontsNode... stereotypes) {
+			editor.select(name);
+			for (FrontsNode stereotype : stereotypes)
+				editor.stereotype(stereotype.asNode().getURI(), true);
+		}
+
+		/** Puts stereotypes on a class of the profile that the editor does not let a user set there. */
+		void leave(String name, FrontsNode... stereotypes) {
+			OntResource clss = profile.createResource(PROFILE + name);
 			assertTrue(clss.isClass(), "the fixture profile contains the class " + name);
 			for (FrontsNode stereotype : stereotypes)
 				clss.addProperty(UML.hasStereotype, stereotype);
@@ -351,15 +373,15 @@ public class ReorganizerStereotypeTest {
 
 		/** The stereotypes on a named class of a profile. */
 		Set<String> stereotypes(OntModel model, String name) {
-			OntResource clss = model.createResource(namespace + name);
+			OntResource clss = model.createResource(PROFILE + name);
 			assertTrue(clss.isClass(), "the profile contains the class " + name);
-			return written(model, namespace + name, UML.hasStereotype);
+			return written(model, PROFILE + name, UML.hasStereotype);
 		}
 
 		/** The stereotypes on the anonymous class that stands for a property within a profile class. */
 		Set<String> rangeStereotypes(OntModel result, String owner, String property) {
 			OntModel merged = Composition.merge(result, schema);
-			ProfileClass profileClass = new ProfileClass(merged.createResource(namespace + owner), namespace);
+			ProfileClass profileClass = new ProfileClass(merged.createResource(PROFILE + owner), PROFILE);
 			OntResource range = profileClass.getPropertyInfo(merged.createResource(SCHEMA + property)).getRange();
 			Set<String> found = new TreeSet<String>();
 			for (ResIterator it = range.listProperties(UML.hasStereotype); it.hasNext();)

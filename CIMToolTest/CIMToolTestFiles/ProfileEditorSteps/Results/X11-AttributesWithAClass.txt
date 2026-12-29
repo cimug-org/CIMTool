@@ -1,0 +1,165 @@
+X11-AttributesWithAClass
+
+start
+    statements 24
+
+1. [the profile] add EndDeviceKind, ElectronicAddress
+    offered [Class: ComFunction, Class: ConnectDisconnectFunction, Class: IdentifiedObject, Class: Meter, Class: SimpleEndDeviceFunction, Class: UsagePoint, Compound: ElectronicAddress, Enumeration: EndDeviceKind]
+    outline ElectronicAddress; EndDevice (isVirtual 0..1, EndDeviceFunctions 0..n); EndDeviceFunction; EndDeviceKind (meter, relay, sensor)
+    + ElectronicAddress  rdf:type owl:Class
+    + ElectronicAddress  schema class cim:ElectronicAddress
+    + ElectronicAddress  stereotype uml:compound
+    + EndDeviceKind  rdf:type owl:Class
+    + EndDeviceKind  schema class cim:EndDeviceKind
+    + EndDeviceKind  stereotype uml:enumeration
+    statements 30
+
+2. [EndDevice] add EndDevice.kind, EndDevice.electronicAddress
+    offered [electronicAddress: ElectronicAddress, kind: EndDeviceKind, UsagePoint]
+    outline ElectronicAddress; EndDevice (electronicAddress 0..1, isVirtual 0..1, kind 0..1, EndDeviceFunctions 0..n); EndDeviceFunction; EndDeviceKind (meter, relay, sensor)
+    + EndDevice / cim:EndDevice.electronicAddress  owl:allValuesFrom (anonymous)
+    + EndDevice / cim:EndDevice.electronicAddress  rdf:type owl:Class
+    + EndDevice / cim:EndDevice.electronicAddress  rdfs:label "electronicAddress"
+    + EndDevice / cim:EndDevice.electronicAddress  schema class cim:ElectronicAddress
+    + EndDevice / cim:EndDevice.electronicAddress  stereotype uml:attribute
+    + EndDevice / cim:EndDevice.electronicAddress  stereotype uml:compound
+    + EndDevice / cim:EndDevice.kind  owl:allValuesFrom (anonymous)
+    + EndDevice / cim:EndDevice.kind  rdf:type owl:Class
+    + EndDevice / cim:EndDevice.kind  rdfs:label "kind"
+    + EndDevice / cim:EndDevice.kind  schema class cim:EndDeviceKind
+    + EndDevice / cim:EndDevice.kind  stereotype uml:attribute
+    + EndDevice / cim:EndDevice.kind  stereotype uml:enumeration
+    statements 48
+
+3. [EndDevice > kind] add EndDeviceKind
+    offered [Enumeration: EndDeviceKind]
+    outline ElectronicAddress; EndDevice (electronicAddress 0..1, isVirtual 0..1, kind 0..1 (EndDeviceKind), EndDeviceFunctions 0..n); EndDeviceFunction; EndDeviceKind (meter, relay, sensor)
+    + EndDevice / cim:EndDevice.kind  owl:unionOf [EndDeviceKind]
+    statements 51
+
+4. [EndDevice > kind] clear the associated class EndDeviceKind
+    ticked [single], numbers [0, 1, , ]
+    can be changed [require, minimum]
+    classes [[ ] EndDeviceKind]
+    outline ElectronicAddress; EndDevice (electronicAddress 0..1, isVirtual 0..1, kind 0..1, EndDeviceFunctions 0..n); EndDeviceFunction; EndDeviceKind (meter, relay, sensor)
+    - EndDevice / cim:EndDevice.kind  owl:unionOf [EndDeviceKind]
+    + EndDevice / cim:EndDevice.kind  owl:unionOf rdf:nil
+    statements 49
+
+5. [EndDevice > kind] tick the associated class EndDeviceKind
+    ticked [single], numbers [0, 1, , ]
+    can be changed [require, minimum]
+    classes [[x] EndDeviceKind]
+    outline ElectronicAddress; EndDevice (electronicAddress 0..1, isVirtual 0..1, kind 0..1 (EndDeviceKind), EndDeviceFunctions 0..n); EndDeviceFunction; EndDeviceKind (meter, relay, sensor)
+    - EndDevice / cim:EndDevice.kind  owl:unionOf rdf:nil
+    + EndDevice / cim:EndDevice.kind  owl:unionOf [EndDeviceKind]
+    statements 51
+
+6. [EndDevice > kind] tick require
+    ticked [require, single], numbers [1, 1, , ]
+    can be changed [require, minimum]
+    classes [[x] EndDeviceKind]
+    outline ElectronicAddress; EndDevice (electronicAddress 0..1, isVirtual 0..1, kind 1..1 (EndDeviceKind), EndDeviceFunctions 0..n); EndDeviceFunction; EndDeviceKind (meter, relay, sensor)
+    + EndDevice / cim:EndDevice.kind  owl:minCardinality "1"^^xsd:int
+    statements 55
+
+7. [EndDevice > electronicAddress] tick the associated class ElectronicAddress
+    ticked [single], numbers [0, 1, , ]
+    can be changed [require, minimum]
+    classes [[x] ElectronicAddress]
+    outline ElectronicAddress; EndDevice (electronicAddress 0..1 (ElectronicAddress), isVirtual 0..1, kind 1..1 (EndDeviceKind), EndDeviceFunctions 0..n); EndDeviceFunction; EndDeviceKind (meter, relay, sensor)
+    + EndDevice / cim:EndDevice.electronicAddress  owl:unionOf [ElectronicAddress]
+    statements 58
+
+8. [EndDevice > electronicAddress] clear the associated class ElectronicAddress
+    ticked [single], numbers [0, 1, , ]
+    can be changed [require, minimum]
+    classes [[ ] ElectronicAddress]
+    outline ElectronicAddress; EndDevice (electronicAddress 0..1, isVirtual 0..1, kind 1..1 (EndDeviceKind), EndDeviceFunctions 0..n); EndDeviceFunction; EndDeviceKind (meter, relay, sensor)
+    - EndDevice / cim:EndDevice.electronicAddress  owl:unionOf [ElectronicAddress]
+    + EndDevice / cim:EndDevice.electronicAddress  owl:unionOf rdf:nil
+    statements 56
+
+9. [EndDevice > electronicAddress] tick require
+    ticked [require, single], numbers [1, 1, , ]
+    can be changed [require, minimum]
+    classes [[ ] ElectronicAddress]
+    outline ElectronicAddress; EndDevice (electronicAddress 1..1, isVirtual 0..1, kind 1..1 (EndDeviceKind), EndDeviceFunctions 0..n); EndDeviceFunction; EndDeviceKind (meter, relay, sensor)
+    + EndDevice / cim:EndDevice.electronicAddress  owl:minCardinality "1"^^xsd:int
+    statements 60
+
+10. [EndDevice > electronicAddress] add the local class ElectronicAddress
+    offered [Compound: ElectronicAddress]
+    outline ElectronicAddress; EndDevice (electronicAddress 1..1 (ElectronicAddress), isVirtual 0..1, kind 1..1 (EndDeviceKind), EndDeviceFunctions 0..n); EndDeviceFunction; EndDeviceKind (meter, relay, sensor)
+    - EndDevice / cim:EndDevice.electronicAddress  owl:unionOf rdf:nil
+    + EndDevice / cim:EndDevice.electronicAddress  owl:unionOf [local cim:ElectronicAddress]
+    + EndDevice / cim:EndDevice.electronicAddress / local cim:ElectronicAddress  rdf:type owl:Class
+    + EndDevice / cim:EndDevice.electronicAddress / local cim:ElectronicAddress  rdfs:label "ElectronicAddress"
+    + EndDevice / cim:EndDevice.electronicAddress / local cim:ElectronicAddress  schema class cim:ElectronicAddress
+    + EndDevice / cim:EndDevice.electronicAddress / local cim:ElectronicAddress  stereotype uml:compound
+    statements 66
+
+11. [EndDevice > electronicAddress > ElectronicAddress] add ElectronicAddress.email1
+    offered [email1: String]
+    outline ElectronicAddress; EndDevice (electronicAddress 1..1 (ElectronicAddress (email1 0..1)), isVirtual 0..1, kind 1..1 (EndDeviceKind), EndDeviceFunctions 0..n); EndDeviceFunction; EndDeviceKind (meter, relay, sensor)
+    + EndDevice / cim:EndDevice.electronicAddress / local cim:ElectronicAddress / cim:ElectronicAddress.email1  owl:allValuesFrom (anonymous)
+    + EndDevice / cim:EndDevice.electronicAddress / local cim:ElectronicAddress / cim:ElectronicAddress.email1  owl:equivalentClass xsd:string
+    + EndDevice / cim:EndDevice.electronicAddress / local cim:ElectronicAddress / cim:ElectronicAddress.email1  rdf:type rdfs:Datatype
+    + EndDevice / cim:EndDevice.electronicAddress / local cim:ElectronicAddress / cim:ElectronicAddress.email1  rdfs:label "email1"
+    + EndDevice / cim:EndDevice.electronicAddress / local cim:ElectronicAddress / cim:ElectronicAddress.email1  stereotype uml:attribute
+    statements 74
+
+save
+    outline ElectronicAddress; EndDevice (electronicAddress 1..1 (ElectronicAddress (email1 0..1)), isVirtual 0..1, kind 1..1 (EndDeviceKind), EndDeviceFunctions 0..n); EndDeviceFunction; EndDeviceKind (meter, relay, sensor)
+
+the whole profile
+    <http://example.com/StepsXSD>  owl:imports <http://iec.ch/TC57/CIM100>
+    <http://example.com/StepsXSD>  rdf:type owl:Ontology
+    <http://example.com/StepsXSD>  rdfs:label "StepsXSD"
+    ElectronicAddress  rdf:type owl:Class
+    ElectronicAddress  schema class cim:ElectronicAddress
+    ElectronicAddress  stereotype uml:compound
+    EndDevice  rdf:type owl:Class
+    EndDevice  schema class cim:EndDevice
+    EndDevice  stereotype uml:concrete
+    EndDevice / cim:EndDevice.EndDeviceFunctions  owl:allValuesFrom (anonymous)
+    EndDevice / cim:EndDevice.EndDeviceFunctions  rdf:type owl:Class
+    EndDevice / cim:EndDevice.EndDeviceFunctions  rdfs:label "EndDeviceFunctions"
+    EndDevice / cim:EndDevice.EndDeviceFunctions  schema class cim:EndDeviceFunction
+    EndDevice / cim:EndDevice.electronicAddress  owl:allValuesFrom (anonymous)
+    EndDevice / cim:EndDevice.electronicAddress  owl:minCardinality "1"^^xsd:int
+    EndDevice / cim:EndDevice.electronicAddress  owl:unionOf [local cim:ElectronicAddress]
+    EndDevice / cim:EndDevice.electronicAddress  rdf:type owl:Class
+    EndDevice / cim:EndDevice.electronicAddress  rdfs:label "electronicAddress"
+    EndDevice / cim:EndDevice.electronicAddress  schema class cim:ElectronicAddress
+    EndDevice / cim:EndDevice.electronicAddress  stereotype uml:attribute
+    EndDevice / cim:EndDevice.electronicAddress  stereotype uml:compound
+    EndDevice / cim:EndDevice.electronicAddress / local cim:ElectronicAddress  rdf:type owl:Class
+    EndDevice / cim:EndDevice.electronicAddress / local cim:ElectronicAddress  rdfs:label "ElectronicAddress"
+    EndDevice / cim:EndDevice.electronicAddress / local cim:ElectronicAddress  schema class cim:ElectronicAddress
+    EndDevice / cim:EndDevice.electronicAddress / local cim:ElectronicAddress  stereotype uml:compound
+    EndDevice / cim:EndDevice.electronicAddress / local cim:ElectronicAddress / cim:ElectronicAddress.email1  owl:allValuesFrom (anonymous)
+    EndDevice / cim:EndDevice.electronicAddress / local cim:ElectronicAddress / cim:ElectronicAddress.email1  owl:equivalentClass xsd:string
+    EndDevice / cim:EndDevice.electronicAddress / local cim:ElectronicAddress / cim:ElectronicAddress.email1  rdf:type rdfs:Datatype
+    EndDevice / cim:EndDevice.electronicAddress / local cim:ElectronicAddress / cim:ElectronicAddress.email1  rdfs:label "email1"
+    EndDevice / cim:EndDevice.electronicAddress / local cim:ElectronicAddress / cim:ElectronicAddress.email1  stereotype uml:attribute
+    EndDevice / cim:EndDevice.isVirtual  owl:allValuesFrom (anonymous)
+    EndDevice / cim:EndDevice.isVirtual  owl:equivalentClass xsd:boolean
+    EndDevice / cim:EndDevice.isVirtual  rdf:type rdfs:Datatype
+    EndDevice / cim:EndDevice.isVirtual  rdfs:label "isVirtual"
+    EndDevice / cim:EndDevice.isVirtual  stereotype uml:attribute
+    EndDevice / cim:EndDevice.kind  owl:allValuesFrom (anonymous)
+    EndDevice / cim:EndDevice.kind  owl:minCardinality "1"^^xsd:int
+    EndDevice / cim:EndDevice.kind  owl:unionOf [EndDeviceKind]
+    EndDevice / cim:EndDevice.kind  rdf:type owl:Class
+    EndDevice / cim:EndDevice.kind  rdfs:label "kind"
+    EndDevice / cim:EndDevice.kind  schema class cim:EndDeviceKind
+    EndDevice / cim:EndDevice.kind  stereotype uml:attribute
+    EndDevice / cim:EndDevice.kind  stereotype uml:enumeration
+    EndDeviceFunction  rdf:type owl:Class
+    EndDeviceFunction  schema class cim:EndDeviceFunction
+    EndDeviceKind  rdf:type owl:Class
+    EndDeviceKind  schema class cim:EndDeviceKind
+    EndDeviceKind  stereotype uml:enumeration
+    owl:Thing  rdf:type owl:Class
+    statements 74

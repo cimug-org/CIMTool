@@ -1,0 +1,98 @@
+X3-LocalInsideLocal
+
+start
+    statements 24
+
+1. [EndDevice > EndDeviceFunctions] add the local class EndDeviceFunction
+    offered [Class: EndDeviceFunction, SubClass: ComFunction, SubClass: ConnectDisconnectFunction, SubClass: SimpleEndDeviceFunction]
+    outline EndDevice (isVirtual 0..1, EndDeviceFunctions 0..n (EndDeviceFunction)); EndDeviceFunction
+    + EndDevice / cim:EndDevice.EndDeviceFunctions  owl:unionOf [local cim:EndDeviceFunction]
+    + EndDevice / cim:EndDevice.EndDeviceFunctions / local cim:EndDeviceFunction  rdf:type owl:Class
+    + EndDevice / cim:EndDevice.EndDeviceFunctions / local cim:EndDeviceFunction  rdfs:label "EndDeviceFunction"
+    + EndDevice / cim:EndDevice.EndDeviceFunctions / local cim:EndDeviceFunction  schema class cim:EndDeviceFunction
+    statements 30
+
+2. [EndDevice > EndDeviceFunctions > EndDeviceFunction] add EndDeviceFunction.EndDevice
+    offered [enabled: Boolean, EndDevice]
+    outline EndDevice (isVirtual 0..1, EndDeviceFunctions 0..n (EndDeviceFunction (EndDevice 0..1))); EndDeviceFunction
+    + EndDevice / cim:EndDevice.EndDeviceFunctions / local cim:EndDeviceFunction / cim:EndDeviceFunction.EndDevice  owl:allValuesFrom (anonymous)
+    + EndDevice / cim:EndDevice.EndDeviceFunctions / local cim:EndDeviceFunction / cim:EndDeviceFunction.EndDevice  rdf:type owl:Class
+    + EndDevice / cim:EndDevice.EndDeviceFunctions / local cim:EndDeviceFunction / cim:EndDeviceFunction.EndDevice  rdfs:label "EndDevice"
+    + EndDevice / cim:EndDevice.EndDeviceFunctions / local cim:EndDeviceFunction / cim:EndDeviceFunction.EndDevice  schema class cim:EndDevice
+    statements 37
+
+3. [EndDevice > EndDeviceFunctions > EndDeviceFunction > EndDevice] add the local class Meter
+    offered [Class: EndDevice, SubClass: Meter]
+    outline EndDevice (isVirtual 0..1, EndDeviceFunctions 0..n (EndDeviceFunction (EndDevice 0..1 (Meter)))); EndDeviceFunction
+    + EndDevice / cim:EndDevice.EndDeviceFunctions / local cim:EndDeviceFunction / cim:EndDeviceFunction.EndDevice  owl:unionOf [local cim:Meter]
+    + EndDevice / cim:EndDevice.EndDeviceFunctions / local cim:EndDeviceFunction / cim:EndDeviceFunction.EndDevice / local cim:Meter  rdf:type owl:Class
+    + EndDevice / cim:EndDevice.EndDeviceFunctions / local cim:EndDeviceFunction / cim:EndDeviceFunction.EndDevice / local cim:Meter  rdfs:label "Meter"
+    + EndDevice / cim:EndDevice.EndDeviceFunctions / local cim:EndDeviceFunction / cim:EndDeviceFunction.EndDevice / local cim:Meter  schema class cim:Meter
+    statements 43
+
+4. [EndDevice > EndDeviceFunctions > EndDeviceFunction > EndDevice > Meter] add Meter.formNumber
+    offered [formNumber: String]
+    outline EndDevice (isVirtual 0..1, EndDeviceFunctions 0..n (EndDeviceFunction (EndDevice 0..1 (Meter (formNumber 0..1))))); EndDeviceFunction
+    + EndDevice / cim:EndDevice.EndDeviceFunctions / local cim:EndDeviceFunction / cim:EndDeviceFunction.EndDevice / local cim:Meter / cim:Meter.formNumber  owl:allValuesFrom (anonymous)
+    + EndDevice / cim:EndDevice.EndDeviceFunctions / local cim:EndDeviceFunction / cim:EndDeviceFunction.EndDevice / local cim:Meter / cim:Meter.formNumber  owl:equivalentClass xsd:string
+    + EndDevice / cim:EndDevice.EndDeviceFunctions / local cim:EndDeviceFunction / cim:EndDeviceFunction.EndDevice / local cim:Meter / cim:Meter.formNumber  rdf:type rdfs:Datatype
+    + EndDevice / cim:EndDevice.EndDeviceFunctions / local cim:EndDeviceFunction / cim:EndDeviceFunction.EndDevice / local cim:Meter / cim:Meter.formNumber  rdfs:label "formNumber"
+    + EndDevice / cim:EndDevice.EndDeviceFunctions / local cim:EndDeviceFunction / cim:EndDeviceFunction.EndDevice / local cim:Meter / cim:Meter.formNumber  stereotype uml:attribute
+    statements 51
+
+5. [EndDevice > EndDeviceFunctions > EndDeviceFunction > EndDevice > Meter] tick the superclass EndDevice
+    ticked [unbounded], numbers [0, n, , ]
+    can be changed []
+    classes [[x] EndDevice]
+    outline EndDevice (isVirtual 0..1, EndDeviceFunctions 0..n (EndDeviceFunction (EndDevice 0..1 (Meter (EndDevice, formNumber 0..1))))); EndDeviceFunction
+    + EndDevice / cim:EndDevice.EndDeviceFunctions / local cim:EndDeviceFunction / cim:EndDeviceFunction.EndDevice / local cim:Meter  superclass EndDevice
+    statements 52
+
+6. [EndDevice > EndDeviceFunctions > EndDeviceFunction > EndDevice > Meter] clear the superclass EndDevice
+    ticked [unbounded], numbers [0, n, , ]
+    can be changed []
+    classes [[ ] EndDevice]
+    outline EndDevice (isVirtual 0..1, EndDeviceFunctions 0..n (EndDeviceFunction (EndDevice 0..1 (Meter (formNumber 0..1))))); EndDeviceFunction
+    - EndDevice / cim:EndDevice.EndDeviceFunctions / local cim:EndDeviceFunction / cim:EndDeviceFunction.EndDevice / local cim:Meter  superclass EndDevice
+    statements 51
+
+save
+    outline EndDevice (isVirtual 0..1, EndDeviceFunctions 0..n (EndDeviceFunction (EndDevice 0..1 (Meter (formNumber 0..1))))); EndDeviceFunction
+
+the whole profile
+    <http://example.com/StepsXSD>  owl:imports <http://iec.ch/TC57/CIM100>
+    <http://example.com/StepsXSD>  rdf:type owl:Ontology
+    <http://example.com/StepsXSD>  rdfs:label "StepsXSD"
+    EndDevice  rdf:type owl:Class
+    EndDevice  schema class cim:EndDevice
+    EndDevice  stereotype uml:concrete
+    EndDevice / cim:EndDevice.EndDeviceFunctions  owl:allValuesFrom (anonymous)
+    EndDevice / cim:EndDevice.EndDeviceFunctions  owl:unionOf [local cim:EndDeviceFunction]
+    EndDevice / cim:EndDevice.EndDeviceFunctions  rdf:type owl:Class
+    EndDevice / cim:EndDevice.EndDeviceFunctions  rdfs:label "EndDeviceFunctions"
+    EndDevice / cim:EndDevice.EndDeviceFunctions  schema class cim:EndDeviceFunction
+    EndDevice / cim:EndDevice.EndDeviceFunctions / local cim:EndDeviceFunction  rdf:type owl:Class
+    EndDevice / cim:EndDevice.EndDeviceFunctions / local cim:EndDeviceFunction  rdfs:label "EndDeviceFunction"
+    EndDevice / cim:EndDevice.EndDeviceFunctions / local cim:EndDeviceFunction  schema class cim:EndDeviceFunction
+    EndDevice / cim:EndDevice.EndDeviceFunctions / local cim:EndDeviceFunction / cim:EndDeviceFunction.EndDevice  owl:allValuesFrom (anonymous)
+    EndDevice / cim:EndDevice.EndDeviceFunctions / local cim:EndDeviceFunction / cim:EndDeviceFunction.EndDevice  owl:unionOf [local cim:Meter]
+    EndDevice / cim:EndDevice.EndDeviceFunctions / local cim:EndDeviceFunction / cim:EndDeviceFunction.EndDevice  rdf:type owl:Class
+    EndDevice / cim:EndDevice.EndDeviceFunctions / local cim:EndDeviceFunction / cim:EndDeviceFunction.EndDevice  rdfs:label "EndDevice"
+    EndDevice / cim:EndDevice.EndDeviceFunctions / local cim:EndDeviceFunction / cim:EndDeviceFunction.EndDevice  schema class cim:EndDevice
+    EndDevice / cim:EndDevice.EndDeviceFunctions / local cim:EndDeviceFunction / cim:EndDeviceFunction.EndDevice / local cim:Meter  rdf:type owl:Class
+    EndDevice / cim:EndDevice.EndDeviceFunctions / local cim:EndDeviceFunction / cim:EndDeviceFunction.EndDevice / local cim:Meter  rdfs:label "Meter"
+    EndDevice / cim:EndDevice.EndDeviceFunctions / local cim:EndDeviceFunction / cim:EndDeviceFunction.EndDevice / local cim:Meter  schema class cim:Meter
+    EndDevice / cim:EndDevice.EndDeviceFunctions / local cim:EndDeviceFunction / cim:EndDeviceFunction.EndDevice / local cim:Meter / cim:Meter.formNumber  owl:allValuesFrom (anonymous)
+    EndDevice / cim:EndDevice.EndDeviceFunctions / local cim:EndDeviceFunction / cim:EndDeviceFunction.EndDevice / local cim:Meter / cim:Meter.formNumber  owl:equivalentClass xsd:string
+    EndDevice / cim:EndDevice.EndDeviceFunctions / local cim:EndDeviceFunction / cim:EndDeviceFunction.EndDevice / local cim:Meter / cim:Meter.formNumber  rdf:type rdfs:Datatype
+    EndDevice / cim:EndDevice.EndDeviceFunctions / local cim:EndDeviceFunction / cim:EndDeviceFunction.EndDevice / local cim:Meter / cim:Meter.formNumber  rdfs:label "formNumber"
+    EndDevice / cim:EndDevice.EndDeviceFunctions / local cim:EndDeviceFunction / cim:EndDeviceFunction.EndDevice / local cim:Meter / cim:Meter.formNumber  stereotype uml:attribute
+    EndDevice / cim:EndDevice.isVirtual  owl:allValuesFrom (anonymous)
+    EndDevice / cim:EndDevice.isVirtual  owl:equivalentClass xsd:boolean
+    EndDevice / cim:EndDevice.isVirtual  rdf:type rdfs:Datatype
+    EndDevice / cim:EndDevice.isVirtual  rdfs:label "isVirtual"
+    EndDevice / cim:EndDevice.isVirtual  stereotype uml:attribute
+    EndDeviceFunction  rdf:type owl:Class
+    EndDeviceFunction  schema class cim:EndDeviceFunction
+    owl:Thing  rdf:type owl:Class
+    statements 51

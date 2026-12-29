@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<XMI xmi.version="1.2" xmlns:UML="org.omg.xmi.namespace.UML">
+  <XMI.header>
+    <XMI.documentation>
+      <XMI.exporter>Enterprise Architect</XMI.exporter>
+    </XMI.documentation>
+    <XMI.metamodel XMI.name="UML" XMI.version="1.4"/>
+  </XMI.header>
+  <XMI.content>
+    <UML:Model name="ProfileEditorSteps" xmi.id="MX_STEPS">
+      <UML:Namespace.ownedElement>
+        <UML:Package name="TC57CIM" xmi.id="PKG_CIM"><UML:Namespace.ownedElement>
+          <UML:Class name="IdentifiedObject" xmi.id="EAID_IDENTIFIEDOBJECT"><UML:ModelElement.taggedValue><UML:TaggedValue tag="documentation" value="The class IdentifiedObject."/></UML:ModelElement.taggedValue>
+            <UML:Classifier.feature>
+              <UML:Attribute name="name" xmi.id="EAID_IDENTIFIEDOBJECT_NAME"><UML:ModelElement.taggedValue><UML:TaggedValue tag="documentation" value="The name of IdentifiedObject."/></UML:ModelElement.taggedValue><UML:StructuralFeature.type><UML:Classifier xmi.idref="EAID_STRING"/></UML:StructuralFeature.type><UML:StructuralFeature.multiplicity><UML:Multiplicity><UML:Multiplicity.range><UML:MultiplicityRange lower="0" upper="1"/></UML:Multiplicity.range></UML:Multiplicity></UML:StructuralFeature.multiplicity></UML:Attribute>
+            </UML:Classifier.feature>
+          </UML:Class>
+          <UML:Class name="EndDevice" xmi.id="EAID_ENDDEVICE"><UML:ModelElement.taggedValue><UML:TaggedValue tag="documentation" value="The class EndDevice."/></UML:ModelElement.taggedValue>
+            <UML:Classifier.feature>
+              <UML:Attribute name="isVirtual" xmi.id="EAID_ENDDEVICE_ISVIRTUAL"><UML:ModelElement.taggedValue><UML:TaggedValue tag="documentation" value="The isVirtual of EndDevice."/></UML:ModelElement.taggedValue><UML:StructuralFeature.type><UML:Classifier xmi.idref="EAID_BOOLEAN"/></UML:StructuralFeature.type><UML:StructuralFeature.multiplicity><UML:Multiplicity><UML:Multiplicity.range><UML:MultiplicityRange lower="0" upper="1"/></UML:Multiplicity.range></UML:Multiplicity></UML:StructuralFeature.multiplicity></UML:Attribute>
+              <UML:Attribute name="kind" xmi.id="EAID_ENDDEVICE_KIND"><UML:ModelElement.taggedValue><UML:TaggedValue tag="documentation" value="The kind of EndDevice."/></UML:ModelElement.taggedValue><UML:StructuralFeature.type><UML:Classifier xmi.idref="EAID_ENDDEVICEKIND"/></UML:StructuralFeature.type><UML:StructuralFeature.multiplicity><UML:Multiplicity><UML:Multiplicity.range><UML:MultiplicityRange lower="0" upper="1"/></UML:Multiplicity.range></UML:Multiplicity></UML:StructuralFeature.multiplicity></UML:Attribute>
+              <UML:Attribute name="electronicAddress" xmi.id="EAID_ENDDEVICE_ELECTRONICADDRESS"><UML:ModelElement.taggedValue><UML:TaggedValue tag="documentation" value="The electronicAddress of EndDevice."/></UML:ModelElement.taggedValue><UML:StructuralFeature.type><UML:Classifier xmi.idref="EAID_ELECTRONICADDRESS"/></UML:StructuralFeature.type><UML:StructuralFeature.multiplicity><UML:Multiplicity><UML:Multiplicity.range><UML:MultiplicityRange lower="0" upper="1"/></UML:Multiplicity.range></UML:Multiplicity></UML:StructuralFeature.multiplicity></UML:Attribute>
+            </UML:Classifier.feature>
+          </UML:Class>
+          <UML:Class name="Meter" xmi.id="EAID_METER"><UML:ModelElement.taggedValue><UML:TaggedValue tag="documentation" value="The class Meter."/></UML:ModelElement.taggedValue>
+            <UML:Classifier.feature>
+              <UML:Attribute name="formNumber" xmi.id="EAID_METER_FORMNUMBER"><UML:ModelElement.taggedValue><UML:TaggedValue tag="documentation" value="The formNumber of Meter."/></UML:ModelElement.taggedValue><UML:StructuralFeature.type><UML:Classifier xmi.idref="EAID_STRING"/></UML:StructuralFeature.type><UML:StructuralFeature.multiplicity><UML:Multiplicity><UML:Multiplicity.range><UML:MultiplicityRange lower="0" upper="1"/></UML:Multiplicity.range></UML:Multiplicity></UML:StructuralFeature.multiplicity></UML:Attribute>
+            </UML:Classifier.feature>
+          </UML:Class>
+          <UML:Class name="EndDeviceFunction" xmi.id="EAID_ENDDEVICEFUNCTION"><UML:ModelElement.taggedValue><UML:TaggedValue tag="documentation" value="The class EndDeviceFunction."/></UML:ModelElement.taggedValue>
+            <UML:Classifier.feature>
+              <UML:Attribute name="enabled" xmi.id="EAID_ENDDEVICEFUNCTION_ENABLED"><UML:ModelElement.taggedValue><UML:TaggedValue tag="documentation" value="The enabled of EndDeviceFunction."/></UML:ModelElement.taggedValue><UML:StructuralFeature.type><UML:Classifier xmi.idref="EAID_BOOLEAN"/></UML:StructuralFeature.type><UML:StructuralFeature.multiplicity><UML:Multiplicity><UML:Multiplicity.range><UML:MultiplicityRange lower="0" upper="1"/></UML:Multiplicity.range></UML:Multiplicity></UML:StructuralFeature.multiplicity></UML:Attribute>
+            </UML:Classifier.feature>
+          </UML:Class>
+          <UML:Class name="ComFunction" xmi.id="EAID_COMFUNCTION"><UML:ModelElement.taggedValue><UML:TaggedValue tag="documentation" value="The class ComFunction."/></UML:ModelElement.taggedValue>
+            <UML:Classifier.feature>
+              <UML:Attribute name="amrAddress" xmi.id="EAID_COMFUNCTION_AMRADDRESS"><UML:ModelElement.taggedValue><UML:TaggedValue tag="documentation" value="The amrAddress of ComFunction."/></UML:ModelElement.taggedValue><UML:StructuralFeature.type><UML:Classifier xmi.idref="EAID_STRING"/></UML:StructuralFeature.type><UML:StructuralFeature.multiplicity><UML:Multiplicity><UML:Multiplicity.range><UML:MultiplicityRange lower="0" upper="1"/></UML:Multiplicity.range></UML:Multiplicity></UML:StructuralFeature.multiplicity></UML:Attribute>
+            </UML:Classifier.feature>
+          </UML:Class>
+          <UML:Class name="ConnectDisconnectFunction" xmi.id="EAID_CONNECTDISCONNECTFUNCTION"><UML:ModelElement.taggedValue><UML:TaggedValue tag="documentation" value="The class ConnectDisconnectFunction."/></UML:ModelElement.taggedValue>
+            <UML:Classifier.feature>
+              <UML:Attribute name="isConnected" xmi.id="EAID_CONNECTDISCONNECTFUNCTION_ISCONNECTED"><UML:ModelElement.taggedValue><UML:TaggedValue tag="documentation" value="The isConnected of ConnectDisconnectFunction."/></UML:ModelElement.taggedValue><UML:StructuralFeature.type><UML:Classifier xmi.idref="EAID_BOOLEAN"/></UML:StructuralFeature.type><UML:StructuralFeature.multiplicity><UML:Multiplicity><UML:Multiplicity.range><UML:MultiplicityRange lower="0" upper="1"/></UML:Multiplicity.range></UML:Multiplicity></UML:StructuralFeature.multiplicity></UML:Attribute>
+            </UML:Classifier.feature>
+          </UML:Class>
+          <UML:Class name="SimpleEndDeviceFunction" xmi.id="EAID_SIMPLEENDDEVICEFUNCTION"><UML:ModelElement.taggedValue><UML:TaggedValue tag="documentation" value="The class SimpleEndDeviceFunction."/></UML:ModelElement.taggedValue>
+          </UML:Class>
+          <UML:Class name="UsagePoint" xmi.id="EAID_USAGEPOINT"><UML:ModelElement.taggedValue><UML:TaggedValue tag="documentation" value="The class UsagePoint."/></UML:ModelElement.taggedValue>
+            <UML:Classifier.feature>
+              <UML:Attribute name="isSdp" xmi.id="EAID_USAGEPOINT_ISSDP"><UML:ModelElement.taggedValue><UML:TaggedValue tag="documentation" value="The isSdp of UsagePoint."/></UML:ModelElement.taggedValue><UML:StructuralFeature.type><UML:Classifier xmi.idref="EAID_BOOLEAN"/></UML:StructuralFeature.type><UML:StructuralFeature.multiplicity><UML:Multiplicity><UML:Multiplicity.range><UML:MultiplicityRange lower="0" upper="1"/></UML:Multiplicity.range></UML:Multiplicity></UML:StructuralFeature.multiplicity></UML:Attribute>
+            </UML:Classifier.feature>
+          </UML:Class>
+          <UML:Class name="ElectronicAddress" xmi.id="EAID_ELECTRONICADDRESS"><UML:ModelElement.taggedValue><UML:TaggedValue tag="documentation" value="The class ElectronicAddress."/></UML:ModelElement.taggedValue><UML:ModelElement.stereotype><UML:Stereotype xmi.idref="ST_Compound"/></UML:ModelElement.stereotype>
+            <UML:Classifier.feature>
+              <UML:Attribute name="email1" xmi.id="EAID_ELECTRONICADDRESS_EMAIL1"><UML:ModelElement.taggedValue><UML:TaggedValue tag="documentation" value="The email1 of ElectronicAddress."/></UML:ModelElement.taggedValue><UML:StructuralFeature.type><UML:Classifier xmi.idref="EAID_STRING"/></UML:StructuralFeature.type><UML:StructuralFeature.multiplicity><UML:Multiplicity><UML:Multiplicity.range><UML:MultiplicityRange lower="0" upper="1"/></UML:Multiplicity.range></UML:Multiplicity></UML:StructuralFeature.multiplicity></UML:Attribute>
+            </UML:Classifier.feature>
+          </UML:Class>
+          <UML:Class name="EndDeviceKind" xmi.id="EAID_ENDDEVICEKIND"><UML:ModelElement.taggedValue><UML:TaggedValue tag="documentation" value="The class EndDeviceKind."/></UML:ModelElement.taggedValue><UML:ModelElement.stereotype><UML:Stereotype xmi.idref="ST_enumeration"/></UML:ModelElement.stereotype>
+            <UML:Classifier.feature>
+              <UML:Attribute name="meter" xmi.id="EAID_ENDDEVICEKIND_METER"><UML:ModelElement.taggedValue><UML:TaggedValue tag="documentation" value="The meter of EndDeviceKind."/></UML:ModelElement.taggedValue><UML:ModelElement.stereotype><UML:Stereotype xmi.idref="ST_enum"/></UML:ModelElement.stereotype><UML:StructuralFeature.multiplicity><UML:Multiplicity><UML:Multiplicity.range><UML:MultiplicityRange lower="0" upper="1"/></UML:Multiplicity.range></UML:Multiplicity></UML:StructuralFeature.multiplicity></UML:Attribute>
+              <UML:Attribute name="relay" xmi.id="EAID_ENDDEVICEKIND_RELAY"><UML:ModelElement.taggedValue><UML:TaggedValue tag="documentation" value="The relay of EndDeviceKind."/></UML:ModelElement.taggedValue><UML:ModelElement.stereotype><UML:Stereotype xmi.idref="ST_enum"/></UML:ModelElement.stereotype><UML:StructuralFeature.multiplicity><UML:Multiplicity><UML:Multiplicity.range><UML:MultiplicityRange lower="0" upper="1"/></UML:Multiplicity.range></UML:Multiplicity></UML:StructuralFeature.multiplicity></UML:Attribute>
+              <UML:Attribute name="sensor" xmi.id="EAID_ENDDEVICEKIND_SENSOR"><UML:ModelElement.taggedValue><UML:TaggedValue tag="documentation" value="The sensor of EndDeviceKind."/></UML:ModelElement.taggedValue><UML:ModelElement.stereotype><UML:Stereotype xmi.idref="ST_enum"/></UML:ModelElement.stereotype><UML:StructuralFeature.multiplicity><UML:Multiplicity><UML:Multiplicity.range><UML:MultiplicityRange lower="0" upper="1"/></UML:Multiplicity.range></UML:Multiplicity></UML:StructuralFeature.multiplicity></UML:Attribute>
+            </UML:Classifier.feature>
+          </UML:Class>
+          <UML:Class name="String" xmi.id="EAID_STRING"><UML:ModelElement.taggedValue><UML:TaggedValue tag="documentation" value="The class String."/></UML:ModelElement.taggedValue><UML:ModelElement.stereotype><UML:Stereotype xmi.idref="ST_Primitive"/></UML:ModelElement.stereotype>
+          </UML:Class>
+          <UML:Class name="Boolean" xmi.id="EAID_BOOLEAN"><UML:ModelElement.taggedValue><UML:TaggedValue tag="documentation" value="The class Boolean."/></UML:ModelElement.taggedValue><UML:ModelElement.stereotype><UML:Stereotype xmi.idref="ST_Primitive"/></UML:ModelElement.stereotype>
+          </UML:Class>
+          <UML:Generalization xmi.id="EAID_G_ENDDEVICE" child="EAID_ENDDEVICE" parent="EAID_IDENTIFIEDOBJECT"/>
+          <UML:Generalization xmi.id="EAID_G_METER" child="EAID_METER" parent="EAID_ENDDEVICE"/>
+          <UML:Generalization xmi.id="EAID_G_ENDDEVICEFUNCTION" child="EAID_ENDDEVICEFUNCTION" parent="EAID_IDENTIFIEDOBJECT"/>
+          <UML:Generalization xmi.id="EAID_G_COMFUNCTION" child="EAID_COMFUNCTION" parent="EAID_ENDDEVICEFUNCTION"/>
+          <UML:Generalization xmi.id="EAID_G_CONNECTDISCONNECTFUNCTION" child="EAID_CONNECTDISCONNECTFUNCTION" parent="EAID_ENDDEVICEFUNCTION"/>
+          <UML:Generalization xmi.id="EAID_G_SIMPLEENDDEVICEFUNCTION" child="EAID_SIMPLEENDDEVICEFUNCTION" parent="EAID_ENDDEVICEFUNCTION"/>
+          <UML:Generalization xmi.id="EAID_G_USAGEPOINT" child="EAID_USAGEPOINT" parent="EAID_IDENTIFIEDOBJECT"/>
+          <UML:Association xmi.id="EAID_A_ENDDEVICE_ENDDEVICEFUNCTIONS"><UML:Association.connection><UML:AssociationEnd name="EndDevice" aggregation="none" isNavigable="true" type="EAID_ENDDEVICE"><UML:AssociationEnd.multiplicity><UML:Multiplicity><UML:Multiplicity.range><UML:MultiplicityRange lower="0" upper="1"/></UML:Multiplicity.range></UML:Multiplicity></UML:AssociationEnd.multiplicity></UML:AssociationEnd><UML:AssociationEnd name="EndDeviceFunctions" aggregation="none" isNavigable="true" type="EAID_ENDDEVICEFUNCTION"><UML:AssociationEnd.multiplicity><UML:Multiplicity><UML:Multiplicity.range><UML:MultiplicityRange lower="0" upper="-1"/></UML:Multiplicity.range></UML:Multiplicity></UML:AssociationEnd.multiplicity></UML:AssociationEnd></UML:Association.connection></UML:Association>
+          <UML:Association xmi.id="EAID_A_USAGEPOINT_ENDDEVICES"><UML:Association.connection><UML:AssociationEnd name="UsagePoint" aggregation="none" isNavigable="true" type="EAID_USAGEPOINT"><UML:AssociationEnd.multiplicity><UML:Multiplicity><UML:Multiplicity.range><UML:MultiplicityRange lower="0" upper="1"/></UML:Multiplicity.range></UML:Multiplicity></UML:AssociationEnd.multiplicity></UML:AssociationEnd><UML:AssociationEnd name="EndDevices" aggregation="none" isNavigable="true" type="EAID_ENDDEVICE"><UML:AssociationEnd.multiplicity><UML:Multiplicity><UML:Multiplicity.range><UML:MultiplicityRange lower="0" upper="-1"/></UML:Multiplicity.range></UML:Multiplicity></UML:AssociationEnd.multiplicity></UML:AssociationEnd></UML:Association.connection></UML:Association>
+        </UML:Namespace.ownedElement></UML:Package>
+        <UML:Stereotype xmi.id="ST_enumeration" name="enumeration"/>
+        <UML:Stereotype xmi.id="ST_Compound" name="Compound"/>
+        <UML:Stereotype xmi.id="ST_Primitive" name="Primitive"/>
+        <UML:Stereotype xmi.id="ST_enum" name="enum"/>
+      </UML:Namespace.ownedElement>
+    </UML:Model>
+  </XMI.content>
+</XMI>

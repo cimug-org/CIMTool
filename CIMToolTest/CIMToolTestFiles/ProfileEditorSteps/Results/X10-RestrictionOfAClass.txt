@@ -1,0 +1,128 @@
+X10-RestrictionOfAClass
+
+start
+    statements 24
+
+1. [EndDevice] tick require
+    ticked [concrete, require, unbounded], numbers [1, n, , ]
+    can be changed [concrete, description, require, single, unbounded, minimum, maximum]
+    classes []
+    outline EndDevice (isVirtual 0..1, EndDeviceFunctions 0..n); EndDeviceFunction
+    + EndDevice  uml:hasMinCardinality "1"^^xsd:int
+    statements 25
+
+2. [EndDevice] enter 5 in maximum
+    ticked [concrete, require], numbers [1, 5, , ]
+    can be changed [concrete, description, require, single, unbounded, minimum, maximum]
+    classes []
+    outline EndDevice (isVirtual 0..1, EndDeviceFunctions 0..n); EndDeviceFunction
+    + EndDevice  uml:hasMaxCardinality "5"^^xsd:int
+    statements 26
+
+3. [EndDevice] enter 2 in minimum
+    ticked [concrete, require], numbers [2, 5, , ]
+    can be changed [concrete, description, require, single, unbounded, minimum, maximum]
+    classes []
+    outline EndDevice (isVirtual 0..1, EndDeviceFunctions 0..n); EndDeviceFunction
+    - EndDevice  uml:hasMinCardinality "1"^^xsd:int
+    + EndDevice  uml:hasMinCardinality "2"^^xsd:int
+    statements 26
+
+4. [EndDevice] clear require
+    ticked [concrete], numbers [0, 5, , ]
+    can be changed [concrete, description, require, single, unbounded, minimum, maximum]
+    classes []
+    outline EndDevice (isVirtual 0..1, EndDeviceFunctions 0..n); EndDeviceFunction
+    - EndDevice  uml:hasMinCardinality "2"^^xsd:int
+    statements 25
+
+5. [EndDevice] tick single
+    ticked [concrete, single], numbers [0, 1, , ]
+    can be changed [concrete, description, require, single, unbounded, minimum, maximum]
+    classes []
+    outline EndDevice (isVirtual 0..1, EndDeviceFunctions 0..n); EndDeviceFunction
+    - EndDevice  uml:hasMaxCardinality "5"^^xsd:int
+    + EndDevice  uml:hasMaxCardinality "1"^^xsd:int
+    statements 25
+
+6. [EndDevice] clear single
+    ticked [concrete, unbounded], numbers [0, n, , ]
+    can be changed [concrete, description, require, single, unbounded, minimum, maximum]
+    classes []
+    outline EndDevice (isVirtual 0..1, EndDeviceFunctions 0..n); EndDeviceFunction
+    - EndDevice  uml:hasMaxCardinality "1"^^xsd:int
+    statements 24
+
+7. [EndDevice] clear unbounded
+    ticked [concrete, single], numbers [0, 1, , ]
+    can be changed [concrete, description, require, single, unbounded, minimum, maximum]
+    classes []
+    outline EndDevice (isVirtual 0..1, EndDeviceFunctions 0..n); EndDeviceFunction
+    + EndDevice  uml:hasMaxCardinality "1"^^xsd:int
+    statements 25
+
+8. [EndDevice] tick unbounded
+    ticked [concrete, unbounded], numbers [0, n, , ]
+    can be changed [concrete, description, require, single, unbounded, minimum, maximum]
+    classes []
+    outline EndDevice (isVirtual 0..1, EndDeviceFunctions 0..n); EndDeviceFunction
+    - EndDevice  uml:hasMaxCardinality "1"^^xsd:int
+    statements 24
+
+9. [EndDevice] enter 1 in minimum
+    ticked [concrete, require, unbounded], numbers [1, n, , ]
+    can be changed [concrete, description, require, single, unbounded, minimum, maximum]
+    classes []
+    outline EndDevice (isVirtual 0..1, EndDeviceFunctions 0..n); EndDeviceFunction
+    + EndDevice  uml:hasMinCardinality "1"^^xsd:int
+    statements 25
+
+10. [EndDevice] enter 4 in maximum
+    ticked [concrete, require], numbers [1, 4, , ]
+    can be changed [concrete, description, require, single, unbounded, minimum, maximum]
+    classes []
+    outline EndDevice (isVirtual 0..1, EndDeviceFunctions 0..n); EndDeviceFunction
+    + EndDevice  uml:hasMaxCardinality "4"^^xsd:int
+    statements 26
+
+11. [EndDevice] clear concrete
+    ticked [unbounded], numbers [0, n, , ]
+    can be changed [concrete]
+    classes []
+    outline EndDevice (isVirtual 0..1, EndDeviceFunctions 0..n); EndDeviceFunction
+    - EndDevice  stereotype uml:concrete
+    - EndDevice  uml:hasMaxCardinality "4"^^xsd:int
+    - EndDevice  uml:hasMinCardinality "1"^^xsd:int
+    statements 23
+
+12. [EndDevice] tick concrete
+    ticked [concrete, unbounded], numbers [0, n, , ]
+    can be changed [concrete, description, require, single, unbounded, minimum, maximum]
+    classes []
+    outline EndDevice (isVirtual 0..1, EndDeviceFunctions 0..n); EndDeviceFunction
+    + EndDevice  stereotype uml:concrete
+    statements 24
+
+save
+    outline EndDevice (isVirtual 0..1, EndDeviceFunctions 0..n); EndDeviceFunction
+
+the whole profile
+    <http://example.com/StepsXSD>  owl:imports <http://iec.ch/TC57/CIM100>
+    <http://example.com/StepsXSD>  rdf:type owl:Ontology
+    <http://example.com/StepsXSD>  rdfs:label "StepsXSD"
+    EndDevice  rdf:type owl:Class
+    EndDevice  schema class cim:EndDevice
+    EndDevice  stereotype uml:concrete
+    EndDevice / cim:EndDevice.EndDeviceFunctions  owl:allValuesFrom (anonymous)
+    EndDevice / cim:EndDevice.EndDeviceFunctions  rdf:type owl:Class
+    EndDevice / cim:EndDevice.EndDeviceFunctions  rdfs:label "EndDeviceFunctions"
+    EndDevice / cim:EndDevice.EndDeviceFunctions  schema class cim:EndDeviceFunction
+    EndDevice / cim:EndDevice.isVirtual  owl:allValuesFrom (anonymous)
+    EndDevice / cim:EndDevice.isVirtual  owl:equivalentClass xsd:boolean
+    EndDevice / cim:EndDevice.isVirtual  rdf:type rdfs:Datatype
+    EndDevice / cim:EndDevice.isVirtual  rdfs:label "isVirtual"
+    EndDevice / cim:EndDevice.isVirtual  stereotype uml:attribute
+    EndDeviceFunction  rdf:type owl:Class
+    EndDeviceFunction  schema class cim:EndDeviceFunction
+    owl:Thing  rdf:type owl:Class
+    statements 24

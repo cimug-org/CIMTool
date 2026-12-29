@@ -1,0 +1,113 @@
+R2-InverseCardinality
+
+start
+    statements 24
+
+1. [EndDevice > UsagePoint] tick inverse-require
+    ticked [single, inverse-require, inverse-unbounded], numbers [0, 1, 1, n]
+    can be changed [reference, require, inverse-require, inverse-single, inverse-unbounded, minimum, inverse-minimum, inverse-maximum]
+    classes [[x] UsagePoint]
+    outline EndDevice (IdentifiedObject, UsagePoint 0..1 (UsagePoint)); IdentifiedObject; UsagePoint (IdentifiedObject)
+    + EndDevice / cim:EndDevice.UsagePoint / cim:UsagePoint.EndDevices  owl:minCardinality "1"^^xsd:int
+    statements 28
+
+2. [EndDevice > UsagePoint] enter 4 in inverse-maximum
+    ticked [single, inverse-require], numbers [0, 1, 1, 4]
+    can be changed [reference, require, inverse-require, inverse-single, inverse-unbounded, minimum, inverse-minimum, inverse-maximum]
+    classes [[x] UsagePoint]
+    outline EndDevice (IdentifiedObject, UsagePoint 0..1 (UsagePoint)); IdentifiedObject; UsagePoint (IdentifiedObject)
+    + EndDevice / cim:EndDevice.UsagePoint / cim:UsagePoint.EndDevices  owl:maxCardinality "4"^^xsd:int
+    statements 32
+
+3. [EndDevice > UsagePoint] enter 2 in inverse-minimum
+    ticked [single, inverse-require], numbers [0, 1, 2, 4]
+    can be changed [reference, require, inverse-require, inverse-single, inverse-unbounded, minimum, inverse-minimum, inverse-maximum]
+    classes [[x] UsagePoint]
+    outline EndDevice (IdentifiedObject, UsagePoint 0..1 (UsagePoint)); IdentifiedObject; UsagePoint (IdentifiedObject)
+    - EndDevice / cim:EndDevice.UsagePoint / cim:UsagePoint.EndDevices  owl:minCardinality "1"^^xsd:int
+    + EndDevice / cim:EndDevice.UsagePoint / cim:UsagePoint.EndDevices  owl:minCardinality "2"^^xsd:int
+    statements 32
+
+4. [EndDevice > UsagePoint] tick require
+    ticked [require, single, inverse-require], numbers [1, 1, 2, 4]
+    can be changed [reference, require, inverse-require, inverse-single, inverse-unbounded, minimum, inverse-minimum, inverse-maximum]
+    classes [[x] UsagePoint]
+    outline EndDevice (IdentifiedObject, UsagePoint 1..1 (UsagePoint)); IdentifiedObject; UsagePoint (IdentifiedObject)
+    + EndDevice / cim:EndDevice.UsagePoint  owl:minCardinality "1"^^xsd:int
+    statements 36
+
+5. [EndDevice > UsagePoint] clear inverse-require
+    ticked [require, single], numbers [1, 1, 0, 4]
+    can be changed [reference, require, inverse-require, inverse-single, inverse-unbounded, minimum, inverse-minimum, inverse-maximum]
+    classes [[x] UsagePoint]
+    outline EndDevice (IdentifiedObject, UsagePoint 1..1 (UsagePoint)); IdentifiedObject; UsagePoint (IdentifiedObject)
+    - EndDevice / cim:EndDevice.UsagePoint / cim:UsagePoint.EndDevices  owl:minCardinality "2"^^xsd:int
+    statements 32
+
+6. [EndDevice > UsagePoint] tick inverse-single
+    ticked [require, single, inverse-single], numbers [1, 1, 0, 1]
+    can be changed [reference, require, inverse-require, inverse-single, inverse-unbounded, minimum, inverse-minimum, inverse-maximum]
+    classes [[x] UsagePoint]
+    outline EndDevice (IdentifiedObject, UsagePoint 1..1 (UsagePoint)); IdentifiedObject; UsagePoint (IdentifiedObject)
+    - EndDevice / cim:EndDevice.UsagePoint / cim:UsagePoint.EndDevices  owl:maxCardinality "4"^^xsd:int
+    + EndDevice / cim:EndDevice.UsagePoint / cim:UsagePoint.EndDevices  owl:maxCardinality "1"^^xsd:int
+    statements 32
+
+7. [EndDevice > UsagePoint] clear inverse-single
+    ticked [require, single, inverse-unbounded], numbers [1, 1, 0, n]
+    can be changed [reference, require, inverse-require, inverse-single, inverse-unbounded, minimum, inverse-minimum, inverse-maximum]
+    classes [[x] UsagePoint]
+    outline EndDevice (IdentifiedObject, UsagePoint 1..1 (UsagePoint)); IdentifiedObject; UsagePoint (IdentifiedObject)
+    - EndDevice / cim:EndDevice.UsagePoint / cim:UsagePoint.EndDevices  owl:maxCardinality "1"^^xsd:int
+    statements 28
+
+8. [EndDevice > UsagePoint] clear inverse-unbounded
+    ticked [require, single, inverse-single], numbers [1, 1, 0, 1]
+    can be changed [reference, require, inverse-require, inverse-single, inverse-unbounded, minimum, inverse-minimum, inverse-maximum]
+    classes [[x] UsagePoint]
+    outline EndDevice (IdentifiedObject, UsagePoint 1..1 (UsagePoint)); IdentifiedObject; UsagePoint (IdentifiedObject)
+    + EndDevice / cim:EndDevice.UsagePoint / cim:UsagePoint.EndDevices  owl:maxCardinality "1"^^xsd:int
+    statements 32
+
+9. [EndDevice > UsagePoint] tick inverse-unbounded
+    ticked [require, single, inverse-unbounded], numbers [1, 1, 0, n]
+    can be changed [reference, require, inverse-require, inverse-single, inverse-unbounded, minimum, inverse-minimum, inverse-maximum]
+    classes [[x] UsagePoint]
+    outline EndDevice (IdentifiedObject, UsagePoint 1..1 (UsagePoint)); IdentifiedObject; UsagePoint (IdentifiedObject)
+    - EndDevice / cim:EndDevice.UsagePoint / cim:UsagePoint.EndDevices  owl:maxCardinality "1"^^xsd:int
+    statements 28
+
+10. [EndDevice > UsagePoint] enter 1 in inverse-minimum
+    ticked [require, single, inverse-require, inverse-unbounded], numbers [1, 1, 1, n]
+    can be changed [reference, require, inverse-require, inverse-single, inverse-unbounded, minimum, inverse-minimum, inverse-maximum]
+    classes [[x] UsagePoint]
+    outline EndDevice (IdentifiedObject, UsagePoint 1..1 (UsagePoint)); IdentifiedObject; UsagePoint (IdentifiedObject)
+    + EndDevice / cim:EndDevice.UsagePoint / cim:UsagePoint.EndDevices  owl:minCardinality "1"^^xsd:int
+    statements 32
+
+save
+    outline EndDevice (IdentifiedObject, UsagePoint 1..1 (UsagePoint)); IdentifiedObject; UsagePoint (IdentifiedObject)
+
+the whole profile
+    <http://example.com/StepsRDFS>  owl:imports <http://iec.ch/TC57/CIM100>
+    <http://example.com/StepsRDFS>  rdf:type owl:Ontology
+    <http://example.com/StepsRDFS>  rdfs:label "StepsRDFS"
+    EndDevice  rdf:type owl:Class
+    EndDevice  schema class cim:EndDevice
+    EndDevice  stereotype uml:concrete
+    EndDevice  superclass IdentifiedObject
+    EndDevice / cim:EndDevice.UsagePoint  owl:allValuesFrom (anonymous)
+    EndDevice / cim:EndDevice.UsagePoint  owl:minCardinality "1"^^xsd:int
+    EndDevice / cim:EndDevice.UsagePoint  owl:unionOf [UsagePoint]
+    EndDevice / cim:EndDevice.UsagePoint  rdf:type owl:Class
+    EndDevice / cim:EndDevice.UsagePoint  rdfs:label "UsagePoint"
+    EndDevice / cim:EndDevice.UsagePoint  schema class cim:UsagePoint
+    EndDevice / cim:EndDevice.UsagePoint / cim:UsagePoint.EndDevices  owl:minCardinality "1"^^xsd:int
+    IdentifiedObject  rdf:type owl:Class
+    IdentifiedObject  schema class cim:IdentifiedObject
+    UsagePoint  rdf:type owl:Class
+    UsagePoint  schema class cim:UsagePoint
+    UsagePoint  stereotype uml:concrete
+    UsagePoint  superclass IdentifiedObject
+    owl:Thing  rdf:type owl:Class
+    statements 32

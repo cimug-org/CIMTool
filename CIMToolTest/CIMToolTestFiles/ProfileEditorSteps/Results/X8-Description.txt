@@ -1,0 +1,83 @@
+X8-Description
+
+start
+    statements 24
+
+1. [EndDevice > EndDeviceFunctions] add the local class ComFunction
+    offered [Class: EndDeviceFunction, SubClass: ComFunction, SubClass: ConnectDisconnectFunction, SubClass: SimpleEndDeviceFunction]
+    outline EndDevice (isVirtual 0..1, EndDeviceFunctions 0..n (ComFunction)); EndDeviceFunction
+    + EndDevice / cim:EndDevice.EndDeviceFunctions  owl:unionOf [local cim:ComFunction]
+    + EndDevice / cim:EndDevice.EndDeviceFunctions / local cim:ComFunction  rdf:type owl:Class
+    + EndDevice / cim:EndDevice.EndDeviceFunctions / local cim:ComFunction  rdfs:label "ComFunction"
+    + EndDevice / cim:EndDevice.EndDeviceFunctions / local cim:ComFunction  schema class cim:ComFunction
+    statements 30
+
+2. [EndDevice] rename to Device
+    outline Device (isVirtual 0..1, EndDeviceFunctions 0..n (ComFunction)); EndDeviceFunction
+    + EndDevice  rdfs:label "Device"
+    statements 31
+
+3. [Device] describe as A device.
+    outline Device (isVirtual 0..1, EndDeviceFunctions 0..n (ComFunction)); EndDeviceFunction
+    + EndDevice  rdfs:comment "A device."
+    statements 32
+
+4. [Device > isVirtual] rename to virtual
+    outline Device (virtual 0..1, EndDeviceFunctions 0..n (ComFunction)); EndDeviceFunction
+    - EndDevice / cim:EndDevice.isVirtual  rdfs:label "isVirtual"
+    + EndDevice / cim:EndDevice.isVirtual  rdfs:label "virtual"
+    statements 32
+
+5. [Device > virtual] describe as Virtual or not.
+    outline Device (virtual 0..1, EndDeviceFunctions 0..n (ComFunction)); EndDeviceFunction
+    + EndDevice / cim:EndDevice.isVirtual  rdfs:comment "Virtual or not."
+    statements 33
+
+6. [Device > EndDeviceFunctions] rename to Functions
+    outline Device (virtual 0..1, Functions 0..n (ComFunction)); EndDeviceFunction
+    - EndDevice / cim:EndDevice.EndDeviceFunctions  rdfs:label "EndDeviceFunctions"
+    + EndDevice / cim:EndDevice.EndDeviceFunctions  rdfs:label "Functions"
+    statements 33
+
+7. [Device > Functions > ComFunction] rename to Communication
+    outline Device (virtual 0..1, Functions 0..n (Communication)); EndDeviceFunction
+    - EndDevice / cim:EndDevice.EndDeviceFunctions / local cim:ComFunction  rdfs:label "ComFunction"
+    + EndDevice / cim:EndDevice.EndDeviceFunctions / local cim:ComFunction  rdfs:label "Communication"
+    statements 33
+
+8. [Device > Functions > Communication] describe as Local.
+    outline Device (virtual 0..1, Functions 0..n (Communication)); EndDeviceFunction
+    + EndDevice / cim:EndDevice.EndDeviceFunctions / local cim:ComFunction  rdfs:comment "Local."
+    statements 34
+
+save
+    outline Device (virtual 0..1, Functions 0..n (Communication)); EndDeviceFunction
+
+the whole profile
+    <http://example.com/StepsXSD>  owl:imports <http://iec.ch/TC57/CIM100>
+    <http://example.com/StepsXSD>  rdf:type owl:Ontology
+    <http://example.com/StepsXSD>  rdfs:label "StepsXSD"
+    EndDevice  rdf:type owl:Class
+    EndDevice  rdfs:comment "A device."
+    EndDevice  rdfs:label "Device"
+    EndDevice  schema class cim:EndDevice
+    EndDevice  stereotype uml:concrete
+    EndDevice / cim:EndDevice.EndDeviceFunctions  owl:allValuesFrom (anonymous)
+    EndDevice / cim:EndDevice.EndDeviceFunctions  owl:unionOf [local cim:ComFunction]
+    EndDevice / cim:EndDevice.EndDeviceFunctions  rdf:type owl:Class
+    EndDevice / cim:EndDevice.EndDeviceFunctions  rdfs:label "Functions"
+    EndDevice / cim:EndDevice.EndDeviceFunctions  schema class cim:EndDeviceFunction
+    EndDevice / cim:EndDevice.EndDeviceFunctions / local cim:ComFunction  rdf:type owl:Class
+    EndDevice / cim:EndDevice.EndDeviceFunctions / local cim:ComFunction  rdfs:comment "Local."
+    EndDevice / cim:EndDevice.EndDeviceFunctions / local cim:ComFunction  rdfs:label "Communication"
+    EndDevice / cim:EndDevice.EndDeviceFunctions / local cim:ComFunction  schema class cim:ComFunction
+    EndDevice / cim:EndDevice.isVirtual  owl:allValuesFrom (anonymous)
+    EndDevice / cim:EndDevice.isVirtual  owl:equivalentClass xsd:boolean
+    EndDevice / cim:EndDevice.isVirtual  rdf:type rdfs:Datatype
+    EndDevice / cim:EndDevice.isVirtual  rdfs:comment "Virtual or not."
+    EndDevice / cim:EndDevice.isVirtual  rdfs:label "virtual"
+    EndDevice / cim:EndDevice.isVirtual  stereotype uml:attribute
+    EndDeviceFunction  rdf:type owl:Class
+    EndDeviceFunction  schema class cim:EndDeviceFunction
+    owl:Thing  rdf:type owl:Class
+    statements 34

@@ -10,9 +10,9 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.File;
-import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.Set;
 import java.util.TreeSet;
 
@@ -25,19 +25,10 @@ import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.NodeList;
 
-import com.hp.hpl.jena.vocabulary.OWL;
-
 import au.com.langdale.cimutil.test.NoNetwork;
+import au.com.langdale.cimutil.test.ProfileEditorSteps;
+import au.com.langdale.cimutil.test.ProfileEditorSteps.Option;
 import au.com.langdale.cimutil.test.TestProjects;
-import au.com.langdale.jena.ModelWriter;
-import au.com.langdale.kena.Composition;
-import au.com.langdale.kena.Format;
-import au.com.langdale.kena.ModelFactory;
-import au.com.langdale.kena.OntModel;
-import au.com.langdale.kena.OntResource;
-import au.com.langdale.profiles.ProfileClass;
-import au.com.langdale.profiles.Refactory;
-import au.com.langdale.profiles.SelectionOptions;
 import au.com.langdale.xmi.UML;
 
 /**
@@ -47,8 +38,8 @@ import au.com.langdale.xmi.UML;
  * restricted to some of the literals (issue #462).
  *
  * <p>
- * The profile is built from the sample project's schema the way the
- * 'Add/Remove' tab builds it. 'SynchronousMachine' has three attributes:
+ * The XSD profile is made from the sample project's schema with the steps of the
+ * profile editor. 'SynchronousMachine' has three attributes:
  * 'type', of the named enumeration 'SynchronousMachineKind', and
  * 'coolantType', restricted to 'air' and 'water' by a local anonymous
  * enumeration, both with the xsdattribute stereotype; and 'operatingMode'
@@ -136,34 +127,24 @@ class XsdAttributeBuildersTest {
 
 	/** Builds the profile described above, runs the builder over it, and parses the result. */
 	private static Document build(String builder, Path temp) throws Exception {
-		OntModel schema = TestProjects.sampleSchema();
-		OntModel profile = ModelFactory.createMem();
-		String namespace = TestProjects.SAMPLE_PROFILE_NAMESPACE;
-		profile.createIndividual(namespace.substring(0, namespace.length() - 1),
-				profile.createResource(OWL.Ontology.getURI()));
-		OntModel full = Composition.merge(profile, schema);
-		Refactory refactory = new Refactory(profile, full);
+		ProfileEditorSteps editor = new ProfileEditorSteps(
+				TestProjects.emptyProfile(TestProjects.SAMPLE_PROFILE_NAMESPACE), TestProjects.sampleSchema());
+		editor.add(Arrays.asList(CIM + "SynchronousMachine", CIM + "OperationalLimitType"), Option.CONCRETE);
 
-		ProfileClass machine = profileClass(refactory, full, "SynchronousMachine");
-		OntResource type = full.createResource(CIM + "SynchronousMachine.type");
-		machine.createAllValuesFrom(type, new SelectionOptions());
-		refactory.createDefaultRange(machine, type);
-		machine.getPropertyInfo(type).createProfileClass().setStereotype(UML.xsdattribute, true);
-		restrict(machine, full, "SynchronousMachine.coolantType", "CoolantType", "air", "water")
-				.setStereotype(UML.xsdattribute, true);
-		OntResource mode = full.createResource(CIM + "SynchronousMachine.operatingMode");
-		machine.createAllValuesFrom(mode, new SelectionOptions());
-		refactory.createDefaultRange(machine, mode);
+		editor.select("SynchronousMachine").add(CIM + "SynchronousMachine.type");
+		editor.select("SynchronousMachine", "type").add(CIM + "SynchronousMachineKind");
+		editor.stereotype(UML.xsdattribute.getURI(), true);
+		restrict(editor, "SynchronousMachine", "coolantType", "CoolantType", "air", "water");
+		editor.select("SynchronousMachine", "coolantType").stereotype(UML.xsdattribute.getURI(), true);
+		editor.select("SynchronousMachine").add(CIM + "SynchronousMachine.operatingMode");
+		editor.select("SynchronousMachine", "operatingMode").add(CIM + "SynchronousMachineOperatingMode");
 
-		ProfileClass limit = profileClass(refactory, full, "OperationalLimitType");
-		limit.setStereotype(UML.xsdattributegroup, true);
-		restrict(limit, full, "OperationalLimitType.direction", "OperationalLimitDirectionKind", "high", "low");
+		editor.select("OperationalLimitType").stereotype(UML.xsdattributegroup.getURI(), true);
+		restrict(editor, "OperationalLimitType", "direction", "OperationalLimitDirectionKind", "high", "low");
 
 		File file = temp.resolve("Profiles").resolve("XsdAttributes.owl").toFile();
 		file.getParentFile().mkdirs();
-		try (OutputStream out = Files.newOutputStream(file.toPath())) {
-			ModelWriter.write(profile, namespace, true, Format.RDF_XML_ABBREV.toFormat(), out, null);
-		}
+		Files.write(file.toPath(), editor.save());
 
 		CLIProfileTransformer transformer = TestProjects.sample();
 		transformer.setProfile(file);
@@ -177,26 +158,15 @@ class XsdAttributeBuildersTest {
 		return factory.newDocumentBuilder().parse(transformer.getOutputFile());
 	}
 
-	private static ProfileClass profileClass(Refactory refactory, OntModel full, String name) {
-		return new ProfileClass(refactory.createProfileClass(full.createResource(CIM + name), true),
-				refactory.getNamespace());
-	}
-
 	/**
-	 * Adds an attribute and restricts its type to some literals with a local
-	 * anonymous enumeration, as 'Create a local, anonymous profile class' and the
-	 * 'Restriction' tab do. Returns the range of the attribute.
+	 * Adds an attribute and restricts its type to some literals: creates a local,
+	 * anonymous enumeration, which has every literal, and removes the others.
 	 */
-	private static ProfileClass restrict(ProfileClass owner, OntModel full, String property, String enumeration,
+	private static void restrict(ProfileEditorSteps editor, String owner, String attribute, String enumeration,
 			String... literals) {
-		OntResource prop = full.createResource(CIM + property);
-		owner.createAllValuesFrom(prop, new SelectionOptions());
-		ProfileClass range = owner.getPropertyInfo(prop).createProfileClass();
-		OntResource member = range.createUnionMember(full.createResource(CIM + enumeration));
-		ProfileClass local = new ProfileClass(member, owner.getNamespace());
-		for (String literal : literals)
-			local.addIndividual(full.createResource(CIM + enumeration + "." + literal));
-		return range;
+		editor.select(owner).add(CIM + owner + "." + attribute);
+		editor.select(owner, attribute).addLocalClass(CIM + enumeration);
+		editor.select(owner, attribute, enumeration).removeAllValuesExcept(literals);
 	}
 
 	private static Element complexType(Document xsd, String name) {
@@ -229,6 +199,6 @@ class XsdAttributeBuildersTest {
 	}
 
 	private static Set<String> names(String... names) {
-		return new TreeSet<String>(java.util.Arrays.asList(names));
+		return new TreeSet<String>(Arrays.asList(names));
 	}
 }

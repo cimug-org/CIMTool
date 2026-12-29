@@ -1,0 +1,86 @@
+R1-RestrictionOfAClass
+
+start
+    statements 24
+
+1. [EndDevice] tick description
+    ticked [concrete, description, unbounded], numbers [0, n, , ]
+    can be changed [concrete, description, require, single, unbounded, minimum, maximum]
+    classes [[x] IdentifiedObject]
+    outline EndDevice (IdentifiedObject, UsagePoint 0..1 (UsagePoint)); IdentifiedObject; UsagePoint (IdentifiedObject)
+    + EndDevice  stereotype uml:description
+    statements 25
+
+2. [EndDevice] clear description
+    ticked [concrete, unbounded], numbers [0, n, , ]
+    can be changed [concrete, description, require, single, unbounded, minimum, maximum]
+    classes [[x] IdentifiedObject]
+    outline EndDevice (IdentifiedObject, UsagePoint 0..1 (UsagePoint)); IdentifiedObject; UsagePoint (IdentifiedObject)
+    - EndDevice  stereotype uml:description
+    statements 24
+
+3. [EndDevice] tick description
+    ticked [concrete, description, unbounded], numbers [0, n, , ]
+    can be changed [concrete, description, require, single, unbounded, minimum, maximum]
+    classes [[x] IdentifiedObject]
+    outline EndDevice (IdentifiedObject, UsagePoint 0..1 (UsagePoint)); IdentifiedObject; UsagePoint (IdentifiedObject)
+    + EndDevice  stereotype uml:description
+    statements 25
+
+4. [EndDevice] clear the superclass IdentifiedObject
+    ticked [concrete, description, unbounded], numbers [0, n, , ]
+    can be changed [concrete, description, require, single, unbounded, minimum, maximum]
+    classes [[ ] IdentifiedObject]
+    outline EndDevice (UsagePoint 0..1 (UsagePoint)); IdentifiedObject; UsagePoint (IdentifiedObject)
+    - EndDevice  superclass IdentifiedObject
+    statements 24
+
+5. [EndDevice] tick the superclass IdentifiedObject
+    ticked [concrete, description, unbounded], numbers [0, n, , ]
+    can be changed [concrete, description, require, single, unbounded, minimum, maximum]
+    classes [[x] IdentifiedObject]
+    outline EndDevice (IdentifiedObject, UsagePoint 0..1 (UsagePoint)); IdentifiedObject; UsagePoint (IdentifiedObject)
+    + EndDevice  superclass IdentifiedObject
+    statements 25
+
+6. [EndDevice] clear concrete
+    ticked [unbounded], numbers [0, n, , ]
+    can be changed [concrete]
+    classes [[x] IdentifiedObject]
+    outline EndDevice (IdentifiedObject, UsagePoint 0..1 (UsagePoint)); IdentifiedObject; UsagePoint (IdentifiedObject)
+    - EndDevice  stereotype uml:concrete
+    - EndDevice  stereotype uml:description
+    statements 23
+
+7. [EndDevice] tick concrete
+    ticked [concrete, unbounded], numbers [0, n, , ]
+    can be changed [concrete, description, require, single, unbounded, minimum, maximum]
+    classes [[x] IdentifiedObject]
+    outline EndDevice (IdentifiedObject, UsagePoint 0..1 (UsagePoint)); IdentifiedObject; UsagePoint (IdentifiedObject)
+    + EndDevice  stereotype uml:concrete
+    statements 24
+
+save
+    outline EndDevice (IdentifiedObject, UsagePoint 0..1 (UsagePoint)); IdentifiedObject; UsagePoint (IdentifiedObject)
+
+the whole profile
+    <http://example.com/StepsRDFS>  owl:imports <http://iec.ch/TC57/CIM100>
+    <http://example.com/StepsRDFS>  rdf:type owl:Ontology
+    <http://example.com/StepsRDFS>  rdfs:label "StepsRDFS"
+    EndDevice  rdf:type owl:Class
+    EndDevice  schema class cim:EndDevice
+    EndDevice  stereotype uml:concrete
+    EndDevice  superclass IdentifiedObject
+    EndDevice / cim:EndDevice.UsagePoint  owl:allValuesFrom (anonymous)
+    EndDevice / cim:EndDevice.UsagePoint  owl:unionOf [UsagePoint]
+    EndDevice / cim:EndDevice.UsagePoint  rdf:type owl:Class
+    EndDevice / cim:EndDevice.UsagePoint  rdfs:label "UsagePoint"
+    EndDevice / cim:EndDevice.UsagePoint  schema class cim:UsagePoint
+    IdentifiedObject  rdf:type owl:Class
+    IdentifiedObject  schema class cim:IdentifiedObject
+    UsagePoint  rdf:type owl:Class
+    UsagePoint  schema class cim:UsagePoint
+    UsagePoint  stereotype uml:concrete
+    UsagePoint  superclass IdentifiedObject
+    owl:Thing  rdf:type owl:Class
+    statements 24
