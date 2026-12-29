@@ -15,6 +15,7 @@ import org.eclipse.core.resources.IFolder;
 import org.eclipse.core.resources.IMarker;
 import org.eclipse.core.resources.IResource;
 import org.eclipse.core.resources.IncrementalProjectBuilder;
+import org.eclipse.core.resources.ResourcesPlugin;
 import org.eclipse.core.runtime.CoreException;
 import org.eclipse.core.runtime.jobs.Job;
 import org.eclipse.ui.IMarkerResolution;
@@ -71,7 +72,7 @@ public class BaseSchemaTests extends WorkspaceTest {
 		// schema file, so the base CIM schema migration flags it. Every test starts
 		// from an older two-file project with no flag, so the flag is removed.
 		CIMToolPlugin.getSettings().removeSetting(base, Info.CANONICAL_SCHEMA);
-		waitForSettingsSaves();
+		waitForMarkerJobs();
 	}
 
 	@Override
@@ -101,14 +102,16 @@ public class BaseSchemaTests extends WorkspaceTest {
 	public final void testChangingTheSchemaNamespacePreferenceChangesNoBase() throws Exception {
 		waitFor("markers on both files", () -> isMarked(base) && isMarked(european));
 		store.setValue(Info.SCHEMA_NAMESPACE.getLocalName(), EUROPEAN_NS);
-		Job.getJobManager().join(SchemaMergeMarkers.JOB_FAMILY, monitor);
+		waitForMarkerJobs();
 		assertNull("still no base", merge().getBase());
+		// That merge is the first one, and writes the markers again
+		waitForMarkerJobs();
 		assertTrue("markers stay", isMarked(base) && isMarked(european));
 
 		flag(base, true);
 		waitFor("the flagged file to be the base", () -> base.getName().equals(baseName()));
 		store.setValue(Info.SCHEMA_NAMESPACE.getLocalName(), "http://www.ucaiug.org/CIM-generic#");
-		Job.getJobManager().join(SchemaMergeMarkers.JOB_FAMILY, monitor);
+		waitForMarkerJobs();
 		assertEquals("the base stays", base.getName(), baseName());
 		assertFalse("no markers", isMarked(base) || isMarked(european));
 	}
@@ -452,6 +455,26 @@ public class BaseSchemaTests extends WorkspaceTest {
 		assertEquals(0, quickFixes(mappings).length);
 	}
 
+	/**
+	 * The jobs that save the settings and merge the schema again are found by
+	 * their names, so this test fails when one of them is renamed and the waits of
+	 * these tests would no longer see it (issue #328).
+	 */
+	public final void testTheWaitSeesAPendingMerge() throws Exception {
+		merge();
+		waitForMarkerJobs();
+		List<String> pending;
+		Job.getJobManager().suspend();
+		try {
+			flag(base, true);
+			pending = pendingJobs(BaseSchemaTests::canChangeMarkers);
+		} finally {
+			Job.getJobManager().resume();
+		}
+		assertTrue("the settings save is seen: " + pending, pending.contains("Saving CIMTool settings"));
+		assertTrue("the merge is seen: " + pending, pending.contains("Parsing Schema"));
+	}
+
 	/** The Quick Fixes offered on the file's base CIM schema marker. */
 	private IMarkerResolution[] quickFixes(IFile file) throws CoreException {
 		IMarker[] markers = markers(file);
@@ -567,16 +590,47 @@ public class BaseSchemaTests extends WorkspaceTest {
 	}
 
 	/**
-	 * Waits for the background merge and marker jobs that a settings change
-	 * starts, until the condition holds.
+	 * Waits until the condition holds and no job is left that can still change the
+	 * markers. A settings change starts a chain of jobs, and the last one deletes
+	 * the markers and writes them again, so a condition that holds while a job is
+	 * pending may not hold a moment later. The jobs are looked at again after the
+	 * condition, since looking at the condition can itself merge the schema (issue
+	 * #328).
 	 */
 	private void waitFor(String what, BooleanSupplier condition) throws Exception {
 		long deadline = System.currentTimeMillis() + TIMEOUT_MILLIS;
-		while (!condition.getAsBoolean()) {
+		while (true) {
+			waitForJobs(what, BaseSchemaTests::canChangeMarkers, deadline - System.currentTimeMillis());
+			boolean holds = condition.getAsBoolean();
+			List<String> pending = pendingJobs(BaseSchemaTests::canChangeMarkers);
+			if (holds && pending.isEmpty())
+				return;
 			if (System.currentTimeMillis() > deadline)
-				fail("timed out waiting for " + what);
-			Job.getJobManager().join(SchemaMergeMarkers.JOB_FAMILY, monitor);
+				fail("timed out waiting for " + what
+						+ (pending.isEmpty() ? "" : ", with these jobs pending: " + pending));
 			Thread.sleep(100);
 		}
+	}
+
+	/** Waits until no job is left that can change the markers. */
+	private static void waitForMarkerJobs() throws InterruptedException {
+		waitForJobs("the markers to be up to date", BaseSchemaTests::canChangeMarkers, TIMEOUT_MILLIS);
+	}
+
+	/**
+	 * Whether the job writes the markers, or can lead to a job that does: a save of
+	 * the settings, a merge of the schema, a build, and the jobs after which Eclipse
+	 * sends a change notice that it held back. Only two of them have a job family,
+	 * so the others are found by name.
+	 */
+	private static boolean canChangeMarkers(Job job) {
+		String name = job.getName();
+		return job.belongsTo(SchemaMergeMarkers.JOB_FAMILY)
+				|| job.belongsTo(ResourcesPlugin.FAMILY_AUTO_BUILD)
+				|| Arrays.asList(SETTINGS_SAVE_JOBS).contains(name)
+				|| name.startsWith("Parsing ")
+				|| name.equals("Updating workspace") // Eclipse's own, which sends a held-back change notice
+				|| name.equals("Refreshing global preferences for open CIMTool projects")
+				|| name.startsWith("Export global preferences to ");
 	}
 }

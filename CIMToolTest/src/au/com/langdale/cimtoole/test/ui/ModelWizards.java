@@ -1,6 +1,9 @@
 package au.com.langdale.cimtoole.test.ui;
 
+import java.util.function.Predicate;
+
 import org.eclipse.core.resources.IncrementalProjectBuilder;
+import org.eclipse.core.runtime.jobs.Job;
 import org.eclipse.ui.IWorkbenchWizard;
 
 import au.com.langdale.cimtoole.test.WorkbenchTest;
@@ -8,6 +11,12 @@ import au.com.langdale.cimtoole.wizards.ImportModel;
 import au.com.langdale.ui.builder.Assembly;
 
 public class ModelWizards extends WorkbenchTest {
+
+	/** The background job in which the Import Model wizard imports, found by its name. */
+	private static final Predicate<Job> IMPORT = job -> job.getName().equals("Importing model " + MODEL_NAME);
+
+	/** The import can first have to wait for a build of the project, whose schema is large. */
+	private static final long IMPORT_TIMEOUT_MILLIS = 90000;
 
 	@Override
 	protected void setUp() throws Exception {
@@ -32,7 +41,7 @@ public class ModelWizards extends WorkbenchTest {
 		assertTrue("test instance present", bv1.getCount() == 1);
 	}
 	
-	protected void testImportModel(IWorkbenchWizard wizard, String sample) {
+	protected void testImportModel(IWorkbenchWizard wizard, String sample) throws Exception {
 		TestWizardDialog dialog = runWizard(wizard);
 		pause();
 		
@@ -60,7 +69,17 @@ public class ModelWizards extends WorkbenchTest {
 		pause();
 		
 		assertTrue(wizard.canFinish());
-		dialog.finishPressed();
+		// The wizard imports in the background. All jobs are held back while Finish is
+		// pressed, so that a renamed import job makes the test fail here and not only
+		// now and then (issue #328).
+		Job.getJobManager().suspend();
+		try {
+			dialog.finishPressed();
+			assertEquals("the import job", 1, pendingJobs(IMPORT).size());
+		} finally {
+			Job.getJobManager().resume();
+		}
+		waitForJobs("the model to be imported", IMPORT, IMPORT_TIMEOUT_MILLIS);
 	}
 
 }
