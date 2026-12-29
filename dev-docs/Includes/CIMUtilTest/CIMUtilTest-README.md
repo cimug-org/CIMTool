@@ -375,8 +375,9 @@ CIMUtilTest runs as plain JUnit tests:
 1. In Eclipse, right-click a test class or the `CIMUtilTest` project
 2. Select **Run As > JUnit Test**
 
-The tests need no Eclipse runtime, so a JUnit Plug-in Test launch is not
-needed. The working folder must be inside the repository checkout, which is the
+The tests need no Eclipse runtime. Do not use a JUnit Plug-in Test launch: a test
+of `EditingGuardTest` fails in one, because it does not find the compiled test
+classes. The working folder must be inside the repository checkout, which is the
 default for a JUnit launch in Eclipse, since the tests find the repository from
 it. The full suite takes under a minute, most of it spent parsing the CGMES
 schema. The tests pass with Java assertions enabled (`-ea`), which Eclipse JUnit launches turn on by default.
