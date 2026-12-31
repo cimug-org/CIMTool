@@ -3,6 +3,7 @@ package au.com.langdale.kena;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.LinkedList;
+import java.util.List;
 
 import au.com.langdale.kena.filters.ListIterator;
 import au.com.langdale.kena.filters.ListResourceIterator;
@@ -38,8 +39,12 @@ public class OntResource extends Resource  {
 		return new OntResource(node, model);
 	}
 	
+	/**
+	 * True for an RDF list. An entry without a value, as earlier releases left in
+	 * a list when a class was removed from a profile, is still part of a list.
+	 */
 	public boolean isList() {
-		return isEmpty() || (hasProperty(RDF.first) && hasProperty(RDF.rest));
+		return isEmpty() || hasProperty(RDF.rest);
 	}
 
 	public boolean isEmpty() {
@@ -268,6 +273,35 @@ public class OntResource extends Resource  {
 			cell = cell.cons((Node)stack.remove(stack.size()-1));
 		}
 		return cell;
+	}
+	
+	/**
+	 * Take this resource out of every list that holds it. The other entries stay,
+	 * in the same order.
+	 */
+	public void removeFromLists() {
+		Iterator cells = model.listSubjectsWithProperty(RDF.first, this).toSet().iterator();
+		while( cells.hasNext()) {
+			OntResource cell = (OntResource) cells.next();
+			OntResource rest = cell.getRest();
+			if( rest == null )
+				rest = model.createList();
+			
+			// collected first, because the loop below changes the graph
+			List links = new ArrayList();
+			Iterator it = model.getGraph().find(Node.ANY, Node.ANY, cell.asNode());
+			while( it.hasNext())
+				links.add(it.next());
+			
+			// what pointed to the entry points to the next one
+			Iterator jt = links.iterator();
+			while( jt.hasNext()) {
+				Triple link = (Triple) jt.next();
+				model.createResource(link.getSubject()).addProperty(
+						ResourceFactory.createProperty(link.getPredicate()), rest);
+			}
+			cell.remove();
+		}
 	}
 	
 	public void removeRecursive() {

@@ -175,6 +175,10 @@ public class ProfileEditorScreenTest extends WorkbenchTest {
 		steps.run("X11-AttributesWithAClass");
 	}
 
+	public final void testX12RemovingAssociatedClasses() throws Exception {
+		steps.run("X12-RemovingAssociatedClasses");
+	}
+
 	public final void testR1RestrictionOfAClass() throws Exception {
 		steps.run("R1-RestrictionOfAClass");
 	}
@@ -197,6 +201,10 @@ public class ProfileEditorScreenTest extends WorkbenchTest {
 
 	public final void testR6MemoryAfterTheRestrictionTab() throws Exception {
 		steps.run("R6-MemoryAfterTheRestrictionTab");
+	}
+
+	public final void testR7RemovingAnAssociatedClass() throws Exception {
+		steps.run("R7-RemovingAnAssociatedClass");
 	}
 
 	/** A sequence without a test of its own would go unnoticed. */

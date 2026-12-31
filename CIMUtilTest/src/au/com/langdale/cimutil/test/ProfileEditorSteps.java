@@ -80,6 +80,18 @@ import au.com.langdale.xmi.UML;
  * </pre>
  *
  * <p>
+ * <b>RDFS, or XSD and JSON Schema.</b> A profile is designed for one target,
+ * and the two ways of profiling are never mixed. A test names the target of
+ * its profile. An RDFS profile has one profile class for each schema class,
+ * one class for each association, no local class, and inherited members only
+ * on the superclass. Choices, local classes, several profile classes for one
+ * schema class and inherited members on a class are for XSD and JSON Schema
+ * profiles. The helper does not refuse choices, local classes or several
+ * profile classes in an RDFS profile, because the editor does not. It does not
+ * cover inherited members on a class, for any target.
+ * </p>
+ *
+ * <p>
  * <b>What the editor keeps.</b> The editor keeps the Outline's tree from one
  * step to the next, and with it a record of which profile class belongs to
  * which schema class. The helper keeps the same tree. Removing a class does

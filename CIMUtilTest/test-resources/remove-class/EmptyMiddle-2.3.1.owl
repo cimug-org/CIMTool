@@ -1,0 +1,74 @@
+<?xml version="1.0"?>
+<rdf:RDF
+    xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+    xmlns:dc="http://purl.org/dc/elements/1.1/"
+    xmlns:owl="http://www.w3.org/2002/07/owl#"
+    xmlns:msg="http://langdale.com.au/2005/Message#"
+    xmlns="http://example.com/StepsXSD#"
+    xmlns:uml="http://langdale.com.au/2005/UML#"
+    xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+    xmlns:xsd="http://www.w3.org/2001/XMLSchema#"
+  xml:base="http://example.com/StepsXSD" > 
+  <rdf:Description rdf:nodeID="X23X7cf6d00Xa3X1a2cc8c2043Xa3X-7ffa">
+    <rdf:first rdf:resource="#SimpleEndDeviceFunction"/>
+    <rdf:rest rdf:nodeID="X23X7cf6d00Xa3X1a2cc8c2043Xa3X-7ffb"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X23X7cf6d00Xa3X1a2cc8c2043Xa3X-7ffb">
+    <rdf:rest rdf:nodeID="X23X7cf6d00Xa3X1a2cc8c2043Xa3X-7ffc"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="X23X7cf6d00Xa3X1a2cc8c2043Xa3X-7ffc">
+    <rdf:first rdf:resource="#ComFunction"/>
+    <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Xd2X5b282780Xa3X1a2b6eb6563Xa3X-7ff9">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:allValuesFrom rdf:nodeID="Xd2X5b282780Xa3X1a2b6eb6563Xa3X-7ffa"/>
+    <owl:onProperty rdf:resource="http://iec.ch/TC57/CIM100#EndDevice.EndDeviceFunctions"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Xd2X5b282780Xa3X1a2b6eb6563Xa3X-7ffa">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:label>EndDeviceFunctions</rdfs:label>
+    <rdfs:subClassOf rdf:resource="http://iec.ch/TC57/CIM100#EndDeviceFunction"/>
+    <owl:unionOf rdf:nodeID="X23X7cf6d00Xa3X1a2cc8c2043Xa3X-7ffa"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Xd2X5b282780Xa3X1a2b6eb6563Xa3X-7ffb">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Restriction"/>
+    <owl:allValuesFrom rdf:nodeID="Xd2X5b282780Xa3X1a2b6eb6563Xa3X-7ffc"/>
+    <owl:onProperty rdf:resource="http://iec.ch/TC57/CIM100#EndDevice.isVirtual"/>
+  </rdf:Description>
+  <rdf:Description rdf:nodeID="Xd2X5b282780Xa3X1a2b6eb6563Xa3X-7ffc">
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#attribute"/>
+    <rdf:type rdf:resource="http://www.w3.org/2000/01/rdf-schema#Datatype"/>
+    <rdfs:label>isVirtual</rdfs:label>
+    <owl:equivalentClass rdf:resource="http://www.w3.org/2001/XMLSchema#boolean"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Ontology"/>
+    <rdfs:label>StepsXSD</rdfs:label>
+    <owl:imports rdf:resource="http://iec.ch/TC57/CIM100"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="#ComFunction">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:subClassOf rdf:resource="#EndDeviceFunction"/>
+    <rdfs:subClassOf rdf:resource="http://iec.ch/TC57/CIM100#ComFunction"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="#EndDevice">
+    <uml:hasStereotype rdf:resource="http://langdale.com.au/2005/UML#concrete"/>
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:subClassOf rdf:nodeID="Xd2X5b282780Xa3X1a2b6eb6563Xa3X-7ff9"/>
+    <rdfs:subClassOf rdf:nodeID="Xd2X5b282780Xa3X1a2b6eb6563Xa3X-7ffb"/>
+    <rdfs:subClassOf rdf:resource="http://iec.ch/TC57/CIM100#EndDevice"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="#EndDeviceFunction">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:subClassOf rdf:resource="http://iec.ch/TC57/CIM100#EndDeviceFunction"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="#SimpleEndDeviceFunction">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+    <rdfs:subClassOf rdf:resource="#EndDeviceFunction"/>
+    <rdfs:subClassOf rdf:resource="http://iec.ch/TC57/CIM100#SimpleEndDeviceFunction"/>
+  </rdf:Description>
+  <rdf:Description rdf:about="http://www.w3.org/2002/07/owl#Thing">
+    <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#Class"/>
+  </rdf:Description>
+</rdf:RDF>

@@ -26,11 +26,10 @@ import au.com.langdale.kena.OntModel;
  * </p>
  *
  * <p>
- * No sequence has a step whose result is a known fault: the class of an
- * association is not removed (#495), a whole class is added including members
- * only when that creates no other class (#497), a class that has been removed is
- * not used again before the Outline forgets it, and nothing is changed on the
- * Restriction tab beside a local class (#463).
+ * No sequence has a step whose result is a known fault: a whole class is added
+ * including members only when that creates no other class (#497), a class that
+ * has been removed is not used again before the Outline forgets it, and nothing
+ * is changed on the Restriction tab beside a local class (#463).
  * </p>
  *
  * <p>
@@ -136,12 +135,14 @@ public abstract class ProfileEditorSequences {
 		all.put("X9-Stereotypes", this::stereotypes);
 		all.put("X10-RestrictionOfAClass", this::restrictionOfAClass);
 		all.put("X11-AttributesWithAClass", this::attributesWithAClass);
+		all.put("X12-RemovingAssociatedClasses", this::removingAssociatedClasses);
 		all.put("R1-RestrictionOfAClass", this::restrictionOfAClassForRDFS);
 		all.put("R2-InverseCardinality", this::inverseCardinality);
 		all.put("R3-IncludingMembers", this::includingMembers);
 		all.put("R4-Stereotypes", this::stereotypesForRDFS);
 		all.put("R5-MemoryAfterSaving", this::memoryAfterSaving);
 		all.put("R6-MemoryAfterTheRestrictionTab", this::memoryAfterTheRestrictionTab);
+		all.put("R7-RemovingAnAssociatedClass", this::removingAnAssociatedClass);
 		return all;
 	}
 
@@ -337,6 +338,20 @@ public abstract class ProfileEditorSequences {
 		add("ElectronicAddress.email1");
 	}
 
+	/** Removes the class in the middle of a list, the first one, and the last two together (issue #495). */
+	private void removingAssociatedClasses() throws Exception {
+		add("ComFunction", "ConnectDisconnectFunction", "SimpleEndDeviceFunction");
+		at(FUNCTIONS);
+		associatedClass("EndDeviceFunction", true);
+		associatedClass("ComFunction", true);
+		associatedClass("ConnectDisconnectFunction", true);
+		associatedClass("SimpleEndDeviceFunction", true);
+		at();
+		remove("ConnectDisconnectFunction");
+		remove("SimpleEndDeviceFunction");
+		remove("ComFunction", "EndDeviceFunction");
+	}
+
 	private void restrictionOfAClassForRDFS() throws Exception {
 		at("EndDevice");
 		tick("description", true);
@@ -387,6 +402,18 @@ public abstract class ProfileEditorSequences {
 		save();
 		at("EndDevice");
 		addWithMembers("EndDevice.electronicAddress");
+	}
+
+	/** Removes the only class of an association that has an inverse cardinality (issue #495). */
+	private void removingAnAssociatedClass() throws Exception {
+		at(USAGE_POINT);
+		tick("inverse-require", true);
+		at();
+		remove("UsagePoint");
+		at(USAGE_POINT);
+		List<String> shown = new ArrayList<>(restriction());
+		shown.addAll(outlineLine());
+		results.unchanged("[EndDevice > UsagePoint] show the Restriction tab", profile(), shown);
 	}
 
 	private void memoryAfterTheRestrictionTab() throws Exception {

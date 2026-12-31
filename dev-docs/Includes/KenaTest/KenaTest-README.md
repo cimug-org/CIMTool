@@ -47,6 +47,7 @@ KenaTest/
 │       ├── kena/test/
 │       │   ├── KenaTests.java
 │       │   ├── OntModelValidOntologyTest.java
+│       │   ├── RemoveFromListsTest.java
 │       │   └── TestResources.java           ← Sample data locations and triple helpers
 │       ├── splitmodel/test/
 │       │   ├── SplitReaderTest.java
@@ -82,6 +83,7 @@ with the Eclipse 2023-06 target platform.
 | --- | --- |
 | `KenaTests` | The Kena model API: adding and finding statements, reading and writing RDF/XML, listing named classes, and the direct and indirect superclasses the transitive inference model reports. |
 | `OntModelValidOntologyTest` | `OntModel.getValidOntology()` returns the one ontology header that no other header imports, as in a merged schema whose base imports the other schema files, and returns `null` when there is no single such header or its URI contains `#` ([Issue #391](https://github.com/cimug-org/CIMTool/issues/391)). |
+| `RemoveFromListsTest` | `OntResource.removeFromLists()` takes a resource out of every RDF list that holds it and leaves the other entries in order, and `OntResource.isList()` accepts a list whose first entry has no value ([Issue #495](https://github.com/cimug-org/CIMTool/issues/495)). |
 | `SplitReaderTest` | `SplitReader` finds the triples matching a pattern in a split model, and stops when the result handler asks it to. |
 | `SplitWriterNamespaceTest` | `SplitWriter` writes instance data with hash and slash namespaces and the `https:` scheme ([Issue #377](https://github.com/cimug-org/CIMTool/issues/377)). |
 | `ExtractorTest` | `Extractor` runs rules parsed by `RuleParser` against a split model, with and without the standard functors such as `axiom`, `same`, `any` and `notAny`. |

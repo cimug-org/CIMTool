@@ -57,7 +57,7 @@ CIMToolTest/
 │   │   ├── European.xmi                     ← Extension schema (http://iec.ch/TC57/CIM100-European#)
 │   │   └── MultiSchemaProfile.owl           ← Profile with one class from each schema
 │   ├── ProfileEditorSteps/                  ← Read by ProfileEditorScreenTest, and by
-│   │   │                                       ProfileEditorStepsTest and
+│   │   │                                       ProfileEditorStepsTest, RemoveClassTest and
 │   │   │                                       RemapperStereotypeTest in CIMUtilTest
 │   │   ├── Steps.xmi                        ← Small schema with names from the CIM
 │   │   ├── StepsXSD.owl                     ← Starting profile for the XSD builders
@@ -251,7 +251,7 @@ These tests require a running Eclipse workbench and exercise the wizard and pref
 | Test Class | What it tests |
 | --- | --- |
 | `ModelWizards` | Importing the `base_case.xml` CIM/XML model with the Import Model wizard, waiting for its background job, and checking the diagnostics file and the imported instance ([Issue #328](https://github.com/cimug-org/CIMTool/issues/328)) |
-| `ProfileEditorScreenTest` | Editing small profiles in the real Profile Editor: 17 sequences of steps, each step done with the real Outline, lists, buttons, checkboxes and fields, and compared with a stored result, then saved and loaded again. Also that the controls are off, or have no effect, for most of the steps that `ProfileEditorSteps` in CIMUtilTest refuses; those refused because the editor would damage the profile are not done on screen ([Issue #494](https://github.com/cimug-org/CIMTool/issues/494)) |
+| `ProfileEditorScreenTest` | Editing small profiles in the real Profile Editor: 19 sequences of steps, each step done with the real Outline, lists, buttons, checkboxes and fields, and compared with a stored result, then saved and loaded again. Also that the controls are off, or have no effect, for most of the steps that `ProfileEditorSteps` in CIMUtilTest refuses; those refused because the editor would damage the profile are not done on screen ([Issue #494](https://github.com/cimug-org/CIMTool/issues/494)) |
 | `ProfileWizards` | Importing `cpsm2007.owl` with the Import Profile wizard, and creating an empty profile with the New Profile wizard, each pressing Finish with the schema not yet loaded, so that the wizard loads it while it runs |
 | `SchemaWizards` | Importing the `iec61970cim17v38_iec61968cim13v13b_iec62325cim03v17a_CIM100.2.qea` schema with the Import Schema wizard, with the namespace chosen by its CIM 17 button, and checking that this namespace is saved for the schema ([Issue #328](https://github.com/cimug-org/CIMTool/issues/328)) |
 | `RuleWizards` | Importing, and creating empty and default, rules, incremental rules, XSD rules and HTML rules |
@@ -348,8 +348,8 @@ them with the helper that other tests edit profiles with. Both compare with the
 same files, so a difference between the helper and the editor in one of these
 steps makes a test fail. When the Profile Editor is meant to give another
 result, the text files are changed in the same commit. The three profiles were
-made in the Profile Editor. `RemapperStereotypeTest` in CIMUtilTest reads the
-schema too.
+made in the Profile Editor. `RemapperStereotypeTest` and `RemoveClassTest` in
+CIMUtilTest read the schema too, and `RemoveClassTest` also `StepsXSD.owl`.
 
 ### IOP10Kit.zip
 

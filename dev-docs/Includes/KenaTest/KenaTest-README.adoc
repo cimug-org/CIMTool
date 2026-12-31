@@ -47,6 +47,7 @@ KenaTest/
 │       ├── kena/test/
 │       │   ├── KenaTests.java
 │       │   ├── OntModelValidOntologyTest.java
+│       │   ├── RemoveFromListsTest.java
 │       │   └── TestResources.java           ← Sample data locations and triple helpers
 │       ├── splitmodel/test/
 │       │   ├── SplitReaderTest.java
@@ -93,6 +94,9 @@ with the Eclipse 2023-06 target platform.
 
 | `OntModelValidOntologyTest`
 | `OntModel.getValidOntology()` returns the one ontology header that no other header imports, as in a merged schema whose base imports the other schema files, and returns `null` when there is no single such header or its URI contains `#` (https://github.com/cimug-org/CIMTool/issues/391[Issue #391]).
+
+| `RemoveFromListsTest`
+| `OntResource.removeFromLists()` takes a resource out of every RDF list that holds it and leaves the other entries in order, and `OntResource.isList()` accepts a list whose first entry has no value (https://github.com/cimug-org/CIMTool/issues/495[Issue #495]).
 
 | `SplitReaderTest`
 | `SplitReader` finds the triples matching a pattern in a split model, and stops when the result handler asks it to.

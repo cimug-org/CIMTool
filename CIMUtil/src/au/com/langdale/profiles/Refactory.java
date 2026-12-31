@@ -122,6 +122,9 @@ public class Refactory extends ProfileUtility {
 		if (map != null)
 			map.removeProfile(clss);
 
+		// the associations and attributes that list this class keep their others
+		clss.removeFromLists();
+
 		// super profiles to be inherited by sub profiles
 		Set supers = asSet(new ProfileClass(clss, namespace).getSuperClasses());
 
@@ -141,11 +144,21 @@ public class Refactory extends ProfileUtility {
 			// aquire its properties
 			// addProps(new ProfileClass(sub), props);
 
+			// the type of an association or attribute is no sub profile: it
+			// refers to the class, and must not refer to a superclass instead
+			if (isPropertyType(sub))
+				continue;
+
 			// link its superclasses
 			Iterator jt = supers.iterator();
 			while (jt.hasNext())
 				sub.addSuperClass((OntResource) jt.next());
 		}
+	}
+
+	/** True for the anonymous class that is the type of an association or attribute. */
+	private static boolean isPropertyType(OntResource clss) {
+		return clss.isAnon() && clss.getSubject(OWL.allValuesFrom) != null;
 	}
 
 	private void buildMap() {

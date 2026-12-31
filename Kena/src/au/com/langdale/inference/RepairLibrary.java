@@ -25,8 +25,10 @@ public class RepairLibrary extends RepairFunctors {
 		@Override
 		protected void repair(Node[] args, Graph graph, Map renames) {
 			OntResource subj = ModelFactory.createMem(graph).createResource(args[0]);
-			if( args.length == 1)
+			if( args.length == 1) {
+				subj.removeFromLists();
 				subj.removeRecursive();
+			}
 			else {
 				Property prop = ResourceFactory.createProperty(args[1]);
 				if(args.length == 2) 
